@@ -29,7 +29,7 @@ Todo el código está hecho. Lo que queda depende de ti: crear cuentas, poner cl
 
 ## Cómo se usa el panel `/admin`
 
-- **En el móvil (iPhone):** entra en `https://axenda-galicia.vercel.app/admin` desde Safari, inicia sesión y usa *Compartir → Añadir a pantalla de inicio*. Se instala como una app aparte, **«altofalante admin»**, que abre directamente el panel. En la web normal también hay un enlace «Administración» al final de la página.
+- **En el móvil (iPhone):** entra en `https://altofalante.es/admin` desde Safari, inicia sesión y usa *Compartir → Añadir a pantalla de inicio*. Se instala como una app aparte, **«altofalante admin»**, que abre directamente el panel. En la web normal también hay un enlace «Administración» al final de la página.
   - La app instalada en iOS **no comparte la sesión con Safari**: la primera vez tienes que escribir la contraseña dentro de ella. Dura 30 días.
   - Si tenías añadida antes la web a la pantalla de inicio, bórrala y añade el panel de nuevo.
 
@@ -139,8 +139,8 @@ Cada mañana trae solos los eventos de Cultura de Galicia y de la agenda de Vigo
 
 ### 4. Probar que todo va
 
-1. Entra en `https://axenda-galicia.vercel.app/enviar` y manda un cartel de prueba con el formulario.
-2. Entra en `https://axenda-galicia.vercel.app/admin` con tu `ADMIN_CLAVE`. Debe aparecer como "✍️ Por completar".
+1. Entra en `https://altofalante.es/enviar` y manda un cartel de prueba con el formulario.
+2. Entra en `https://altofalante.es/admin` con tu `ADMIN_CLAVE`. Debe aparecer como "✍️ Por completar".
 3. Rellénalo y pulsa *Publicar* (o *Descartar* si era de prueba).
 4. **Devuélveme:** "probado", o lo que haya fallado. Si falla, mira *Vercel → Logs*.
 
@@ -209,7 +209,7 @@ Todo sin cookies ni datos personales: **no hace falta banner de consentimiento**
   - **Plausible:** `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` = tu dominio (de pago; o `NEXT_PUBLIC_PLAUSIBLE_SRC` si lo alojas tú).
   - **Umami:** `NEXT_PUBLIC_UMAMI_WEBSITE_ID` (Umami Cloud tiene plan gratuito; o `NEXT_PUBLIC_UMAMI_SRC` si lo alojas tú).
 - [ ] **Decidir precios y condiciones** de destacados y patrocinios.
-  - `/anunciate` no pone precios: invita a escribir a `bateasoftware@gmail.com`.
+  - `/anunciate` no pone precios: invita a escribir a `hola.altofalante@gmail.com`.
   - **Devuélveme:** tarifas y duraciones, y las pongo. El pago con Stripe en autoservicio sería otro paso, y tiene comisiones.
 - [ ] **Aviso legal de la publicidad:** los destacados se marcan como «Destacado». Si vendes publicidad, conviene que el aviso legal lo explique. Va con la decisión de privacidad de más abajo.
 
@@ -237,7 +237,7 @@ Todo sin cookies ni datos personales: **no hace falta banner de consentimiento**
   3. Crear una app en https://developers.facebook.com/apps (caso de uso: *Conectar con clientes a través de WhatsApp*) y registrar el número en *WhatsApp → Configuración de la API*. Apunta el **Phone number ID**.
   4. Crear un usuario del sistema con un token permanente con los permisos `whatsapp_business_messaging` y `whatsapp_business_management`. Apunta la **clave secreta de la app**.
   5. Poner en Vercel `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` (inventada) y `NEXT_PUBLIC_WHATSAPP_NUMERO`.
-  6. Configurar el webhook `https://axenda-galicia.vercel.app/api/whatsapp` con ese token de verificación y suscribirse a **messages**.
+  6. Configurar el webhook `https://altofalante.es/api/whatsapp` con ese token de verificación y suscribirse a **messages**.
   7. Pasar la app a modo *Live*: pide la política de privacidad.
 - **Devuélveme:** cuando quieras activarlo, te acompaño paso a paso.
 

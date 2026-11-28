@@ -51,21 +51,23 @@ Vuelve a desplegar para que las tome. Sin ellas, `/api/entrada` responde 503 y e
 Prueba rápida desde tu ordenador (crea un PR de verdad: ciérralo después):
 
 ```bash
-curl -X POST https://axenda-galicia.vercel.app/api/entrada -H "Authorization: Bearer $ENTRADA_SECRETO" -F canal=manual -F imagen=@public/carteles/acendido-nadal-gondomar-2026.jpg
+curl -X POST https://altofalante.es/api/entrada -H "Authorization: Bearer $ENTRADA_SECRETO" -F canal=manual -F imagen=@public/carteles/acendido-nadal-gondomar-2026.jpg
 ```
 
 (Ese cartel ya está publicado, así que el slug saldrá con `-2`.)
 
 ### 3. Canal de email (Gmail + Apps Script)
 
+> El correo de contacto de la web es `hola.altofalante@gmail.com`: los organizadores escriben ahí (botón de `/enviar`). Este canal solo funciona si el filtro y el script de abajo se crean **en esa misma cuenta**. Si antes estaban en otra cuenta de Gmail, hay que repetirlos aquí (o reenviar desde la otra a esta).
+
 1. **Filtro de Gmail.** Configuración → Filtros → Crear filtro:
-   - *Para:* `bateasoftware+eventos@gmail.com` **o** *Asunto:* `Nuevo evento para la agenda` (el asunto que pone el botón de `/enviar`).
+   - *Para:* `hola.altofalante+eventos@gmail.com` **o** *Asunto:* `Nuevo evento para la agenda` (el asunto que pone el botón de `/enviar`).
    - *Tiene archivos adjuntos.*
    - Acción: *Aplicar la etiqueta* `axenda/entrada` (créala si no existe).
 
-   Los correos que lleguen de otra forma se procesan poniéndoles esa etiqueta a mano o reenviándolos a `bateasoftware+eventos@gmail.com`.
+   Los correos que lleguen de otra forma se procesan poniéndoles esa etiqueta a mano o reenviándolos a `hola.altofalante+eventos@gmail.com`.
 2. **Script.** Entra en [script.google.com](https://script.google.com) con la misma cuenta → *Nuevo proyecto* → pega el contenido de `integraciones/gmail/entrada-email.gs`.
-3. **Propiedades.** ⚙️ Configuración del proyecto → *Propiedades del script*: `ENTRADA_URL` = `https://axenda-galicia.vercel.app/api/entrada` y `ENTRADA_SECRETO` = el mismo que en Vercel.
+3. **Propiedades.** ⚙️ Configuración del proyecto → *Propiedades del script*: `ENTRADA_URL` = `https://altofalante.es/api/entrada` y `ENTRADA_SECRETO` = el mismo que en Vercel.
 4. **Instalar.** Elige la función `instalar` → *Ejecutar* → acepta los permisos (leer y etiquetar tu Gmail, conectarse a servicios externos). Crea las etiquetas y un disparador cada 10 minutos.
 
 Después de cada vuelta, el hilo pasa a `axenda/procesado` o a `axenda/error`. Para reintentar uno con error: quítale `axenda/error` y vuelve a ponerle `axenda/entrada`. El registro de cada ejecución está en *Ejecuciones* del proyecto de Apps Script.
