@@ -17,7 +17,7 @@ Todo el código está hecho. Lo que queda depende de ti: crear cuentas, poner cl
 | **WhatsApp Business** | Que te manden carteles a un número | **Número de teléfono** (una línea) + **avisos tras 24 h** (céntimos por mensaje). Recibir y contestar en 24 h es gratis | ⏸ Aparcado |
 | **Vercel Blob** | Guardar carteles fuera de la base de datos | Ya no hace falta: los carteles van en Turso | ✖ No usar |
 | **Supabase** | Alternativa a Turso | Gratis, pero no hace falta | ⏸ Más adelante, si quieres (hay migración preparada) |
-| **Dominio propio** | `axenda.gal` o similar | Unos euros al año | ⏸ Cuando decidas la marca |
+| **Dominio propio** | `altofalante.es` (comprado en Hostinger) | Unos euros al año | 🔄 Comprado; falta que el DNS propague y verificar |
 
 ### Sin la API de Claude, ¿cómo entran los eventos?
 
@@ -69,7 +69,7 @@ Para no tener que entrar tú en cada web, hay una **sesión aparte** que lo hace
 
 La web ya se llama altofalante (logotipo, colores, iconos, textos). Lo que depende de tus cuentas:
 
-- [ ] **Dominio.** Mira si están libres `altofalante.gal` y `altofalante.com` (o `.es`). El `.gal` refuerza lo local. Cuando lo tengas, añádelo en Vercel (*Settings → Domains*) y pon `NEXT_PUBLIC_SITE_URL=https://altofalante.gal` en las variables de Vercel. Hasta entonces la web sigue en `axenda-galicia.vercel.app` y funciona igual.
+- [ ] **Dominio `altofalante.es`** (comprado en Hostinger). Hecho: añadido en Vercel (*Settings → Domains*, con `www` redirigiendo) y `NEXT_PUBLIC_SITE_URL=https://altofalante.es`. Falta: que los registros DNS de Hostinger (A `@` → `76.76.21.21`, CNAME `www` → `cname.vercel-dns.com`, o los que indique Vercel) propaguen y Vercel diga «Valid Configuration». Después: actualizar el webhook de WhatsApp (`https://altofalante.es/api/whatsapp`), la URL de `/api/entrada` en Apps Script y reinstalar la app «altofalante admin» desde `https://altofalante.es/admin`.
 - [ ] **Vercel (opcional):** *Settings → General → Project Name* → `altofalante`. Cambia la dirección gratuita a `altofalante.vercel.app` (la antigua deja de funcionar). Si vas a comprar dominio, no hace falta: el dominio manda.
 - [ ] **GitHub (opcional):** renombrar el repositorio `bateasoftware/axenda-galicia` a `altofalante` (*Settings → General → Repository name*). GitHub redirige el nombre antiguo y Vercel sigue conectado. Si quieres, lo hago yo; luego hay que actualizar el remoto local (`git remote set-url origin …`).
 - [ ] **Search Console:** con el dominio nuevo, añade la propiedad nueva y envía el sitemap. Si cambias de dirección, usa *Cambio de dirección* en la propiedad antigua.
@@ -196,7 +196,7 @@ Todo sin cookies ni datos personales: **no hace falta banner de consentimiento**
   - **Por qué:** son las visitas a toda la web (portada, concellos…), no solo a las fichas. El código ya está puesto; sin activarlas no recogen nada.
   - **Devuélveme:** nada.
 - [ ] **Dar de alta la web en Google Search Console** (gratis):
-  1. Entra en https://search.google.com/search-console → *Añadir propiedad* → **Prefijo de la URL** → `https://axenda-galicia.vercel.app` (o tu dominio, cuando lo tengas).
+  1. Entra en https://search.google.com/search-console → *Añadir propiedad* → **Prefijo de la URL** → `https://altofalante.es` (solo cuando el dominio ya cargue; si no, la verificación falla).
   2. Método de verificación **Etiqueta HTML**. Copia solo el valor de `content="…"` (una cadena larga).
   3. Ponlo en Vercel como variable `GOOGLE_SITE_VERIFICATION` (Production) y vuelve a desplegar.
   4. Vuelve a Search Console y pulsa *Verificar*.
