@@ -6,10 +6,11 @@ import { CATEGORIAS } from "@/lib/categorias";
 import { capitalizar, dia, diasDelEvento, nombreMes, fechaLarga, primerInicio, ultimoFin } from "@/lib/fechas";
 import { esLargaDuracion } from "@/lib/larga-duracion";
 import { TarjetaEvento } from "./TarjetaEvento";
-
-const SEMANA = ["L", "M", "X", "J", "V", "S", "D"];
+import { useIdioma } from "./Idioma";
 
 export default function Calendario({ eventos, hoy }: { eventos: Evento[]; hoy: string | null }) {
+  const { lang, t } = useIdioma();
+  const c = t.calendario;
   const porDia = useMemo(() => {
     const m = new Map<string, Evento[]>();
     // Las exposiciones largas solo marcan el día que abren y el que cierran (si no, llenarían el mes)
@@ -53,12 +54,12 @@ export default function Calendario({ eventos, hoy }: { eventos: Evento[]; hoy: s
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[1.2fr_1fr]">
       <div className="rounded-2xl border border-[var(--linea)] bg-white p-3 sm:p-4">
         <div className="mb-3 flex items-center justify-between">
-          <button onClick={() => mover(-1)} className="rounded-lg px-3 py-1 hover:bg-[var(--arena)]" aria-label="Mes anterior">←</button>
-          <h3 className="font-display text-xl" aria-live="polite">{nombreMes(mes.y, mes.m)}</h3>
-          <button onClick={() => mover(1)} className="rounded-lg px-3 py-1 hover:bg-[var(--arena)]" aria-label="Mes siguiente">→</button>
+          <button onClick={() => mover(-1)} className="rounded-lg px-3 py-1 hover:bg-[var(--arena)]" aria-label={c.mesAnterior}>←</button>
+          <h3 className="font-display text-xl" aria-live="polite">{nombreMes(mes.y, mes.m, lang)}</h3>
+          <button onClick={() => mover(1)} className="rounded-lg px-3 py-1 hover:bg-[var(--arena)]" aria-label={c.mesSiguiente}>→</button>
         </div>
         <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-[var(--gris)]">
-          {SEMANA.map((d, i) => <div key={i} className="py-1" aria-hidden>{d}</div>)}
+          {c.semana.map((d, i) => <div key={i} className="py-1" aria-hidden>{d}</div>)}
         </div>
         <div className="grid grid-cols-7 gap-1">
           {celdas.map((d, i) => {
@@ -72,7 +73,7 @@ export default function Calendario({ eventos, hoy }: { eventos: Evento[]; hoy: s
                 onClick={() => elegir(d)}
                 disabled={!evs.length}
                 aria-pressed={activo}
-                aria-label={`${capitalizar(fechaLarga(d))}${esHoy ? " (hoy)" : ""}: ${evs.length ? `${evs.length} ${evs.length === 1 ? "evento" : "eventos"}` : "sin eventos"}`}
+                aria-label={`${capitalizar(fechaLarga(d, lang))}${esHoy ? c.hoy : ""}: ${c.eventos(evs.length)}`}
                 className={`flex aspect-square min-w-0 flex-col items-center justify-start rounded-xl p-1 text-sm transition sm:aspect-[4/3] ${
                   activo ? "bg-[var(--tinta)] text-white" : evs.length ? "bg-[var(--arena)] hover:bg-[#e3dccd]" : "text-[var(--gris)]/60"
                 } ${esHoy && !activo ? "ring-2 ring-[var(--mar)]" : ""}`}
@@ -91,12 +92,12 @@ export default function Calendario({ eventos, hoy }: { eventos: Evento[]; hoy: s
       <div ref={detalle} className="min-w-0 scroll-mt-20">
         {sel ? (
           <>
-            <h3 className="mb-3 font-display text-xl">{capitalizar(fechaLarga(sel))}</h3>
+            <h3 className="mb-3 font-display text-xl">{capitalizar(fechaLarga(sel, lang))}</h3>
             <div className="space-y-3">{delDia.map((e) => <TarjetaEvento key={e.slug} e={e} hoy={hoy ?? undefined} />)}</div>
           </>
         ) : (
           <p className="rounded-2xl border border-dashed border-[var(--linea)] p-6 text-[var(--gris)]">
-            Toca un día marcado para ver sus eventos.
+            {c.tocaUnDia}
           </p>
         )}
       </div>

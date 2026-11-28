@@ -56,6 +56,8 @@ La fecha de recepción se saca del nombre del archivo de WhatsApp (`…PHOTO-202
 | `/` | Agenda con filtros (próximos, este finde, concello, categoría) y vistas de lista, mapa y calendario. Los filtros van en la URL (`?vista=mapa&cuando=finde&concello=baiona&cat=infantil`) para poder compartirlos |
 | `/evento/[slug]` | Ficha con cartel, datos estructurados `schema.org/Event` (para el buscador de eventos de Google), botón de añadir al calendario (`/evento/[slug]/calendario.ics`) y cómo llegar |
 | `/concello/[concello]` | Página SEO "Qué hacer en X", con su propia imagen para compartir |
+| `/finde`, `/ninos`, `/concello/[concello]/finde`, `/concello/[concello]/ninos` | Páginas SEO «Qué hacer este fin de semana» y «Planes con niños», por zona y por concello |
+| `/gl/…` | La misma web en gallego (selector de idioma en la cabecera y el pie). El castellano va sin prefijo |
 | `/enviar` | Formulario para mandar un cartel o programa, WhatsApp y email |
 | `/organizador/[slug]` | Todos los eventos de un organizador |
 | `/widget` | Widget "Agenda de la zona" para insertar en otras webs (`/widget.js`, `/widget/agenda`) |

@@ -6,18 +6,21 @@ import { medir } from "@/lib/metricas/cliente";
 import Image from "next/image";
 import CartelGenerico from "./CartelGenerico";
 import type { Evento } from "@/lib/tipos";
-import { CATEGORIAS } from "@/lib/categorias";
+import { CATEGORIAS, nombreCategoria } from "@/lib/categorias";
+import { useIdioma } from "./Idioma";
+import { tituloEn } from "@/lib/i18n/contenido";
 import { fechaCorta, hora, primerInicio, ultimoFin, dia } from "@/lib/fechas";
 
 export function EtiquetaCategoria({ c }: { c: Evento["categorias"][number] }) {
   const cat = CATEGORIAS[c];
+  const { lang } = useIdioma();
   return (
     <span
       className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium"
       style={{ background: `${cat.color}14`, color: cat.color }}
     >
       <span aria-hidden>{cat.emoji}</span>
-      {cat.nombre}
+      {nombreCategoria(c, lang)}
     </span>
   );
 }
@@ -46,6 +49,7 @@ function useImpresion(slug: string) {
 }
 
 export function TarjetaEvento({ e, pasado = false, hoy, etiqueta }: { e: Evento; pasado?: boolean; hoy?: string; etiqueta?: string }) {
+  const { lang, t, ruta } = useIdioma();
   const ini = primerInicio(e);
   const fin = ultimoFin(e);
   const variosDias = dia(ini) !== dia(fin);
@@ -54,16 +58,16 @@ export function TarjetaEvento({ e, pasado = false, hoy, etiqueta }: { e: Evento;
   return (
     <Link
       ref={ref}
-      href={`/evento/${e.slug}`}
+      href={ruta(`/evento/${e.slug}`)}
       onClick={() => medir("clic", e.slug)}
       className={`group relative flex min-w-0 gap-3 rounded-2xl sm:gap-4 border bg-white p-3 transition hover:-translate-y-0.5 hover:shadow-md ${destacado ? "border-[var(--mar)] ring-1 ring-[var(--mar)]/30" : "border-[var(--linea)]"} ${pasado ? "opacity-60" : ""}`}
     >
       {destacado && (
-        <span className="absolute -top-2 right-3 rounded-full bg-[var(--mar)] px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase">Destacado</span>
+        <span className="absolute -top-2 right-3 rounded-full bg-[var(--mar)] px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase">{t.tarjeta.destacado}</span>
       )}
       <div className="relative h-28 w-20 shrink-0 sm:w-24 overflow-hidden rounded-xl bg-[var(--arena)] sm:h-32 sm:w-28">
         {e.cartel ? (
-          <Image src={e.cartel} alt={`Cartel: ${e.titulo}`} fill sizes="112px" className="object-cover" />
+          <Image src={e.cartel} alt={`${t.tarjeta.cartel}: ${tituloEn(e, lang)}`} fill sizes="112px" className="object-cover" />
         ) : (
           // Sin cartel: ilustración genérica de su categoría (solo presentación)
           <CartelGenerico categorias={e.categorias} className="absolute inset-0 h-full w-full" />
@@ -72,13 +76,13 @@ export function TarjetaEvento({ e, pasado = false, hoy, etiqueta }: { e: Evento;
       <div className="min-w-0 flex-1">
         {etiqueta && <span className="mb-1 inline-block rounded-full bg-[var(--arena)] px-2 py-0.5 text-[11px] font-semibold text-[var(--tinta)]">{etiqueta}</span>}
         <p className="text-xs font-semibold uppercase tracking-wide text-[var(--mar)]">
-          {fechaCorta(ini)}
-          {variosDias && ` – ${fechaCorta(fin)}`}
+          {fechaCorta(ini, lang)}
+          {variosDias && ` – ${fechaCorta(fin, lang)}`}
           {hora(ini) && ` · ${hora(ini)}`}
-          {pasado && " · Ya pasó"}
+          {pasado && ` · ${t.tarjeta.yaPaso}`}
         </p>
         <h3 className="mt-1 line-clamp-2 font-display text-lg leading-snug text-[var(--tinta)] group-hover:text-[var(--mar)]">
-          {e.titulo}
+          {tituloEn(e, lang)}
         </h3>
         <p className="mt-1 truncate text-sm text-[var(--gris)]">
           📍 {e.lugares[0]?.nombre} · {e.parroquia ? `${e.parroquia}, ` : ""}

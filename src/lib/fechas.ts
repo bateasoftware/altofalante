@@ -1,4 +1,5 @@
 import type { Evento } from "./tipos";
+import type { Idioma } from "./i18n/idiomas";
 
 // Las fechas se guardan como hora local de Galicia sin zona ("2026-11-22T17:00").
 // Se comparan como texto, que funciona porque el formato es fijo.
@@ -32,8 +33,18 @@ export function haTerminado(finISO: string, ahora: string): boolean {
   return sinHora(finISO) ? finISO < dia(ahora) : finISO < ahora;
 }
 
-const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+const MESES: Record<Idioma, string[]> = {
+  es: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
+  gl: ["xaneiro", "febreiro", "marzo", "abril", "maio", "xuño", "xullo", "agosto", "setembro", "outubro", "novembro", "decembro"],
+};
+const MESES_CORTOS: Record<Idioma, string[]> = {
+  es: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
+  gl: ["xan", "feb", "mar", "abr", "mai", "xuñ", "xul", "ago", "set", "out", "nov", "dec"],
+};
+const DIAS: Record<Idioma, string[]> = {
+  es: ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
+  gl: ["domingo", "luns", "martes", "mércores", "xoves", "venres", "sábado"],
+};
 
 function partes(iso: string) {
   const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
@@ -41,22 +52,22 @@ function partes(iso: string) {
   return { y, m, d, dow: fecha.getUTCDay() };
 }
 
-export function fechaLarga(iso: string) {
+export function fechaLarga(iso: string, lang: Idioma = "es") {
   const { m, d, dow } = partes(iso);
-  return `${DIAS[dow]} ${d} de ${MESES[m - 1]}`;
+  return `${DIAS[lang][dow]} ${d} de ${MESES[lang][m - 1]}`;
 }
 
 export const capitalizar = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
-export function fechaCorta(iso: string) {
+export function fechaCorta(iso: string, lang: Idioma = "es") {
   const { m, d } = partes(iso);
-  return `${d} ${MESES[m - 1].slice(0, 3)}`;
+  return `${d} ${MESES_CORTOS[lang][m - 1]}`;
 }
 
 export const hora = (iso: string) => (iso.length > 10 ? iso.slice(11, 16) : "");
 
-export function nombreMes(y: number, m: number) {
-  return `${MESES[m - 1][0].toUpperCase()}${MESES[m - 1].slice(1)} ${y}`;
+export function nombreMes(y: number, m: number, lang: Idioma = "es") {
+  return `${capitalizar(MESES[lang][m - 1])} ${y}`;
 }
 
 /** Días (YYYY-MM-DD) que ocupa un evento, para el calendario */

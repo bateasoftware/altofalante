@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
       // Privado o sin valor para buscadores: panel, API, informes de organizadores, widget (va dentro de otras webs) y .ics
-      disallow: ["/admin", "/api/", "/informe/", "/widget/agenda", "/evento/*/calendario.ics"],
+      disallow: ["/admin", "/api/", "/informe/", "/widget/agenda", "/evento/*/calendario.ics", "/gl/evento/*/calendario.ics"],
     },
     sitemap: `${SITIO.url}/sitemap.xml`,
     host: SITIO.url,

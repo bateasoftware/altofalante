@@ -1,4 +1,6 @@
 import type { Categoria } from "./tipos";
+import type { Idioma } from "./i18n/idiomas";
+import { TEXTOS } from "./i18n/textos";
 
 // Record<Categoria, …> obliga a que estén todas las de LISTA_CATEGORIAS (tipos.ts)
 
@@ -21,3 +23,6 @@ export const CATEGORIAS: Record<Categoria, { nombre: string; color: string; emoj
 export function categoriaIlustracion(categorias: readonly Categoria[]): Categoria {
   return categorias.includes("navidad") ? "navidad" : (categorias[0] ?? "cultura");
 }
+
+/** Nombre de una categoría en el idioma de la página */
+export const nombreCategoria = (c: Categoria, lang: Idioma = "es") => TEXTOS[lang].categorias[c] ?? CATEGORIAS[c]?.nombre ?? c;

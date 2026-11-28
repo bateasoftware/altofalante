@@ -1,17 +1,33 @@
 import type { MetadataRoute } from "next";
 import { concellos, organizadores, todosLosEventos } from "@/lib/eventos";
+import { IDIOMAS, ruta } from "@/lib/i18n/idiomas";
 import { SITIO } from "@/lib/sitio";
 
+type Entrada = Omit<MetadataRoute.Sitemap[number], "url" | "alternates">;
+
+/** Una entrada por idioma, cada una con su equivalente en el otro (hreflang) */
+function enAmbosIdiomas(path: string, extra: Entrada): MetadataRoute.Sitemap {
+  const languages = Object.fromEntries(IDIOMAS.map((l) => [l, `${SITIO.url}${ruta(l, path)}`]));
+  return IDIOMAS.map((l) => ({ url: `${SITIO.url}${ruta(l, path)}`, ...extra, alternates: { languages } }));
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const lista = await concellos();
   return [
-    { url: SITIO.url, changeFrequency: "daily", priority: 1 },
-    { url: `${SITIO.url}/concellos`, changeFrequency: "weekly", priority: 0.7 },
-    { url: `${SITIO.url}/enviar`, changeFrequency: "monthly", priority: 0.5 },
+    ...enAmbosIdiomas("/", { changeFrequency: "daily", priority: 1 }),
+    ...enAmbosIdiomas("/finde", { changeFrequency: "daily", priority: 0.8 }),
+    ...enAmbosIdiomas("/ninos", { changeFrequency: "daily", priority: 0.8 }),
+    ...enAmbosIdiomas("/concellos", { changeFrequency: "weekly", priority: 0.7 }),
+    ...enAmbosIdiomas("/exposiciones", { changeFrequency: "daily", priority: 0.7 }),
+    ...enAmbosIdiomas("/enviar", { changeFrequency: "monthly", priority: 0.5 }),
     { url: `${SITIO.url}/widget`, changeFrequency: "monthly", priority: 0.4 },
-    { url: `${SITIO.url}/exposiciones`, changeFrequency: "daily", priority: 0.7 },
     { url: `${SITIO.url}/anunciate`, changeFrequency: "weekly", priority: 0.4 },
-    ...(await concellos()).map((c) => ({ url: `${SITIO.url}/concello/${c.slug}`, changeFrequency: "daily" as const, priority: 0.8 })),
-    ...(await organizadores()).map((o) => ({ url: `${SITIO.url}/organizador/${o.slug}`, changeFrequency: "weekly" as const, priority: 0.5 })),
-    ...(await todosLosEventos()).map((e) => ({ url: `${SITIO.url}/evento/${e.slug}`, lastModified: e.fuente.recibido.slice(0, 10), priority: 0.6 })),
+    ...lista.flatMap((c) => [
+      ...enAmbosIdiomas(`/concello/${c.slug}`, { changeFrequency: "daily", priority: 0.8 }),
+      ...enAmbosIdiomas(`/concello/${c.slug}/finde`, { changeFrequency: "daily", priority: 0.7 }),
+      ...enAmbosIdiomas(`/concello/${c.slug}/ninos`, { changeFrequency: "daily", priority: 0.7 }),
+    ]),
+    ...(await organizadores()).flatMap((o) => enAmbosIdiomas(`/organizador/${o.slug}`, { changeFrequency: "weekly", priority: 0.5 })),
+    ...(await todosLosEventos()).flatMap((e) => enAmbosIdiomas(`/evento/${e.slug}`, { lastModified: e.fuente.recibido.slice(0, 10), priority: 0.6 })),
   ];
 }

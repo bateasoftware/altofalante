@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
+import { useIdioma } from "./Idioma";
 
 const UMBRAL = 70; // píxeles de arrastre para actualizar
 const MAXIMO = 110;
@@ -23,6 +24,7 @@ function gestoAjeno(el: EventTarget | null): boolean {
  */
 export default function Actualizar() {
   const router = useRouter();
+  const { t } = useIdioma();
   const [pendiente, empezar] = useTransition();
   const [arrastre, setArrastre] = useState(0);
   const inicio = useRef<number | null>(null);
@@ -75,8 +77,8 @@ export default function Actualizar() {
         type="button"
         onClick={actualizar}
         disabled={pendiente}
-        title="Actualizar"
-        aria-label="Actualizar la página"
+        title={t.nav.actualizar}
+        aria-label={t.nav.actualizarPagina}
         className="grid h-8 w-8 place-items-center rounded-lg text-[var(--gris)] hover:bg-[var(--arena)] hover:text-[var(--tinta)] disabled:opacity-60"
       >
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={pendiente ? "animate-spin" : ""} aria-hidden>
@@ -109,7 +111,7 @@ export default function Actualizar() {
                 <path d="M20 12a8 8 0 1 1-2.34-5.66" />
                 <path d="M20 4v5h-5" />
               </svg>
-              <span className="sr-only">{pendiente ? "Actualizando…" : listo ? "Suelta para actualizar" : "Desliza para actualizar"}</span>
+              <span className="sr-only">{pendiente ? t.nav.actualizando : listo ? t.nav.sueltaParaActualizar : t.nav.deslizaParaActualizar}</span>
             </span>
           </div>,
           document.body,

@@ -2,7 +2,7 @@
 import type { Almacen } from "../almacen";
 import { SEMILLA } from "../lugares";
 import { lugaresHabituales } from "../lugares-datos";
-import type { Valores } from "@/app/admin/[id]/FormularioRevision";
+import type { Valores } from "@/app/(sistema)/admin/[id]/FormularioRevision";
 import type { EventoBorrador } from "../tipos";
 import { lugaresAFilas, sesionesAFilas } from "./formulario";
 

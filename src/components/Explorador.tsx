@@ -8,6 +8,8 @@ import Link from "next/link";
 import { capitalizar, dia, fechaCorta, fechaLarga, hoyGalicia, primerInicio, rangoFinde, ultimoFin } from "@/lib/fechas";
 import { abiertoEntre, colocarLarga, esLargaDuracion, NOMBRE_MOMENTO } from "@/lib/larga-duracion";
 import { slugConcello } from "@/lib/slug";
+import { nombreCategoria } from "@/lib/categorias";
+import { useIdioma } from "./Idioma";
 import { TarjetaEvento } from "./TarjetaEvento";
 import Calendario from "./Calendario";
 
@@ -19,16 +21,8 @@ const Mapa = dynamic(() => import("./Mapa"), {
 type Vista = "lista" | "mapa" | "calendario";
 type Cuando = "proximos" | "finde" | "todos";
 
-const VISTAS: [Vista, string][] = [
-  ["lista", "☰ Lista"],
-  ["mapa", "🗺️ Mapa"],
-  ["calendario", "📅 Calendario"],
-];
-const CUANDOS: [Cuando, string][] = [
-  ["proximos", "Próximos"],
-  ["finde", "Este finde"],
-  ["todos", "Todos"],
-];
+const VISTAS: Vista[] = ["lista", "mapa", "calendario"];
+const CUANDOS: Cuando[] = ["proximos", "finde", "todos"];
 
 // --- Filtros en la URL (?vista=mapa&cuando=finde&concello=baiona&cat=infantil,cine) ---
 // La URL es la única fuente de verdad: así un filtro se puede compartir por WhatsApp.
@@ -57,6 +51,8 @@ function cambiarUrl(cambios: Record<string, string | null>) {
 const sinSuscripcion = () => () => {};
 
 export default function Explorador({ eventos, concelloFijo }: { eventos: Evento[]; concelloFijo?: string }) {
+  const { lang, t } = useIdioma();
+  const x = t.explorador;
   // "Hoy" y la URL solo existen en el navegador; en el HTML estático se muestra un esqueleto
   const hoy = useSyncExternalStore(sinSuscripcion, hoyGalicia, () => null);
   const busqueda = useSyncExternalStore(suscribirUrl, () => window.location.search, () => "");
@@ -69,8 +65,8 @@ export default function Explorador({ eventos, concelloFijo }: { eventos: Evento[
   );
 
   const p = new URLSearchParams(busqueda);
-  const vista: Vista = VISTAS.some(([v]) => v === p.get("vista")) ? (p.get("vista") as Vista) : "lista";
-  const cuando: Cuando = CUANDOS.some(([c]) => c === p.get("cuando")) ? (p.get("cuando") as Cuando) : "proximos";
+  const vista: Vista = VISTAS.some((v) => v === p.get("vista")) ? (p.get("vista") as Vista) : "lista";
+  const cuando: Cuando = CUANDOS.some((c) => c === p.get("cuando")) ? (p.get("cuando") as Cuando) : "proximos";
   const concello = concelloFijo ?? concellos.find((c) => slugConcello(c) === p.get("concello")) ?? "";
   const catsUrl = p.get("cat")?.split(",") ?? [];
   const cats = catsPresentes.filter((c) => catsUrl.includes(c));
@@ -119,8 +115,8 @@ export default function Explorador({ eventos, concelloFijo }: { eventos: Evento[
   return (
     <section className="min-w-0">
       {/* Selector de vista */}
-      <div className="mb-4 flex w-full rounded-full bg-[var(--arena)] p-1 sm:inline-flex sm:w-auto" role="group" aria-label="Vista">
-        {VISTAS.map(([v, t]) => (
+      <div className="mb-4 flex w-full rounded-full bg-[var(--arena)] p-1 sm:inline-flex sm:w-auto" role="group" aria-label={x.vista}>
+        {VISTAS.map((v) => (
           <button
             key={v}
             onClick={() => cambiarUrl({ vista: v === "lista" ? null : v })}
@@ -129,18 +125,18 @@ export default function Explorador({ eventos, concelloFijo }: { eventos: Evento[
               vista === v ? "bg-white text-[var(--tinta)] shadow-sm" : "text-[var(--gris)]"
             }`}
           >
-            {t}
+            {x[v]}
           </button>
         ))}
       </div>
 
       {/* Filtros: en móvil, filas que se desplazan en horizontal */}
       <div className="mb-6 space-y-3">
-        <div className="sin-barra -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Cuándo">
+        <div className="sin-barra -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label={x.cuando}>
           {vista !== "calendario" &&
-            CUANDOS.map(([k, t]) => (
+            CUANDOS.map((k) => (
               <button key={k} onClick={() => cambiarUrl({ cuando: k === "proximos" ? null : k })} aria-pressed={cuando === k} className={chip(cuando === k)}>
-                {t}
+                {x[k]}
               </button>
             ))}
           {!concelloFijo && (
@@ -148,19 +144,19 @@ export default function Explorador({ eventos, concelloFijo }: { eventos: Evento[
               value={concello}
               onChange={(ev) => cambiarUrl({ concello: ev.target.value ? slugConcello(ev.target.value) : null })}
               className="shrink-0 rounded-full border border-[var(--linea)] bg-white px-3 py-1.5 text-sm"
-              aria-label="Concello"
+              aria-label={x.concello}
             >
-              <option value="">Todos los concellos</option>
+              <option value="">{x.todosConcellos}</option>
               {concellos.map((c) => (
                 <option key={c}>{c}</option>
               ))}
             </select>
           )}
         </div>
-        <div className="sin-barra -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Categorías">
+        <div className="sin-barra -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label={x.categorias}>
           {catsPresentes.map((c) => (
             <button key={c} onClick={() => toggleCat(c)} aria-pressed={cats.includes(c)} className={chip(cats.includes(c))}>
-              {CATEGORIAS[c].emoji} {CATEGORIAS[c].nombre}
+              {CATEGORIAS[c].emoji} {nombreCategoria(c, lang)}
             </button>
           ))}
         </div>
@@ -177,8 +173,8 @@ export default function Explorador({ eventos, concelloFijo }: { eventos: Evento[
                 {dias.map(([d, evs]) => (
                   <div key={d}>
                     <h2 className="mb-3 font-display text-xl text-[var(--tinta)]">
-                      {d === hoy ? "Hoy · " : ""}
-                      {capitalizar(fechaLarga(d))}
+                      {d === hoy ? x.hoy : ""}
+                      {capitalizar(fechaLarga(d, lang))}
                     </h2>
                     {/* minmax(0,1fr): sin esto la columna crece con el texto largo y desborda en móvil */}
                     <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
@@ -201,7 +197,7 @@ export default function Explorador({ eventos, concelloFijo }: { eventos: Evento[
             <>
               <Mapa eventos={filtrados} />
               <p className="mt-2 text-xs text-[var(--gris)]">
-                {filtrados.length} {filtrados.length === 1 ? "evento" : "eventos"} en el mapa · algunas ubicaciones son aproximadas
+                {x.eventosEnMapa(filtrados.length)}
               </p>
             </>
           )}
@@ -220,6 +216,8 @@ export default function Explorador({ eventos, concelloFijo }: { eventos: Evento[
 
 /** Exposiciones y eventos largos abiertos: plegado, para que no tapen la agenda del día a día */
 function EnCurso({ eventos, hoy, concello, finde }: { eventos: Evento[]; hoy: string; concello: string; finde: boolean }) {
+  const { lang, t, ruta } = useIdioma();
+  const x = t.explorador;
   const n = eventos.length;
   return (
     <details className="group mb-8 rounded-2xl border border-[var(--linea)] bg-white">
@@ -229,9 +227,9 @@ function EnCurso({ eventos, hoy, concello, finde }: { eventos: Evento[]; hoy: st
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-display text-lg text-[var(--tinta)]">
-            {finde ? "Abiertas este finde" : "En curso"}: {n} {n === 1 ? "exposición o muestra" : "exposiciones y muestras"}
+            {finde ? x.abiertasFinde : x.enCurso}: {x.muestras(n)}
           </span>
-          <span className="block text-sm text-[var(--gris)]">Abiertas durante semanas: cuando te venga bien. Las que cierran antes, primero.</span>
+          <span className="block text-sm text-[var(--gris)]">{x.enCursoAyuda}</span>
         </span>
         <span className="text-sm text-[var(--mar)] group-open:rotate-180" aria-hidden>
           ▾
@@ -240,11 +238,11 @@ function EnCurso({ eventos, hoy, concello, finde }: { eventos: Evento[]; hoy: st
       <div className="border-t border-[var(--linea)] p-4">
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
           {eventos.map((e) => (
-            <TarjetaEvento key={e.slug} e={e} hoy={hoy} etiqueta={`Hasta el ${fechaCorta(ultimoFin(e))}`} />
+            <TarjetaEvento key={e.slug} e={e} hoy={hoy} etiqueta={x.hasta(fechaCorta(ultimoFin(e), lang))} />
           ))}
         </div>
-        <Link href={`/exposiciones${concello ? `?concello=${slugConcello(concello)}` : ""}`} className="mt-4 inline-block text-sm font-medium text-[var(--mar)] underline">
-          Todas las exposiciones, también las que abren pronto →
+        <Link href={ruta(`/exposiciones${concello ? `?concello=${slugConcello(concello)}` : ""}`)} className="mt-4 inline-block text-sm font-medium text-[var(--mar)] underline">
+          {x.todasExposiciones}
         </Link>
       </div>
     </details>
@@ -263,17 +261,18 @@ function Esqueleto() {
 }
 
 function Vacio({ hayFiltros, onTodos, onLimpiar }: { hayFiltros: boolean; onTodos: () => void; onLimpiar: () => void }) {
+  const x = useIdioma().t.explorador;
   return (
     <div className="rounded-2xl border border-dashed border-[var(--linea)] p-8 text-center text-[var(--gris)]">
-      <p>No hay eventos con estos filtros.</p>
+      <p>{x.sinEventos}</p>
       <div className="mt-2 flex flex-wrap justify-center gap-4">
         {hayFiltros && (
           <button onClick={onLimpiar} className="font-medium text-[var(--mar)] underline">
-            Quitar filtros
+            {x.quitarFiltros}
           </button>
         )}
         <button onClick={onTodos} className="font-medium text-[var(--mar)] underline">
-          Ver también los pasados
+          {x.verPasados}
         </button>
       </div>
     </div>

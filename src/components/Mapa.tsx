@@ -5,6 +5,9 @@ import { useEffect, useMemo, useRef } from "react";
 import type { Evento } from "@/lib/tipos";
 import { fechaCorta, hora, primerInicio } from "@/lib/fechas";
 import { COLORES, svgMarcador } from "@/lib/marca";
+import { ruta, type Idioma } from "@/lib/i18n/idiomas";
+import { tituloEn } from "@/lib/i18n/contenido";
+import { useIdioma } from "./Idioma";
 
 // Leaflet directo (sin react-leaflet): el mapa se crea y se destruye en un solo efecto. Con react-leaflet, al volver atrás a una
 // página con mapa (React vuelve a montar lo que estaba oculto) se lanzaba «Map container is being reused by another instance»
@@ -21,13 +24,13 @@ type Punto = {
 };
 
 /** Agrupa los eventos que coinciden en el mismo sitio, para que no queden marcadores uno encima de otro */
-function agrupar(eventos: Evento[]): Punto[] {
+function agrupar(eventos: Evento[], lang: Idioma): Punto[] {
   const m = new Map<string, Punto>();
   for (const e of eventos)
     for (const l of e.lugares) {
       const clave = `${l.lat.toFixed(4)},${l.lng.toFixed(4)}`;
       const p = m.get(clave) ?? { lat: l.lat, lng: l.lng, lugar: l.nombre, varios: false, eventos: [] };
-      if (!p.eventos.some((x) => x.slug === e.slug)) p.eventos.push({ slug: e.slug, titulo: e.titulo, cuando: `${fechaCorta(primerInicio(e))} ${hora(primerInicio(e))}`.trim() });
+      if (!p.eventos.some((x) => x.slug === e.slug)) p.eventos.push({ slug: e.slug, titulo: tituloEn(e, lang), cuando: `${fechaCorta(primerInicio(e), lang)} ${hora(primerInicio(e))}`.trim() });
       p.varios = p.eventos.length > 1;
       m.set(clave, p);
     }
@@ -35,7 +38,7 @@ function agrupar(eventos: Evento[]): Punto[] {
 }
 
 /** El contenido de la burbuja de un punto, con nodos del DOM (los títulos nunca se interpretan como HTML) */
-function burbuja(p: Punto): HTMLElement {
+function burbuja(p: Punto, lang: Idioma): HTMLElement {
   const raiz = document.createElement("div");
   raiz.style.cssText = "min-width:180px;max-width:240px";
   const sitio = document.createElement("div");
@@ -49,7 +52,7 @@ function burbuja(p: Punto): HTMLElement {
     cuando.style.cssText = "font-size:11px;color:#667085";
     cuando.textContent = e.cuando;
     const enlace = document.createElement("a");
-    enlace.href = `/evento/${e.slug}`;
+    enlace.href = ruta(lang, `/evento/${e.slug}`);
     enlace.style.cssText = `font-weight:600;color:${COLORES.tinta}`;
     enlace.textContent = e.titulo;
     fila.append(cuando, enlace);
@@ -59,9 +62,10 @@ function burbuja(p: Punto): HTMLElement {
 }
 
 export default function Mapa({ eventos, alto }: { eventos: Evento[]; alto?: number }) {
+  const { lang } = useIdioma();
   const contenedor = useRef<HTMLDivElement>(null);
   // Los puntos, como texto: el mapa solo se rehace cuando cambian de verdad (no en cada render)
-  const clave = useMemo(() => JSON.stringify(agrupar(eventos)), [eventos]);
+  const clave = useMemo(() => JSON.stringify(agrupar(eventos, lang)), [eventos, lang]);
 
   useEffect(() => {
     const puntos = JSON.parse(clave) as Punto[];
@@ -85,7 +89,7 @@ export default function Mapa({ eventos, alto }: { eventos: Evento[]; alto?: numb
           iconAnchor: [18, 47],
           popupAnchor: [0, -44],
         });
-        L.marker([p.lat, p.lng], { icon: icono, title: p.lugar }).addTo(mapa).bindPopup(() => burbuja(p));
+        L.marker([p.lat, p.lng], { icon: icono, title: p.lugar }).addTo(mapa).bindPopup(() => burbuja(p, lang));
       }
       const coords = puntos.map((p) => [p.lat, p.lng] as [number, number]);
       if (!coords.length) mapa.setView(CENTRO_COMARCA, 11);
@@ -96,7 +100,7 @@ export default function Mapa({ eventos, alto }: { eventos: Evento[]; alto?: numb
       cancelado = true;
       mapa?.remove();
     };
-  }, [clave]);
+  }, [clave, lang]);
 
   return (
     <div
