@@ -115,6 +115,11 @@ async function Contenido() {
             ["Promocionado", "Publicidad pagada. Tarjeta el doble de grande (cartel y descripción), la primera de su día y con la etiqueta «Promocionado». En la ficha se dice quién lo paga."],
             ["Desde / Hasta", "La campaña, con los dos días incluidos. Sin «Desde» empieza ya; sin «Hasta» no hay realce."],
             ["Orden", "Nunca cambia el orden por fechas: solo suben al principio de su propio día."],
+            ["Etiqueta en la tarjeta", "Opcional, hasta 30 letras, en lugar de «★ Destacado»: «Acaba la inscripción», «Últimas plazas»…"],
+            [
+              "Inscripción que acaba antes",
+              "Si el evento tiene «Inscripción hasta» y es antes de que empiece (un campamento en Navidad que se apunta en noviembre), sale solo también ese día en la agenda, el calendario y las páginas de fin de semana y con niños, con «Último día para inscribirse». En sus fechas lleva «Inscripción hasta el …» mientras no pase. Basta con rellenar ese campo; si además quieres que salga primero y con otra etiqueta, destácalo hasta ese día.",
+            ],
           ]}
         />
       </Seccion>

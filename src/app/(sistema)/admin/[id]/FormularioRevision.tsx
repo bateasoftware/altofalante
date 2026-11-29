@@ -38,6 +38,7 @@ export type Valores = {
   destacado_desde: string;
   promocionado_desde: string;
   destacado_texto: string;
+  destacado_etiqueta: string;
   larga_duracion: "" | "1" | "0";
 };
 
@@ -351,6 +352,9 @@ export default function FormularioRevision({
                 <input name="destacado_hasta" type="date" defaultValue={v.destacado_hasta} className={campo} />
               </Campo>
             </div>
+            <Campo etiqueta="Etiqueta en la tarjeta (opcional)" ayuda="Hasta 30 letras. Vacío = «★ Destacado». Por ejemplo: «Acaba la inscripción», «Últimas plazas», «Imprescindible».">
+              <input name="destacado_etiqueta" maxLength={30} defaultValue={v.destacado_etiqueta} placeholder="★ Destacado" className={campo} />
+            </Campo>
             <Campo etiqueta="Texto en la ficha (opcional)" ayuda="Vacío = «★ Destacado por altofalante: nos parece un buen plan.» Se muestra igual en castellano y en gallego.">
               <input name="destacado_texto" maxLength={200} defaultValue={v.destacado_texto} placeholder="★ Destacado por altofalante: nos parece un buen plan." className={campo} />
             </Campo>

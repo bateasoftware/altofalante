@@ -52,3 +52,13 @@ describe("campañas con fecha de inicio y texto propio", () => {
     assert.equal(realce(destacado, "2026-12-15"), "destacado");
   });
 });
+
+describe("realce en un día de la lista", () => {
+  test("un destacado hasta el fin de la inscripción no lleva la marca en las fechas del evento", async () => {
+    const { realceEnDia } = await import("../src/lib/realce");
+    const camp = e("camp", "2026-12-22", { destacado_hasta: "2026-11-30" });
+    assert.equal(realceEnDia(camp, "2026-11-29", "2026-11-30"), "destacado");
+    assert.equal(realceEnDia(camp, "2026-11-29", "2026-12-22"), null);
+    assert.equal(realceEnDia(camp, "2026-11-29"), "destacado");
+  });
+});

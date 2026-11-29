@@ -9,7 +9,7 @@ import type { Evento } from "@/lib/tipos";
 import { CATEGORIAS, nombreCategoria } from "@/lib/categorias";
 import { useIdioma } from "./Idioma";
 import { tituloEn } from "@/lib/i18n/contenido";
-import { realce } from "@/lib/realce";
+import { realceEnDia } from "@/lib/realce";
 import { fechaCorta, hora, primerInicio, ultimoFin, dia } from "@/lib/fechas";
 
 export function EtiquetaCategoria({ c }: { c: Evento["categorias"][number] }) {
@@ -55,13 +55,15 @@ function useImpresion(slug: string) {
  *  - «Promocionado» (de pago): tarjeta ampliada, con el cartel más grande y la descripción, y etiqueta neutra
  *    que deja claro que es publicidad. En las rejillas de dos columnas ocupa las dos.
  */
-export function TarjetaEvento({ e, pasado = false, hoy, etiqueta }: { e: Evento; pasado?: boolean; hoy?: string; etiqueta?: string }) {
+export function TarjetaEvento({ e, pasado = false, hoy, etiqueta, dia: diaLista }: { e: Evento; pasado?: boolean; hoy?: string; etiqueta?: string; dia?: string }) {
   const { lang, t, ruta } = useIdioma();
   const ini = primerInicio(e);
   const fin = ultimoFin(e);
   const variosDias = dia(ini) !== dia(fin);
   const ref = useImpresion(e.slug);
-  const r = pasado ? null : realce(e, hoy);
+  // `dia`: el día de la lista en que sale. Si la campaña acaba antes (un destacado hasta el fin de la inscripción),
+  // en ese día ya no lleva la marca, aunque hoy siga vigente
+  const r = pasado ? null : realceEnDia(e, hoy, diaLista);
   const promo = r === "promocionado";
   const marco =
     r === "promocionado"
@@ -77,7 +79,7 @@ export function TarjetaEvento({ e, pasado = false, hoy, etiqueta }: { e: Evento;
       className={`group relative flex min-w-0 gap-3 rounded-2xl sm:gap-4 border bg-white p-3 transition hover:-translate-y-0.5 hover:shadow-md ${marco} ${pasado ? "opacity-60" : ""}`}
     >
       {r === "destacado" && (
-        <span className="absolute -top-2 right-3 rounded-full bg-[var(--marca)] px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase">{t.tarjeta.destacado}</span>
+        <span className="absolute -top-2 right-3 rounded-full bg-[var(--marca)] px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase">{e.destacado_etiqueta?.trim() || t.tarjeta.destacado}</span>
       )}
       {promo && (
         <span className="absolute -top-2 right-3 rounded-full border border-[var(--linea)] bg-white px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[var(--gris)] uppercase">

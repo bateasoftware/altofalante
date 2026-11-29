@@ -10,6 +10,7 @@ import { abiertoEntre, colocarLarga, esLargaDuracion, NOMBRE_MOMENTO } from "@/l
 import { slugConcello } from "@/lib/slug";
 import { nombreCategoria } from "@/lib/categorias";
 import { ordenDelDia } from "@/lib/realce";
+import { cierraEntre, cierreInscripcion } from "@/lib/inscripcion";
 import { useIdioma } from "./Idioma";
 import { TarjetaEvento } from "./TarjetaEvento";
 import Calendario from "./Calendario";
@@ -78,7 +79,8 @@ export default function Explorador({ eventos, concelloFijo }: { eventos: Evento[
     const fin = dia(ultimoFin(e));
     if (cuando === "proximos") return fin >= hoy;
     const [v, d] = rangoFinde(hoy);
-    return dia(primerInicio(e)) <= d && fin >= v;
+    // También si la inscripción acaba ese fin de semana
+    return (dia(primerInicio(e)) <= d && fin >= v) || !!cierraEntre(e, hoy, v, d);
   };
   // Sin el filtro de categorías: sirve para saber qué categorías tienen algo con el resto de filtros
   const sinCategoria = eventos.filter((e) => (!concello || e.concello === concello) && pasaCuando(e));
@@ -90,17 +92,25 @@ export default function Explorador({ eventos, concelloFijo }: { eventos: Evento[
   const rango: [string, string | null] | null = !hoy || cuando === "todos" ? null : cuando === "finde" ? rangoFinde(hoy) : [hoy, null];
   const porDia = new Map<string, { e: Evento; etiqueta?: string }[]>();
   const enCurso: Evento[] = [];
+  const poner = (d: string, x: { e: Evento; etiqueta?: string }) => porDia.set(d, [...(porDia.get(d) ?? []), x]);
   for (const e of filtrados) {
+    // Inscripción que acaba antes del evento: sale también ese día, con el aviso
+    const cierre = rango && hoy ? cierraEntre(e, hoy, rango[0], rango[1]) : null;
+    if (cierre) poner(cierre, { e, etiqueta: t.tarjeta.ultimoDiaInscripcion });
+    // En «Este finde», si solo entra por la inscripción, no se repite en sus fechas
+    if (cierre && rango?.[1] && dia(primerInicio(e)) > rango[1]) continue;
     let d = dia(primerInicio(e));
     let etiqueta: string | undefined;
+    const c = hoy ? cierreInscripcion(e) : null;
+    if (c && hoy && c >= hoy) etiqueta = t.tarjeta.inscripcionHasta(fechaCorta(c, lang));
     if (rango && hoy && esLargaDuracion(e)) {
       const sitio = colocarLarga(e, hoy, rango[0], rango[1]);
       if (abiertoEntre(e, rango[0], rango[1] ?? hoy) && dia(primerInicio(e)) <= (rango[1] ?? hoy)) enCurso.push(e);
       if (!sitio) continue;
       d = sitio.dia;
-      etiqueta = NOMBRE_MOMENTO[sitio.momento];
+      etiqueta ??= NOMBRE_MOMENTO[sitio.momento]; // el aviso de la inscripción manda
     }
-    porDia.set(d, [...(porDia.get(d) ?? []), { e, etiqueta }]);
+    poner(d, { e, etiqueta });
   }
   const dias = [...porDia].sort(([a], [b]) => a.localeCompare(b));
   enCurso.sort((a, b) => ultimoFin(a).localeCompare(ultimoFin(b)));
@@ -192,8 +202,8 @@ export default function Explorador({ eventos, concelloFijo }: { eventos: Evento[
                     </h2>
                     {/* minmax(0,1fr): sin esto la columna crece con el texto largo y desborda en móvil */}
                     <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
-                      {ordenDelDia(evs, (x) => x.e, hoy).map(({ e, etiqueta }) => (
-                        <TarjetaEvento key={e.slug} e={e} pasado={dia(ultimoFin(e)) < hoy} hoy={hoy} etiqueta={etiqueta} />
+                      {ordenDelDia(evs, (x) => x.e, hoy, d).map(({ e, etiqueta }) => (
+                        <TarjetaEvento key={`${e.slug}-${etiqueta ?? ""}`} e={e} pasado={dia(ultimoFin(e)) < hoy} hoy={hoy} etiqueta={etiqueta} dia={d} />
                       ))}
                     </div>
                   </div>

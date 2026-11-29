@@ -3,9 +3,11 @@
 import { dia, primerInicio, rangoFinde, ultimoFin } from "./fechas";
 import { colocarLarga, esLargaDuracion, NOMBRE_MOMENTO } from "./larga-duracion";
 import { ordenDelDia } from "./realce";
+import { cierraEntre } from "./inscripcion";
 import type { Evento } from "./tipos";
 
-export type EventoDia = { e: Evento; etiqueta?: string };
+/** `inscripcion`: está ese día porque acaba la inscripción (el evento es más adelante) */
+export type EventoDia = { e: Evento; etiqueta?: string; inscripcion?: boolean };
 export type GrupoDia = { dia: string; eventos: EventoDia[] };
 
 /** ¿Es un plan para ir con niños? Por categoría, o porque el cartel lo dice en «para quién» */
@@ -19,13 +21,15 @@ function agrupar(items: (EventoDia & { d: string })[], hoy: string): GrupoDia[] 
   for (const { d, ...x } of items) m.set(d, [...(m.get(d) ?? []), x]);
   return [...m]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([d, eventos]) => ({ dia: d, eventos: ordenDelDia(eventos, (x) => x.e, hoy) }));
+    .map(([d, eventos]) => ({ dia: d, eventos: ordenDelDia(eventos, (x) => x.e, hoy, d) }));
 }
 
 /** Lo que pasa entre `desde` y `hasta` (incluidos), por día. Las exposiciones largas solo el día que abren o en sus últimos días. */
 export function planesEntre(eventos: Evento[], hoy: string, desde: string, hasta: string): GrupoDia[] {
   const items: (EventoDia & { d: string })[] = [];
   for (const e of eventos) {
+    const cierre = cierraEntre(e, hoy, desde, hasta);
+    if (cierre) items.push({ e, d: cierre, inscripcion: true });
     if (esLargaDuracion(e)) {
       const sitio = colocarLarga(e, hoy, desde, hasta);
       if (sitio) items.push({ e, d: sitio.dia, etiqueta: NOMBRE_MOMENTO[sitio.momento] });

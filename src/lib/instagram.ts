@@ -1,6 +1,6 @@
 // Publicaciones para Instagram (@hola.altofalante), nivel 1: la web prepara el carrusel y el texto y una persona
 // lo sube desde el panel (/admin/instagram). Aquí va la parte pura: qué planes entran, en qué orden y el texto.
-import { capitalizar, fechaLarga, hora, primerInicio, rangoFinde, sumarDias } from "./fechas";
+import { capitalizar, fechaLarga, hora, primerInicio, rangoFinde, sumarDias, ultimoFin } from "./fechas";
 import { tituloEn } from "./i18n/contenido";
 import type { Idioma } from "./i18n/idiomas";
 import { planesEntre } from "./planes";
@@ -33,12 +33,16 @@ export function rangoPublicacion(tipo: TipoPublicacion, hoy: string): [string, s
   return tipo === "finde" ? rangoFinde(hoy) : [hoy, sumarDias(hoy, 6)];
 }
 
-export type Plan = { e: Evento; dia: string; etiqueta?: string };
+/** `inscripcion`: entra porque ese día acaba la inscripción (el evento es más adelante) */
+export type Plan = { e: Evento; dia: string; etiqueta?: string; inscripcion?: boolean };
 
 /** Todos los planes del rango, por día y hora (los promocionados y destacados, primero de su día) */
 export function candidatos(eventos: Evento[], tipo: TipoPublicacion, hoy: string): Plan[] {
   const [desde, hasta] = rangoPublicacion(tipo, hoy);
-  return planesEntre(eventos, hoy, desde, hasta).flatMap((g) => g.eventos.map((x) => ({ e: x.e, dia: g.dia, etiqueta: x.etiqueta })));
+  const vistos = new Set<string>();
+  return planesEntre(eventos, hoy, desde, hasta)
+    .flatMap((g) => g.eventos.map((x) => ({ e: x.e, dia: g.dia, etiqueta: x.etiqueta, inscripcion: x.inscripcion })))
+    .filter((p) => !vistos.has(p.e.slug) && !!vistos.add(p.e.slug)); // una vez cada evento
 }
 
 /**
@@ -58,6 +62,7 @@ const TEXTOS = {
     titulo: { finde: "Plan de finde", semana: "Esta semana" },
     zona: "en Val Miñor y Vigo",
     promocionado: "promocionado",
+    inscripcion: (d: string) => `inscripción hasta el ${d}`,
     mas: (n: number) => `…y ${n} ${n === 1 ? "plan más" : "planes más"} en la web.`,
     agenda: "Toda la agenda, con mapa y calendario: enlace en la bio 👉",
     organizas: "¿Organizas algo? Mándanos el cartel por mensaje privado o en",
@@ -71,6 +76,7 @@ const TEXTOS = {
     titulo: { finde: "Plan de fin de semana", semana: "Esta semana" },
     zona: "no Val Miñor e Vigo",
     promocionado: "promocionado",
+    inscripcion: (d: string) => `inscrición ata o ${d}`,
     mas: (n: number) => `…e ${n} ${n === 1 ? "plan máis" : "plans máis"} na web.`,
     agenda: "Toda a axenda, con mapa e calendario: ligazón na bio 👉",
     organizas: "Organizas algo? Mándanos o cartel por mensaxe privada ou en",
@@ -116,7 +122,12 @@ export function etiquetas(planes: Plan[], tipo: TipoPublicacion, lang: Idioma): 
 export function textoPublicacion(o: { tipo: TipoPublicacion; lang: Idioma; hoy: string; dentro: Plan[]; total: number }): string {
   const t = TEXTOS[o.lang];
   const [desde, hasta] = rangoPublicacion(o.tipo, o.hoy);
-  const lineas = o.dentro.map(({ e, dia }) => {
+  const lineas = o.dentro.map(({ e, dia, inscripcion }) => {
+    if (inscripcion) {
+      // Entra por la inscripción: se dice cuándo es el evento y hasta cuándo apuntarse
+      const lugar = [e.lugares[0]?.nombre, e.concello].filter(Boolean).join(", ");
+      return `▸ ${tituloEn(e, o.lang)} (${t.inscripcion(diaCorto(dia, o.lang))})\n   🗓️ ${capitalizar(textoRango(primerInicio(e).slice(0, 10), ultimoFin(e).slice(0, 10), o.lang))} · 📍 ${lugar}`;
+    }
     const h = hora(primerInicio(e));
     const lugar = [e.lugares[0]?.nombre, e.concello].filter(Boolean).join(", ");
     const promo = realce(e, o.hoy) === "promocionado" ? ` (${t.promocionado})` : "";

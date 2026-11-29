@@ -64,6 +64,8 @@ const es = {
   tarjeta: {
     destacado: "★ Destacado",
     promocionado: "Promocionado",
+    ultimoDiaInscripcion: "Último día para inscribirse",
+    inscripcionHasta: (f: string) => `Inscripción hasta el ${f}`,
     yaPaso: "Ya pasó",
     cartel: "Cartel",
   },
@@ -306,6 +308,8 @@ const gl: Textos = {
   tarjeta: {
     destacado: "★ Destacado",
     promocionado: "Promocionado",
+    ultimoDiaInscripcion: "Último día para inscribirse",
+    inscripcionHasta: (f: string) => `Inscrición ata o ${f}`,
     yaPaso: "Xa pasou",
     cartel: "Cartel",
   },

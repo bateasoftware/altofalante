@@ -6,6 +6,7 @@ import { CATEGORIAS } from "@/lib/categorias";
 import { capitalizar, dia, diasDelEvento, nombreMes, fechaLarga, primerInicio, ultimoFin } from "@/lib/fechas";
 import { esLargaDuracion } from "@/lib/larga-duracion";
 import { ordenDelDia } from "@/lib/realce";
+import { cierreInscripcion } from "@/lib/inscripcion";
 import { TarjetaEvento } from "./TarjetaEvento";
 import { useIdioma } from "./Idioma";
 
@@ -15,7 +16,12 @@ export default function Calendario({ eventos, hoy }: { eventos: Evento[]; hoy: s
   const porDia = useMemo(() => {
     const m = new Map<string, Evento[]>();
     // Las exposiciones largas solo marcan el día que abren y el que cierran (si no, llenarían el mes)
-    const dias = (e: Evento) => (esLargaDuracion(e) ? [...new Set([dia(primerInicio(e)), dia(ultimoFin(e))])] : diasDelEvento(e));
+    // Y el día que acaba la inscripción, si es antes del evento
+    const dias = (e: Evento) => {
+      const propios = esLargaDuracion(e) ? [...new Set([dia(primerInicio(e)), dia(ultimoFin(e))])] : diasDelEvento(e);
+      const c = cierreInscripcion(e);
+      return c ? [c, ...propios] : propios;
+    };
     for (const e of eventos) for (const d of dias(e)) m.set(d, [...(m.get(d) ?? []), e]);
     return m;
   }, [eventos]);

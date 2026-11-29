@@ -102,8 +102,8 @@ async function Lista({ lang, tipo, concello }: { lang: Idioma; tipo: TipoPlanes;
                 {capitalizar(fechaLarga(g.dia, lang))}
               </h2>
               <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
-                {g.eventos.map(({ e, etiqueta }) => (
-                  <TarjetaEvento key={e.slug} e={e} hoy={hoy} etiqueta={etiqueta} />
+                {g.eventos.map(({ e, etiqueta, inscripcion }) => (
+                  <TarjetaEvento key={e.slug} e={e} hoy={hoy} dia={g.dia} etiqueta={inscripcion ? TEXTOS[lang].tarjeta.ultimoDiaInscripcion : etiqueta} />
                 ))}
               </div>
             </section>

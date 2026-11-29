@@ -62,3 +62,14 @@ describe("publicaciones de Instagram", () => {
     assert.ok(etiquetas(lista, "finde", "es").split(" ").length <= 12);
   });
 });
+
+describe("Instagram e inscripciones", () => {
+  test("un campamento cuya inscripción acaba el finde entra con su aviso", () => {
+    const camp = evento({ slug: "camp", titulo: "Campamento de Navidad", sesiones: [{ inicio: "2026-12-22", fin: "2027-01-05" }], inscripcion: { hasta: "2026-12-05" } });
+    const lista = candidatos([camp], "finde", "2026-12-03");
+    assert.deepEqual(lista.map((p) => [p.e.slug, p.inscripcion]), [["camp", true]]);
+    const t = textoPublicacion({ tipo: "finde", lang: "es", hoy: "2026-12-03", dentro: lista, total: 1 });
+    assert.match(t, /Campamento de Navidad \(inscripción hasta el sábado 5\)/);
+    assert.match(t, /22 de diciembre – 5 de enero/);
+  });
+});

@@ -66,3 +66,22 @@ describe("páginas de fin de semana y de planes con niños", () => {
     ]);
   });
 });
+
+describe("inscripción que acaba antes del evento", () => {
+  const campamento = evento({
+    slug: "campamento",
+    categorias: ["infantil"],
+    sesiones: [{ inicio: "2026-12-22", fin: "2027-01-05" }],
+    inscripcion: { hasta: "2026-11-28" },
+  });
+  test("sale también el día que acaba la inscripción, marcado", async () => {
+    const { cierreInscripcion } = await import("../src/lib/inscripcion");
+    assert.equal(cierreInscripcion(campamento), "2026-11-28");
+    assert.equal(cierreInscripcion({ ...campamento, inscripcion: { hasta: "2026-12-23" } }), null); // ya dentro del evento
+    const r = planesFinde([campamento], hoy);
+    assert.deepEqual(r.dias.map((g) => [g.dia, g.eventos.map((x) => [x.e.slug, !!x.inscripcion])]), [["2026-11-28", [["campamento", true]]]]);
+  });
+  test("cuando ya pasó la inscripción, solo en sus fechas", () => {
+    assert.deepEqual(planesFinde([campamento], "2026-11-29").dias, []);
+  });
+});

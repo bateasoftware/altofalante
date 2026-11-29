@@ -9,6 +9,7 @@ import { CUENTA_INSTAGRAM, diaCorto, rangoPublicacion, TAMANO_INSTAGRAM, textoRa
 import { COLORES } from "@/lib/marca";
 import { FUENTES_OG, Logotipo } from "@/lib/og";
 import { realce } from "@/lib/realce";
+import { cierraEntre } from "@/lib/inscripcion";
 import { SITIO } from "@/lib/sitio";
 import type { Evento } from "@/lib/tipos";
 
@@ -47,6 +48,8 @@ function Lienzo({ children, fondo = COLORES.crema }: { children: React.ReactNode
     </div>
   );
 }
+
+const ultimoFinIso = (e: Evento) => { const s = e.sesiones[e.sesiones.length - 1]; return (s?.fin ?? s?.inicio ?? "").slice(0, 10); };
 
 const recortar = (t: string, n: number) => (t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t);
 
@@ -119,11 +122,15 @@ export async function GET(req: Request) {
   const dia = inicio.slice(0, 10) >= desde ? inicio.slice(0, 10) : desde < hoy ? hoy : desde;
   const cuando = `${capitalizar(diaCorto(dia, lang))}${hora(inicio) && dia === inicio.slice(0, 10) ? ` · ${hora(inicio)}` : ""}`;
   const lugar = [e.lugares[0]?.nombre, e.concello].filter(Boolean).join(" · ");
+  // Si entra porque acaba la inscripción, eso es lo primero que hay que ver
+  const cierre = cierraEntre(e, hoy, desde, hasta);
+  const cuandoVer = cierre ? `${t.inscripcion(diaCorto(cierre, lang))}` : cuando;
+  const fechasEvento = cierre ? capitalizar(textoRango(inicio.slice(0, 10), ultimoFinIso(e), lang)) : null;
   return new ImageResponse(
     (
       <Lienzo>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span style={{ fontSize: 40, fontWeight: 700, color: COLORES.rojo, textTransform: "uppercase", letterSpacing: "0.02em" }}>{cuando}</span>
+          <span style={{ fontSize: 40, fontWeight: 700, color: COLORES.rojo, textTransform: "uppercase", letterSpacing: "0.02em" }}>{cuandoVer}</span>
           {r && (
             <span
               style={{
@@ -136,7 +143,7 @@ export async function GET(req: Request) {
                 ...(r === "promocionado" ? { border: `2px solid ${GRIS}`, color: GRIS } : { background: COLORES.rojo, color: "#fff" }),
               }}
             >
-              {r === "promocionado" ? t.promocionado : "Destacado"}
+              {r === "promocionado" ? t.promocionado : e.destacado_etiqueta?.trim() || "Destacado"}
             </span>
           )}
         </div>
@@ -155,7 +162,9 @@ export async function GET(req: Request) {
           )}
         </div>
         <div style={{ fontSize: 64, fontWeight: 700, lineHeight: 1.08, letterSpacing: "-0.02em" }}>{recortar(tituloEn(e, lang), 80)}</div>
-        <div style={{ fontSize: 36, fontWeight: 600, color: GRIS, marginTop: 16, marginBottom: 28 }}>{recortar(lugar, 60)}</div>
+        <div style={{ fontSize: 36, fontWeight: 600, color: GRIS, marginTop: 16, marginBottom: 28 }}>
+          {recortar(fechasEvento ? `${fechasEvento} · ${lugar}` : lugar, 70)}
+        </div>
         <Pie n={i + 1} total={total} />
       </Lienzo>
     ),

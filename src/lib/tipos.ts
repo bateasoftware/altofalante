@@ -107,6 +107,8 @@ export const EventoBase = z.object({
   promocionado_desde: z.string().optional(),
   /** Texto propio del destacado en la ficha; si falta, el de por defecto («nos parece un buen plan») */
   destacado_texto: z.string().optional(),
+  /** Etiqueta propia del destacado en la tarjeta («Acaba la inscripción»…); si falta, «★ Destacado» */
+  destacado_etiqueta: z.string().optional(),
   /** Exposición, muestra o feria larga: true/false lo fija una persona; si falta, se deduce de la duración (src/lib/larga-duracion.ts) */
   larga_duracion: z.boolean().optional(),
 });
@@ -159,6 +161,7 @@ export const EventoSchema = z.strictObject({
   destacado_desde: z.string().regex(RE_FECHA, "debe ser YYYY-MM-DD").optional(),
   promocionado_desde: z.string().regex(RE_FECHA, "debe ser YYYY-MM-DD").optional(),
   destacado_texto: z.string().max(200).optional(),
+  destacado_etiqueta: z.string().max(30).optional(),
 });
 
 export type Sesion = z.infer<typeof SesionSchema>;

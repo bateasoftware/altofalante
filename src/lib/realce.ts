@@ -20,13 +20,23 @@ export function realce(e: ConRealce, dia: string | null | undefined): Realce | n
   return esPromocionado(e, dia) ? "promocionado" : esDestacado(e, dia) ? "destacado" : null;
 }
 
+/**
+ * El realce de hoy, pero solo si la campaña llega al día de la lista en que sale el evento: un destacado hasta el fin de
+ * la inscripción lleva la marca ese día, no en las fechas del evento (que pueden ser semanas después).
+ */
+export function realceEnDia(e: ConRealce, hoy: string | null | undefined, diaLista?: string): Realce | null {
+  const r = realce(e, hoy);
+  const fin = r === "promocionado" ? e.promocionado_hasta : e.destacado_hasta;
+  return r && (!diaLista || !fin || fin >= diaLista) ? r : null;
+}
+
 const PESO: Record<Realce | "normal", number> = { promocionado: 0, destacado: 1, normal: 2 };
 
 /** Orden dentro de un mismo día: promocionados, destacados y luego el resto; en cada grupo, por hora */
-export function ordenDelDia<T>(items: T[], evento: (x: T) => Evento, hoy: string | null | undefined): T[] {
+export function ordenDelDia<T>(items: T[], evento: (x: T) => Evento, hoy: string | null | undefined, diaLista?: string): T[] {
   return [...items].sort(
     (a, b) =>
-      PESO[realce(evento(a), hoy) ?? "normal"] - PESO[realce(evento(b), hoy) ?? "normal"] ||
+      PESO[realceEnDia(evento(a), hoy, diaLista) ?? "normal"] - PESO[realceEnDia(evento(b), hoy, diaLista) ?? "normal"] ||
       primerInicio(evento(a)).localeCompare(primerInicio(evento(b))),
   );
 }

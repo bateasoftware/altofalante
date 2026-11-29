@@ -34,6 +34,7 @@ export function valoresDe(e: EventoBorrador): Valores {
     destacado_desde: e.destacado_desde ?? "",
     promocionado_desde: e.promocionado_desde ?? "",
     destacado_texto: e.destacado_texto ?? "",
+    destacado_etiqueta: e.destacado_etiqueta ?? "",
     larga_duracion: e.larga_duracion === true ? "1" : e.larga_duracion === false ? "0" : "",
   };
 }
