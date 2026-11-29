@@ -149,7 +149,7 @@ async function Contenido() {
       <Seccion id="instagram" titulo="Instagram">
         <Lista
           items={[
-            ["Cuándo", "El jueves por la tarde «Plan de finde»; si quieres, el lunes «Próximos 7 días»."],
+            ["Cuándo", "El jueves por la tarde «Plan de finde»; si quieres, el lunes «Próximos 7 días» e «Inscripciones que cierran» (las que acaban en los próximos 7 días: muy útil para familias)."],
             ["Qué entra", "Hasta 8 planes. Si hay más, primero los promocionados y los destacados. «Quitar» saca uno y entra el siguiente."],
             ["Cartel o ilustración", "El cartel solo se usa si lo mandó el organizador (WhatsApp, formulario o correo). Si no, va la ilustración de su categoría."],
             ["Publicar", "En el iPhone, «Guardar en Fotos o compartir» copia el texto y abre el menú: elige «Guardar N imágenes» (van a Fotos, en orden) o Instagram directamente. En el ordenador, «Descargar». Al cambiar a gallego cambian las imágenes y el texto."],
@@ -161,6 +161,11 @@ async function Contenido() {
         <Lista
           items={[
             ["Idiomas", "Castellano en las direcciones de siempre y gallego en /gl. Los textos de cada evento van como en el cartel; si hay título en gallego, se usa en /gl."],
+            [
+              "Inscripciones",
+              "Con «Inscripción: desde / hasta» en la ficha, el evento sale en /inscripciones (abiertas ahora, la que cierra antes primero; las que abren pronto; y las que piden apuntarse sin fecha de cierre) y en el bloque plegable «Inscripciones abiertas» de la agenda. La extracción de carteles rellena el plazo si viene.",
+            ],
+            ["Menú en el móvil", "En el móvil, Exposiciones, Concellos e Inscripciones van en el botón ☰ de la cabecera; «+ Enviar» está siempre a la vista."],
             ["Categorías apagadas", "En la agenda, una categoría sale apagada si no hay eventos suyos con los filtros elegidos (fechas y concello)."],
             ["Actualizar", "En el móvil y en la app instalada, desliza hacia abajo desde arriba del todo. En el ordenador, recarga la página."],
             [

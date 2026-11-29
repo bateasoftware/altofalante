@@ -24,6 +24,7 @@ export function valoresDe(e: EventoBorrador): Valores {
     inscripcion_url: e.inscripcion?.url ?? "",
     inscripcion_telefono: e.inscripcion?.telefono ?? "",
     inscripcion_email: e.inscripcion?.email ?? "",
+    inscripcion_desde: e.inscripcion?.desde ?? "",
     inscripcion_hasta: e.inscripcion?.hasta ?? "",
     extras: (e.extras ?? []).join("\n"),
     inferido: (e.inferido ?? []).join("\n"),

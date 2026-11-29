@@ -123,7 +123,7 @@ export async function GET(req: Request) {
   const cuando = `${capitalizar(diaCorto(dia, lang))}${hora(inicio) && dia === inicio.slice(0, 10) ? ` · ${hora(inicio)}` : ""}`;
   const lugar = [e.lugares[0]?.nombre, e.concello].filter(Boolean).join(" · ");
   // Si entra porque acaba la inscripción, eso es lo primero que hay que ver
-  const cierre = cierraEntre(e, hoy, desde, hasta);
+  const cierre = tipo === "inscripciones" ? (e.inscripcion?.hasta ?? null) : cierraEntre(e, hoy, desde, hasta);
   const cuandoVer = cierre ? `${t.inscripcion(diaCorto(cierre, lang))}` : cuando;
   const fechasEvento = cierre ? capitalizar(textoRango(inicio.slice(0, 10), ultimoFinIso(e), lang)) : null;
   return new ImageResponse(

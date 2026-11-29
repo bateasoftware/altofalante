@@ -8,6 +8,7 @@ import RegistroSW from "./RegistroSW";
 import { IdiomaProvider } from "./Idioma";
 import { Logotipo, Simbolo } from "./Marca";
 import { CambiarIdioma, IdiomasPie } from "./SelectorIdioma";
+import MenuSecciones, { type Seccion } from "./MenuSecciones";
 
 /**
  * Cabecera, pie y scripts comunes. Lo usan las dos raíces de la app: la web pública (en cada idioma)
@@ -15,6 +16,11 @@ import { CambiarIdioma, IdiomasPie } from "./SelectorIdioma";
  */
 export default function Cascaron({ lang, conSelector = false, children }: { lang: Idioma; conSelector?: boolean; children: React.ReactNode }) {
   const t = TEXTOS[lang];
+  const secciones: Seccion[] = [
+    { href: ruta(lang, "/exposiciones"), nombre: t.nav.exposiciones, icono: "🖼️" },
+    { href: ruta(lang, "/concellos"), nombre: t.nav.concellos, icono: "📍" },
+    { href: ruta(lang, "/inscripciones"), nombre: t.nav.inscripciones, icono: "✍️" },
+  ];
   return (
     <IdiomaProvider lang={lang}>
       <body className="flex min-h-full flex-col font-sans">
@@ -22,18 +28,24 @@ export default function Cascaron({ lang, conSelector = false, children }: { lang
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-3 sm:px-4">
             <Link href={ruta(lang, "/")} aria-label={`${SITIO.nombre}: ${t.nav.inicio}`} className="flex items-center">
               {/* Logotipo; en pantallas muy estrechas, solo el símbolo */}
-              <span className="hidden min-[520px]:block">
-                <Logotipo className="text-[28px] text-[var(--tinta)]" />
+              <span className="hidden min-[360px]:block">
+                <Logotipo className="text-[26px] text-[var(--tinta)] sm:text-[28px]" />
               </span>
-              <Simbolo className="h-9 w-9 min-[520px]:hidden" titulo={SITIO.nombre} />
+              <Simbolo className="h-9 w-9 min-[360px]:hidden" titulo={SITIO.nombre} />
             </Link>
-            <nav className="flex items-center gap-0.5 text-sm sm:gap-1">
-              <Link href={ruta(lang, "/exposiciones")} className="rounded-lg px-1.5 py-1.5 hover:bg-[var(--arena)] max-[380px]:hidden sm:px-3">{t.nav.exposiciones}</Link>
-              <Link href={ruta(lang, "/concellos")} className="rounded-lg px-1.5 py-1.5 hover:bg-[var(--arena)] sm:px-3">{t.nav.concellos}</Link>
-              <Link href={ruta(lang, "/enviar")} className="rounded-full bg-[var(--tinta)] px-2.5 py-1.5 font-medium whitespace-nowrap sm:px-3 text-white hover:opacity-90">
+            <nav className="flex items-center gap-1 text-sm">
+              {/* En pantallas anchas, las secciones a la vista; en el móvil, dentro del menú (MenuSecciones) */}
+              {secciones.map((x) => (
+                <Link key={x.href} href={x.href} className="hidden rounded-lg px-3 py-1.5 hover:bg-[var(--arena)] md:block">
+                  {x.nombre}
+                </Link>
+              ))}
+              {/* «Enviar» siempre visible */}
+              <Link href={ruta(lang, "/enviar")} className="rounded-full bg-[var(--tinta)] px-3 py-1.5 font-medium whitespace-nowrap text-white hover:opacity-90">
                 {t.nav.enviar}<span className="hidden sm:inline">{t.nav.enviarLargo}</span>
               </Link>
               {conSelector && <CambiarIdioma />}
+              <MenuSecciones secciones={secciones} />
               <Actualizar />
             </nav>
           </div>
@@ -45,6 +57,7 @@ export default function Cascaron({ lang, conSelector = false, children }: { lang
           </p>
           <p className="mt-1">
             <Link href={ruta(lang, "/exposiciones")} className="underline">{t.nav.exposiciones}</Link> ·{" "}
+            <Link href={ruta(lang, "/inscripciones")} className="underline">{t.nav.inscripciones}</Link> ·{" "}
             {t.pie.organizas} <Link href={ruta(lang, "/enviar")} className="underline">{t.pie.cartel}</Link> ·{" "}
             <Link href="/widget" className="underline">{t.pie.widget}</Link> ·{" "}
             <Link href="/anunciate" className="underline">{t.pie.anunciate}</Link> ·{" "}

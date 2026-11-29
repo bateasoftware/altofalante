@@ -10,7 +10,7 @@ import { abiertoEntre, colocarLarga, esLargaDuracion, NOMBRE_MOMENTO } from "@/l
 import { slugConcello } from "@/lib/slug";
 import { nombreCategoria } from "@/lib/categorias";
 import { ordenDelDia } from "@/lib/realce";
-import { cierraEntre, cierreInscripcion } from "@/lib/inscripcion";
+import { cierraEntre, cierreInscripcion, diasParaCierre, repartirInscripciones } from "@/lib/inscripcion";
 import { useIdioma } from "./Idioma";
 import { TarjetaEvento } from "./TarjetaEvento";
 import Calendario from "./Calendario";
@@ -191,6 +191,16 @@ export default function Explorador({ eventos, concelloFijo }: { eventos: Evento[
       ) : (
         <>
           {vista === "lista" && enCurso.length > 0 && <EnCurso eventos={enCurso} hoy={hoy} concello={concello} finde={cuando === "finde"} />}
+          {vista === "lista" && (
+            <Inscripciones
+              eventos={repartirInscripciones(
+                eventos.filter((e) => (!concello || e.concello === concello) && (!cats.length || cats.some((c) => e.categorias.includes(c)))),
+                hoy,
+              ).abiertas}
+              hoy={hoy}
+              concello={concello}
+            />
+          )}
           {vista === "lista" &&
             (dias.length ? (
               <div className="space-y-8">
@@ -235,6 +245,46 @@ export default function Explorador({ eventos, concelloFijo }: { eventos: Evento[
         </>
       )}
     </section>
+  );
+}
+
+/** Inscripciones abiertas (la que cierra antes, primero): plegado, como las exposiciones */
+function Inscripciones({ eventos, hoy, concello }: { eventos: Evento[]; hoy: string; concello: string }) {
+  const { lang, t, ruta } = useIdioma();
+  const x = t.explorador;
+  const n = eventos.length;
+  if (!n) return null;
+  const primera = eventos[0].inscripcion!.hasta!;
+  const cuando = t.inscripciones.cuandoCierra(diasParaCierre(primera, hoy), fechaLarga(primera, lang));
+  const etiqueta = (e: Evento) => {
+    const d = diasParaCierre(e.inscripcion!.hasta!, hoy);
+    return d <= 0 ? t.inscripciones.cierraHoy : d === 1 ? t.inscripciones.cierraManana : t.inscripciones.quedan(d, fechaCorta(e.inscripcion!.hasta!, lang));
+  };
+  return (
+    <details className="group mb-8 rounded-2xl border border-[var(--linea)] bg-white">
+      <summary className="flex cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden">
+        <span className="text-2xl" aria-hidden>
+          ✍️
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-lg text-[var(--tinta)]">{x.inscripcionesAbiertas(n)}</span>
+          <span className="block text-sm text-[var(--gris)]">{x.inscripcionesAyuda(cuando)}</span>
+        </span>
+        <span className="text-sm text-[var(--mar)] group-open:rotate-180" aria-hidden>
+          ▾
+        </span>
+      </summary>
+      <div className="border-t border-[var(--linea)] p-4">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
+          {eventos.slice(0, 6).map((e) => (
+            <TarjetaEvento key={e.slug} e={e} hoy={hoy} etiqueta={etiqueta(e)} />
+          ))}
+        </div>
+        <Link href={ruta(`/inscripciones${concello ? `?concello=${slugConcello(concello)}` : ""}`)} className="mt-4 inline-block text-sm font-medium text-[var(--mar)] underline">
+          {x.todasInscripciones}
+        </Link>
+      </div>
+    </details>
   );
 }
 

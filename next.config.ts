@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
   // La web pública vive bajo app/(web)/[lang]. El castellano mantiene las direcciones de siempre (sin /es):
   // se reescriben por dentro a /es/… y quien escriba /es/… se redirige a la dirección sin prefijo. El gallego va en /gl.
   async rewrites() {
-    const publicas = ["/concellos", "/concello/:path*", "/evento/:path*", "/exposiciones", "/organizador/:path*", "/enviar", "/finde", "/ninos"];
+    const publicas = ["/concellos", "/concello/:path*", "/evento/:path*", "/exposiciones", "/organizador/:path*", "/enviar", "/finde", "/ninos", "/inscripciones"];
     return { beforeFiles: [{ source: "/", destination: "/es" }, ...publicas.map((source) => ({ source, destination: `/es${source}` }))] };
   },
   async redirects() {

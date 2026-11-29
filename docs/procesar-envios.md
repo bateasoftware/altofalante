@@ -66,7 +66,7 @@ Un evento o una lista de eventos. Los campos que faltan se completan solos; un c
 | `categorias` | sí | Una o más de: navidad, fiestas, musica, cine, teatro, infantil, deporte, solidario, mercadillo, gastronomia, cultura, comercial |
 | `organizadores` | no | Solo los que salen en el cartel. No inventes |
 | `precio`, `publico`, `extras` | no | Solo lo que diga el cartel |
-| `inscripcion` | no | `{ "url", "telefono", "email", "hasta": "YYYY-MM-DD" }` solo si el cartel lo pone |
+| `inscripcion` | no | `{ "url", "telefono", "email", "desde": "YYYY-MM-DD", "hasta": "YYYY-MM-DD" }` (plazo de inscripción) solo si el cartel lo pone |
 | `parroquia` | no | |
 | `idioma` | no | `gl`, `es` (por defecto) o `mixto`: el del cartel |
 | `inferido` | no | Todo lo que **deduces** y no se lee literalmente (año, hora de cierre, concello por el escudo…). Juan lo ve como aviso |

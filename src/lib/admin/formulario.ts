@@ -137,6 +137,7 @@ export function formularioAEvento(f: FormData, original: EventoBorrador, tabla: 
     url: opcional("inscripcion_url"),
     telefono: opcional("inscripcion_telefono"),
     email: opcional("inscripcion_email"),
+    desde: opcional("inscripcion_desde"),
     hasta: opcional("inscripcion_hasta"),
   };
   const hayInscripcion = Object.values(inscripcion).some(Boolean);
@@ -178,6 +179,7 @@ export function formularioAEvento(f: FormData, original: EventoBorrador, tabla: 
   };
   // Campañas: el inicio no puede ir después del fin, ni haber inicio sin fin
   const campanas: string[] = [];
+  if (inscripcion.desde && inscripcion.hasta && inscripcion.desde > inscripcion.hasta) campanas.push("Inscripción: el inicio es posterior al fin");
   for (const [k, nombre] of [["destacado", "Destacado"], ["promocionado", "Promocionado"]] as const) {
     const desde = evento[`${k}_desde`];
     const hasta = evento[`${k}_hasta`];

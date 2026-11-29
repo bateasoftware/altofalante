@@ -62,6 +62,7 @@ Reglas de cada evento:
 - "comercial": true si es la promoción de un negocio.
 - "recurrente": true si indica edición (XVI…) o "un año más".
 - No inventes precio, organizador ni datos de contacto. Los datos de inscripción salen solo del cartel o programa. Lo que no esté, omítelo.
+- Plazo de inscripción: "inscripcion.desde" y "inscripcion.hasta" (YYYY-MM-DD) si el cartel da el plazo ("inscricións do 23 ao 30 de novembro", "hasta el 15 de diciembre"). El año, el mismo criterio que el de las fechas del evento.
 - "confianza" entre 0 y 1.
 
 Lugares conocidos:

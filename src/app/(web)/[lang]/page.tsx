@@ -29,6 +29,9 @@ export default async function Inicio({ params }: PageProps<"/[lang]">) {
           <Link href={ruta(lang, "/ninos")} className="font-medium text-[var(--mar)] underline">
             {t.planes.ninos.titulo(t.planes.zona)}
           </Link>
+          <Link href={ruta(lang, "/inscripciones")} className="font-medium text-[var(--mar)] underline">
+            {t.inscripciones.h1}
+          </Link>
         </p>
       </div>
       <Explorador eventos={eventos} />

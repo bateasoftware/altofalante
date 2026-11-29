@@ -4,12 +4,13 @@ import { capitalizar, fechaLarga, hora, primerInicio, rangoFinde, sumarDias, ult
 import { tituloEn } from "./i18n/contenido";
 import type { Idioma } from "./i18n/idiomas";
 import { planesEntre } from "./planes";
+import { estadoInscripcion } from "./inscripcion";
 import { realce } from "./realce";
 import { SITIO } from "./sitio";
 import type { Canal, Evento } from "./tipos";
 
-export type TipoPublicacion = "finde" | "semana";
-export const TIPOS_PUBLICACION: TipoPublicacion[] = ["finde", "semana"];
+export type TipoPublicacion = "finde" | "semana" | "inscripciones";
+export const TIPOS_PUBLICACION: TipoPublicacion[] = ["finde", "semana", "inscripciones"];
 
 /** Instagram admite 10 imágenes por carrusel: portada + 8 planes + cierre */
 export const MAX_PLANES = 8;
@@ -28,7 +29,7 @@ const CANALES_CON_PERMISO: Canal[] = ["whatsapp", "formulario", "email"];
 export const usarCartel = (e: Pick<Evento, "cartel" | "fuente">) =>
   !!e.cartel && CANALES_CON_PERMISO.includes(e.fuente.canal) && /\.(jpe?g|png)$/i.test(e.cartel);
 
-/** Días que cubre la publicación: el fin de semana que viene (o en curso) o los próximos 7 días */
+/** Días que cubre la publicación: el fin de semana que viene (o en curso) o los próximos 7 días (también para las inscripciones que cierran) */
 export function rangoPublicacion(tipo: TipoPublicacion, hoy: string): [string, string] {
   return tipo === "finde" ? rangoFinde(hoy) : [hoy, sumarDias(hoy, 6)];
 }
@@ -39,6 +40,12 @@ export type Plan = { e: Evento; dia: string; etiqueta?: string; inscripcion?: bo
 /** Todos los planes del rango, por día y hora (los promocionados y destacados, primero de su día) */
 export function candidatos(eventos: Evento[], tipo: TipoPublicacion, hoy: string): Plan[] {
   const [desde, hasta] = rangoPublicacion(tipo, hoy);
+  if (tipo === "inscripciones")
+    // Inscripciones abiertas que cierran en los próximos 7 días, la que cierra antes primero
+    return eventos
+      .filter((e) => estadoInscripcion(e, hoy) === "abierta" && e.inscripcion!.hasta! <= hasta)
+      .sort((a, b) => a.inscripcion!.hasta!.localeCompare(b.inscripcion!.hasta!) || primerInicio(a).localeCompare(primerInicio(b)))
+      .map((e) => ({ e, dia: e.inscripcion!.hasta!, inscripcion: true }));
   const vistos = new Set<string>();
   return planesEntre(eventos, hoy, desde, hasta)
     .flatMap((g) => g.eventos.map((x) => ({ e: x.e, dia: g.dia, etiqueta: x.etiqueta, inscripcion: x.inscripcion })))
@@ -59,7 +66,7 @@ export function elegir(planes: Plan[], hoy: string, quitar: string[] = [], max =
 
 const TEXTOS = {
   es: {
-    titulo: { finde: "Plan de finde", semana: "Esta semana" },
+    titulo: { finde: "Plan de finde", semana: "Esta semana", inscripciones: "Inscripciones que cierran" },
     zona: "en Val Miñor y Vigo",
     promocionado: "promocionado",
     inscripcion: (d: string) => `inscripción hasta el ${d}`,
@@ -70,10 +77,10 @@ const TEXTOS = {
     planes: (n: number) => `${n} ${n === 1 ? "plan" : "planes"}`,
     cierre: "Toda la agenda en",
     cierre2: "Fiestas, cine, deporte, mercadillos y planes con niños. Con mapa y calendario.",
-    etiquetas: { infantil: "#PlanesConNiños", navidad: "#Navidad", musica: "#MúsicaEnDirecto", fin: "#FinDeSemana" },
+    etiquetas: { infantil: "#PlanesConNiños", navidad: "#Navidad", musica: "#MúsicaEnDirecto", fin: "#FinDeSemana", inscripciones: "#Inscripciones" },
   },
   gl: {
-    titulo: { finde: "Plan de fin de semana", semana: "Esta semana" },
+    titulo: { finde: "Plan de fin de semana", semana: "Esta semana", inscripciones: "Inscricións que pechan" },
     zona: "no Val Miñor e Vigo",
     promocionado: "promocionado",
     inscripcion: (d: string) => `inscrición ata o ${d}`,
@@ -84,7 +91,7 @@ const TEXTOS = {
     planes: (n: number) => `${n} ${n === 1 ? "plan" : "plans"}`,
     cierre: "Toda a axenda en",
     cierre2: "Festas, cine, deporte, mercadiños e plans con nenos. Con mapa e calendario.",
-    etiquetas: { infantil: "#PlansConNenos", navidad: "#Nadal", musica: "#MúsicaEnDirecto", fin: "#FinDeSemana" },
+    etiquetas: { infantil: "#PlansConNenos", navidad: "#Nadal", musica: "#MúsicaEnDirecto", fin: "#FinDeSemana", inscripciones: "#Inscricións" },
   },
 };
 export const textosInstagram = (lang: Idioma) => TEXTOS[lang];
@@ -111,6 +118,7 @@ export function etiquetas(planes: Plan[], tipo: TipoPublicacion, lang: Idioma): 
   const set = new Set<string>(["#ValMiñor"]);
   for (const p of planes) set.add(`#${p.e.concello.replace(/\s+/g, "")}`);
   if (tipo === "finde") set.add(t.fin);
+  if (tipo === "inscripciones") set.add(t.inscripciones);
   if (planes.some((p) => p.e.categorias.includes("infantil"))) set.add(t.infantil);
   if (planes.some((p) => p.e.categorias.includes("navidad"))) set.add(t.navidad);
   if (planes.some((p) => p.e.categorias.includes("musica"))) set.add(t.musica);
@@ -140,7 +148,7 @@ export function textoPublicacion(o: { tipo: TipoPublicacion; lang: Idioma; hoy: 
     ...lineas,
     ...(resto > 0 ? ["", t.mas(resto)] : []),
     "",
-    `${t.agenda} ${conPrefijo(o.lang, o.tipo === "finde" ? "/finde" : "")}`,
+    `${t.agenda} ${conPrefijo(o.lang, o.tipo === "finde" ? "/finde" : o.tipo === "inscripciones" ? "/inscripciones" : "")}`,
     `${t.organizas} ${conPrefijo(o.lang, "/enviar")}`,
     "",
     etiquetas(o.dentro, o.tipo, o.lang),

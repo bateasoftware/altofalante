@@ -28,6 +28,7 @@ export type Valores = {
   inscripcion_url: string;
   inscripcion_telefono: string;
   inscripcion_email: string;
+  inscripcion_desde: string;
   inscripcion_hasta: string;
   extras: string;
   inferido: string;
@@ -303,7 +304,10 @@ export default function FormularioRevision({
             <Campo etiqueta="Inscripción: email">
               <input name="inscripcion_email" type="email" defaultValue={v.inscripcion_email} className={campo} />
             </Campo>
-            <Campo etiqueta="Inscripción: hasta">
+            <Campo etiqueta="Inscripción: desde" ayuda="Si el cartel da el plazo. Sin fecha = ya abierta">
+              <input name="inscripcion_desde" type="date" defaultValue={v.inscripcion_desde} className={campo} />
+            </Campo>
+            <Campo etiqueta="Inscripción: hasta" ayuda="Último día para apuntarse (incluido)">
               <input name="inscripcion_hasta" type="date" defaultValue={v.inscripcion_hasta} className={campo} />
             </Campo>
           </div>

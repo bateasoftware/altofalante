@@ -18,7 +18,7 @@ export default function Instagram({ searchParams }: PageProps<"/admin/instagram"
   );
 }
 
-const NOMBRE_TIPO: Record<TipoPublicacion, string> = { finde: "Plan de finde", semana: "Próximos 7 días" };
+const NOMBRE_TIPO: Record<TipoPublicacion, string> = { finde: "Plan de finde", semana: "Próximos 7 días", inscripciones: "Inscripciones que cierran" };
 
 async function Contenido({ searchParams }: Pick<PageProps<"/admin/instagram">, "searchParams">) {
   await exigirAdmin();

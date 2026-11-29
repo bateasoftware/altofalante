@@ -160,7 +160,15 @@ export default async function PaginaEvento({ params }: PageProps<"/[lang]/evento
           ) : null}
           {e.inscripcion && (
             <Fila t={t.inscripcion}>
-              {e.inscripcion.hasta && <p>{t.hasta(fechaLarga(e.inscripcion.hasta, lang))}</p>}
+              {(e.inscripcion.desde || e.inscripcion.hasta) && (
+                <p>
+                  {e.inscripcion.desde && e.inscripcion.hasta
+                    ? t.plazo(fechaLarga(e.inscripcion.desde, lang), fechaLarga(e.inscripcion.hasta, lang))
+                    : e.inscripcion.hasta
+                      ? t.hasta(fechaLarga(e.inscripcion.hasta, lang))
+                      : t.desde(fechaLarga(e.inscripcion.desde!, lang))}
+                </p>
+              )}
               {e.inscripcion.url && (
                 <EnlaceMedido slug={e.slug} tipo="inscripcion" href={e.inscripcion.url} target="_blank" rel="noopener nofollow" className="text-[var(--mar)] underline">
                   {t.formulario}

@@ -24,6 +24,13 @@ export default async function Enviar({ params }: PageProps<"/[lang]/enviar">) {
     <div className="max-w-2xl">
       <h1 className="font-display text-3xl sm:text-4xl">{t.h1}</h1>
       <p className="mt-3 text-lg text-[var(--gris)]">{t.intro}</p>
+      {/* Al principio interesa que llegue todo: basta con el cartel */}
+      <p className="mt-4 flex gap-3 rounded-2xl border border-[var(--marca)]/30 bg-white p-4 text-[15px] font-medium">
+        <span className="text-2xl leading-none" aria-hidden>
+          📸
+        </span>
+        <span>{t.soloCartel}</span>
+      </p>
       <ol className="mt-8 space-y-4">
         {t.pasos.map(([titulo, d], i) => (
           <li key={titulo} className="flex gap-4 rounded-2xl border border-[var(--linea)] bg-white p-4">

@@ -49,6 +49,8 @@ export const InscripcionBase = z.object({
   url: z.string().optional(),
   telefono: z.string().optional(),
   email: z.string().optional(),
+  /** Primer día de inscripción YYYY-MM-DD (si el cartel lo dice) */
+  desde: z.string().optional().describe("YYYY-MM-DD"),
   /** Fecha límite YYYY-MM-DD */
   hasta: z.string().optional().describe("YYYY-MM-DD"),
 });
@@ -133,6 +135,7 @@ export const InscripcionSchema = z.strictObject({
   ...InscripcionBase.shape,
   url: z.url().optional(),
   email: z.email().optional(),
+  desde: z.string().regex(RE_FECHA, "debe ser YYYY-MM-DD").optional(),
   hasta: z.string().regex(RE_FECHA, "debe ser YYYY-MM-DD").optional(),
 });
 
