@@ -57,7 +57,7 @@ export default async function Anunciate() {
       <section className="mt-10">
         <h2 className="font-display text-2xl">Qué ofrecemos</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <Oferta titulo="⭐ Evento destacado" texto="Tu evento sale marcado como «Destacado» en la agenda y en el calendario, más visible que el resto, durante las fechas que elijas." />
+          <Oferta titulo="📣 Evento promocionado" texto="Durante las fechas que elijas, tu evento sale el primero de su día en la agenda, el calendario y las páginas de tu concello, del fin de semana y de planes con niños, con una tarjeta el doble de grande (cartel y descripción) y la etiqueta «Promocionado». Sin cambiar el orden por fechas: la gente lo encuentra donde lo busca." />
           <Oferta titulo="📊 Informe de resultados" texto="Un informe con las visitas, apariciones y cuánta gente pidió cómo llegar o lo añadió a su calendario. Para saber qué te ha dado." />
           <Oferta titulo="🏘️ Patrocinio de un concello" texto="Tu marca en la página de un concello («Qué hacer en Nigrán…») durante un mes, junto a todos sus eventos." />
           <Oferta titulo="🧩 La agenda en tu web" texto="Hoteles, campings y casas rurales: pon los eventos de la zona en tu web con nuestro widget, siempre al día.">
@@ -66,9 +66,9 @@ export default async function Anunciate() {
             </Link>
           </Oferta>
         </div>
-        {c.mejoraDestacado !== null && c.mejoraDestacado > 1 && (
+        {c.mejoraPromocionado !== null && c.mejoraPromocionado > 1 && (
           <p className="mt-4 rounded-xl bg-[var(--arena)] p-3 text-sm">
-            En los últimos {DIAS_MEDIAKIT} días, los eventos destacados se pulsaron <strong>{String(c.mejoraDestacado).replace(".", ",")} veces más</strong> que los
+            En los últimos {DIAS_MEDIAKIT} días, los eventos promocionados se pulsaron <strong>{String(c.mejoraPromocionado).replace(".", ",")} veces más</strong> que los
             normales cuando aparecían en la agenda.
           </p>
         )}
@@ -79,7 +79,8 @@ export default async function Anunciate() {
         <ul className="mt-2 list-inside list-disc space-y-1 text-[15px] text-[var(--gris)]">
           <li>Contamos visitas a la ficha, apariciones en la agenda y acciones (cómo llegar, calendario, inscripción, compartir), por evento y por día.</li>
           <li>Sin cookies ni datos personales: no guardamos IP ni identificadores. No contamos buscadores, robots ni previsualizaciones de enlaces.</li>
-          <li>Los destacados se miden aparte, para comparar con los eventos normales.</li>
+          <li>Los promocionados se miden aparte, para comparar con los eventos normales.</li>
+          <li>Los «★ Destacados» no se venden: los elegimos nosotros porque nos parecen buenos planes. Por eso la gente se fía de la agenda, y por eso la publicidad se marca siempre como «Promocionado».</li>
         </ul>
       </section>
 

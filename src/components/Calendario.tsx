@@ -5,6 +5,7 @@ import type { Evento } from "@/lib/tipos";
 import { CATEGORIAS } from "@/lib/categorias";
 import { capitalizar, dia, diasDelEvento, nombreMes, fechaLarga, primerInicio, ultimoFin } from "@/lib/fechas";
 import { esLargaDuracion } from "@/lib/larga-duracion";
+import { ordenDelDia } from "@/lib/realce";
 import { TarjetaEvento } from "./TarjetaEvento";
 import { useIdioma } from "./Idioma";
 
@@ -48,7 +49,7 @@ export default function Calendario({ eventos, hoy }: { eventos: Evento[]; hoy: s
       requestAnimationFrame(() => detalle.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
-  const delDia = sel ? porDia.get(sel) ?? [] : [];
+  const delDia = sel ? ordenDelDia(porDia.get(sel) ?? [], (e) => e, hoy) : [];
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[1.2fr_1fr]">

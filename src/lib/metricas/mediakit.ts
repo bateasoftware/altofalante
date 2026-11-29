@@ -19,8 +19,8 @@ export async function cifrasMediaKit() {
   const metricas = almacenMetricas();
   const filas = metricas ? await metricas.leer(desde).catch(() => []) : [];
   const t = totales(filas);
-  const { destacado, normal } = comparativaDestacados(filas);
-  const ctrD = ctr(destacado, 200);
+  const { promocionado, normal } = comparativaDestacados(filas);
+  const ctrP = ctr(promocionado, 200);
   const ctrN = ctr(normal, 200);
   return {
     desde,
@@ -37,6 +37,6 @@ export async function cifrasMediaKit() {
       .slice(0, 4)
       .map((r) => CATEGORIAS[r.clave as Categoria]?.nombre ?? r.clave),
     // Solo si hay datos suficientes de los dos grupos para que la comparación sea honesta
-    mejoraDestacado: ctrD !== null && ctrN !== null && ctrN > 0 ? Math.round((ctrD / ctrN) * 10) / 10 : null,
+    mejoraPromocionado: ctrP !== null && ctrN !== null && ctrN > 0 ? Math.round((ctrP / ctrN) * 10) / 10 : null,
   };
 }

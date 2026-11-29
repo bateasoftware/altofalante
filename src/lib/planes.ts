@@ -2,6 +2,7 @@
 // Reciben «hoy» por parámetro (en el servidor, en cada petición), nunca lo calculan.
 import { dia, primerInicio, rangoFinde, ultimoFin } from "./fechas";
 import { colocarLarga, esLargaDuracion, NOMBRE_MOMENTO } from "./larga-duracion";
+import { ordenDelDia } from "./realce";
 import type { Evento } from "./tipos";
 
 export type EventoDia = { e: Evento; etiqueta?: string };
@@ -13,12 +14,12 @@ export function esParaNinos(e: Pick<Evento, "categorias" | "publico">): boolean 
   return /\bni[ñn]os?\b|\binfantil|\bfamili|\bnen[oa]s?\b|\bpequen|\bcativ/i.test(e.publico ?? "");
 }
 
-function agrupar(items: (EventoDia & { d: string })[]): GrupoDia[] {
+function agrupar(items: (EventoDia & { d: string })[], hoy: string): GrupoDia[] {
   const m = new Map<string, EventoDia[]>();
   for (const { d, ...x } of items) m.set(d, [...(m.get(d) ?? []), x]);
   return [...m]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([d, eventos]) => ({ dia: d, eventos: eventos.sort((a, b) => primerInicio(a.e).localeCompare(primerInicio(b.e))) }));
+    .map(([d, eventos]) => ({ dia: d, eventos: ordenDelDia(eventos, (x) => x.e, hoy) }));
 }
 
 /** Lo que pasa el fin de semana (viernes a domingo) que contiene o sigue a `hoy`, y lo que viene después */
@@ -42,7 +43,7 @@ export function planesFinde(eventos: Evento[], hoy: string): { desde: string; ha
     .filter((e) => !esLargaDuracion(e) && dia(primerInicio(e)) > hasta)
     .sort((a, b) => primerInicio(a).localeCompare(primerInicio(b)))
     .slice(0, 6);
-  return { desde, hasta, dias: agrupar(items), siguientes };
+  return { desde, hasta, dias: agrupar(items, hoy), siguientes };
 }
 
 /** Planes con niños que aún no han terminado, por día (los que ya empezaron salen en «hoy») */
@@ -51,5 +52,6 @@ export function planesNinos(eventos: Evento[], hoy: string): GrupoDia[] {
     eventos
       .filter((e) => esParaNinos(e) && dia(ultimoFin(e)) >= hoy)
       .map((e) => ({ e, d: dia(primerInicio(e)) < hoy ? hoy : dia(primerInicio(e)) })),
+    hoy,
   );
 }

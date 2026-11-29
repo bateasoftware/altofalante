@@ -9,6 +9,7 @@ import { capitalizar, dia, fechaCorta, fechaLarga, hoyGalicia, primerInicio, ran
 import { abiertoEntre, colocarLarga, esLargaDuracion, NOMBRE_MOMENTO } from "@/lib/larga-duracion";
 import { slugConcello } from "@/lib/slug";
 import { nombreCategoria } from "@/lib/categorias";
+import { ordenDelDia } from "@/lib/realce";
 import { useIdioma } from "./Idioma";
 import { TarjetaEvento } from "./TarjetaEvento";
 import Calendario from "./Calendario";
@@ -178,7 +179,7 @@ export default function Explorador({ eventos, concelloFijo }: { eventos: Evento[
                     </h2>
                     {/* minmax(0,1fr): sin esto la columna crece con el texto largo y desborda en móvil */}
                     <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
-                      {evs.map(({ e, etiqueta }) => (
+                      {ordenDelDia(evs, (x) => x.e, hoy).map(({ e, etiqueta }) => (
                         <TarjetaEvento key={e.slug} e={e} pasado={dia(ultimoFin(e)) < hoy} hoy={hoy} etiqueta={etiqueta} />
                       ))}
                     </div>

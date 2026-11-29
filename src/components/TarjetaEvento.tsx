@@ -9,6 +9,7 @@ import type { Evento } from "@/lib/tipos";
 import { CATEGORIAS, nombreCategoria } from "@/lib/categorias";
 import { useIdioma } from "./Idioma";
 import { tituloEn } from "@/lib/i18n/contenido";
+import { realce } from "@/lib/realce";
 import { fechaCorta, hora, primerInicio, ultimoFin, dia } from "@/lib/fechas";
 
 export function EtiquetaCategoria({ c }: { c: Evento["categorias"][number] }) {
@@ -48,26 +49,46 @@ function useImpresion(slug: string) {
   return ref;
 }
 
+/**
+ * Tarjeta de un evento en los listados. Con realce (src/lib/realce.ts):
+ *  - «★ Destacado» (lo elegimos nosotros): borde y etiqueta en el rojo de la marca;
+ *  - «Promocionado» (de pago): tarjeta ampliada, con el cartel más grande y la descripción, y etiqueta neutra
+ *    que deja claro que es publicidad. En las rejillas de dos columnas ocupa las dos.
+ */
 export function TarjetaEvento({ e, pasado = false, hoy, etiqueta }: { e: Evento; pasado?: boolean; hoy?: string; etiqueta?: string }) {
   const { lang, t, ruta } = useIdioma();
   const ini = primerInicio(e);
   const fin = ultimoFin(e);
   const variosDias = dia(ini) !== dia(fin);
   const ref = useImpresion(e.slug);
-  const destacado = !!hoy && !!e.destacado_hasta && e.destacado_hasta >= hoy;
+  const r = pasado ? null : realce(e, hoy);
+  const promo = r === "promocionado";
+  const marco =
+    r === "promocionado"
+      ? "border-[var(--tinta)]/25 shadow-sm md:col-span-2"
+      : r === "destacado"
+        ? "border-[var(--marca)] ring-1 ring-[var(--marca)]/25"
+        : "border-[var(--linea)]";
   return (
     <Link
       ref={ref}
       href={ruta(`/evento/${e.slug}`)}
       onClick={() => medir("clic", e.slug)}
-      className={`group relative flex min-w-0 gap-3 rounded-2xl sm:gap-4 border bg-white p-3 transition hover:-translate-y-0.5 hover:shadow-md ${destacado ? "border-[var(--mar)] ring-1 ring-[var(--mar)]/30" : "border-[var(--linea)]"} ${pasado ? "opacity-60" : ""}`}
+      className={`group relative flex min-w-0 gap-3 rounded-2xl sm:gap-4 border bg-white p-3 transition hover:-translate-y-0.5 hover:shadow-md ${marco} ${pasado ? "opacity-60" : ""}`}
     >
-      {destacado && (
-        <span className="absolute -top-2 right-3 rounded-full bg-[var(--mar)] px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase">{t.tarjeta.destacado}</span>
+      {r === "destacado" && (
+        <span className="absolute -top-2 right-3 rounded-full bg-[var(--marca)] px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase">{t.tarjeta.destacado}</span>
       )}
-      <div className="relative h-28 w-20 shrink-0 sm:w-24 overflow-hidden rounded-xl bg-[var(--arena)] sm:h-32 sm:w-28">
+      {promo && (
+        <span className="absolute -top-2 right-3 rounded-full border border-[var(--linea)] bg-white px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[var(--gris)] uppercase">
+          {t.tarjeta.promocionado}
+        </span>
+      )}
+      <div
+        className={`relative shrink-0 overflow-hidden rounded-xl bg-[var(--arena)] ${promo ? "h-40 w-28 sm:h-48 sm:w-36" : "h-28 w-20 sm:h-32 sm:w-28"}`}
+      >
         {e.cartel ? (
-          <Image src={e.cartel} alt={`${t.tarjeta.cartel}: ${tituloEn(e, lang)}`} fill sizes="112px" className="object-cover" />
+          <Image src={e.cartel} alt={`${t.tarjeta.cartel}: ${tituloEn(e, lang)}`} fill sizes={promo ? "144px" : "112px"} className="object-cover" />
         ) : (
           // Sin cartel: ilustración genérica de su categoría (solo presentación)
           <CartelGenerico categorias={e.categorias} className="absolute inset-0 h-full w-full" />
@@ -81,13 +102,14 @@ export function TarjetaEvento({ e, pasado = false, hoy, etiqueta }: { e: Evento;
           {hora(ini) && ` · ${hora(ini)}`}
           {pasado && ` · ${t.tarjeta.yaPaso}`}
         </p>
-        <h3 className="mt-1 line-clamp-2 font-display text-lg leading-snug text-[var(--tinta)] group-hover:text-[var(--mar)]">
+        <h3 className={`mt-1 line-clamp-2 font-display leading-snug text-[var(--tinta)] group-hover:text-[var(--mar)] ${promo ? "text-xl" : "text-lg"}`}>
           {tituloEn(e, lang)}
         </h3>
         <p className="mt-1 truncate text-sm text-[var(--gris)]">
           📍 {e.lugares[0]?.nombre} · {e.parroquia ? `${e.parroquia}, ` : ""}
           {e.concello}
         </p>
+        {promo && e.resumen && <p className="mt-2 line-clamp-3 text-sm text-[var(--tinta)]/80 sm:line-clamp-2">{e.resumen}</p>}
         <div className="mt-2 flex flex-wrap gap-1">
           {e.categorias.slice(0, 3).map((c) => (
             <EtiquetaCategoria key={c} c={c} />

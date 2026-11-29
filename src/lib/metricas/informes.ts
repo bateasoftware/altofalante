@@ -45,6 +45,7 @@ export function ctr(t: Totales, minimo = 50): number | null {
 /** Destacados frente a normales: apariciones, clics, CTR y visitas medias por evento */
 export function comparativaDestacados(filas: Fila[]) {
   return {
+    promocionado: totales(filas, "segmento", "promocionado"),
     destacado: totales(filas, "segmento", "destacado"),
     normal: totales(filas, "segmento", "normal"),
   };

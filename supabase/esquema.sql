@@ -26,8 +26,9 @@ create table if not exists eventos (
   creado       timestamptz not null default now(),
   actualizado  timestamptz not null default now(),
   publicado    timestamptz,
-  -- Destacados de pago (más adelante)
-  destacado_hasta timestamptz
+  -- Realce (src/lib/realce.ts)
+  destacado_hasta timestamptz, -- recomendación nuestra (gratis)
+  promocionado_hasta timestamptz -- publicidad pagada
 );
 
 -- Un slug solo puede estar publicado una vez

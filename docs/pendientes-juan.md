@@ -209,10 +209,10 @@ Todo sin cookies ni datos personales: **no hace falta banner de consentimiento**
 - [ ] **(Opcional) Plausible o Umami**, si algún día quieres otra analítica en lugar de la de Vercel (o además):
   - **Plausible:** `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` = tu dominio (de pago; o `NEXT_PUBLIC_PLAUSIBLE_SRC` si lo alojas tú).
   - **Umami:** `NEXT_PUBLIC_UMAMI_WEBSITE_ID` (Umami Cloud tiene plan gratuito; o `NEXT_PUBLIC_UMAMI_SRC` si lo alojas tú).
-- [ ] **Decidir precios y condiciones** de destacados y patrocinios.
+- [ ] **Decidir precios y condiciones** de promocionados y patrocinios.
   - `/anunciate` no pone precios: invita a escribir a `hola.altofalante@gmail.com`.
   - **Devuélveme:** tarifas y duraciones, y las pongo. El pago con Stripe en autoservicio sería otro paso, y tiene comisiones.
-- [ ] **Aviso legal de la publicidad:** los destacados se marcan como «Destacado». Si vendes publicidad, conviene que el aviso legal lo explique. Va con la decisión de privacidad de más abajo.
+- [ ] **Aviso legal de la publicidad:** lo pagado sale como «Promocionado» (tarjeta ampliada y aviso en la ficha con quién lo paga); los «★ Destacados» los elegís vosotros y no se venden. Si vendes publicidad, conviene que el aviso legal explique esa diferencia. Va con la decisión de privacidad de más abajo.
 
 ## Aparcado (tiene coste): cuando quieras activarlo
 

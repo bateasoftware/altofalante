@@ -34,6 +34,7 @@ export type Valores = {
   recurrente: boolean;
   comercial: boolean;
   destacado_hasta: string;
+  promocionado_hasta: string;
   larga_duracion: "" | "1" | "0";
 };
 
@@ -333,8 +334,11 @@ export default function FormularioRevision({
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="comercial" defaultChecked={v.comercial} /> Promoción de un negocio
           </label>
-          <Campo etiqueta="Destacado hasta (incluido)" ayuda="Para destacados de pago: sale marcado como «Destacado» hasta ese día y sus cifras se miden aparte. Vacío = normal">
+          <Campo etiqueta="★ Destacado hasta (incluido)" ayuda="Recomendación nuestra, gratis: un plan que nos parece especialmente bueno. Sale con «★ Destacado» y primero de su día. Úsalo con mesura (pocos por semana). Vacío = normal">
             <input name="destacado_hasta" type="date" defaultValue={v.destacado_hasta} className={campo} />
+          </Campo>
+          <Campo etiqueta="Promocionado hasta (incluido)" ayuda="Publicidad pagada: tarjeta ampliada (cartel grande y descripción), primero de su día y con la etiqueta «Promocionado». Sus cifras se miden aparte para el informe. Vacío = normal">
+            <input name="promocionado_hasta" type="date" defaultValue={v.promocionado_hasta} className={campo} />
           </Campo>
         </div>
       </details>

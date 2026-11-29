@@ -61,7 +61,8 @@ const es = {
   },
 
   tarjeta: {
-    destacado: "Destacado",
+    destacado: "★ Destacado",
+    promocionado: "Promocionado",
     yaPaso: "Ya pasó",
     cartel: "Cartel",
   },
@@ -99,6 +100,8 @@ const es = {
     yaSeCelebro: "Este evento ya se celebró.",
     seRepite: "Se repite cada año: publicaremos la próxima edición en cuanto haya fecha. ",
     proximosPlanes: (c: string) => `Ver los próximos planes en ${c}`,
+    destacadoPor: "★ Destacado por altofalante: nos parece un buen plan.",
+    promocionadoPor: (o: string) => `Promocionado${o ? ` por ${o}` : ""}: aparece primero en la agenda porque su organizador lo ha pagado.`,
   },
 
   concellos: {
@@ -299,7 +302,8 @@ const gl: Textos = {
   },
 
   tarjeta: {
-    destacado: "Destacado",
+    destacado: "★ Destacado",
+    promocionado: "Promocionado",
     yaPaso: "Xa pasou",
     cartel: "Cartel",
   },
@@ -337,6 +341,8 @@ const gl: Textos = {
     yaSeCelebro: "Este evento xa se celebrou.",
     seRepite: "Repítese cada ano: publicaremos a próxima edición en canto haxa data. ",
     proximosPlanes: (c: string) => `Ver os próximos plans en ${c}`,
+    destacadoPor: "★ Destacado por altofalante: parécenos un bo plan.",
+    promocionadoPor: (o: string) => `Promocionado${o ? ` por ${o}` : ""}: aparece primeiro na axenda porque o seu organizador o pagou.`,
   },
 
   concellos: {

@@ -1,0 +1,30 @@
+// Dos formas de sacar un evento por encima del resto, que no se mezclan:
+//  - «Destacado»: lo elegimos nosotros porque nos parece un buen plan (iniciativa propia, no se vende).
+//  - «Promocionado»: publicidad pagada por el organizador. Se identifica siempre como tal (LSSI, art. 20).
+// Ninguno cambia el orden por fechas de la agenda: solo suben al principio de su día y se ven distintos.
+// Los dos los pone una persona en el panel (`destacado_hasta`, `promocionado_hasta`, último día incluido).
+import { primerInicio } from "./fechas";
+import type { Evento } from "./tipos";
+
+export type Realce = "promocionado" | "destacado";
+type ConRealce = Pick<Evento, "destacado_hasta" | "promocionado_hasta">;
+
+export const esPromocionado = (e: ConRealce, dia: string) => !!e.promocionado_hasta && e.promocionado_hasta >= dia;
+export const esDestacado = (e: ConRealce, dia: string) => !!e.destacado_hasta && e.destacado_hasta >= dia;
+
+/** El realce de un evento ese día. Si tiene los dos, manda la promoción (es lo que se ha pagado y hay que decirlo). */
+export function realce(e: ConRealce, dia: string | null | undefined): Realce | null {
+  if (!dia) return null;
+  return esPromocionado(e, dia) ? "promocionado" : esDestacado(e, dia) ? "destacado" : null;
+}
+
+const PESO: Record<Realce | "normal", number> = { promocionado: 0, destacado: 1, normal: 2 };
+
+/** Orden dentro de un mismo día: promocionados, destacados y luego el resto; en cada grupo, por hora */
+export function ordenDelDia<T>(items: T[], evento: (x: T) => Evento, hoy: string | null | undefined): T[] {
+  return [...items].sort(
+    (a, b) =>
+      PESO[realce(evento(a), hoy) ?? "normal"] - PESO[realce(evento(b), hoy) ?? "normal"] ||
+      primerInicio(evento(a)).localeCompare(primerInicio(evento(b))),
+  );
+}

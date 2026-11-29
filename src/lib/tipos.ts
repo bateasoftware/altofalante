@@ -98,8 +98,10 @@ export const EventoBase = z.object({
   recurrente: z.boolean().optional(),
   /** true si es promoción de un negocio */
   comercial: z.boolean().optional(),
-  /** Destacado (de pago) hasta ese día incluido, YYYY-MM-DD. Lo pone una persona en el panel, nunca la IA */
+  /** Destacado por nosotros (recomendación editorial, gratis) hasta ese día incluido, YYYY-MM-DD. Lo pone una persona en el panel, nunca la IA */
   destacado_hasta: z.string().optional(),
+  /** Promocionado (publicidad pagada) hasta ese día incluido, YYYY-MM-DD. Lo pone una persona en el panel, nunca la IA (src/lib/realce.ts) */
+  promocionado_hasta: z.string().optional(),
   /** Exposición, muestra o feria larga: true/false lo fija una persona; si falta, se deduce de la duración (src/lib/larga-duracion.ts) */
   larga_duracion: z.boolean().optional(),
 });
@@ -148,6 +150,7 @@ export const EventoSchema = z.strictObject({
   fuente: z.strictObject({ ...FuenteEventoBase.shape, recibido: fechaHora, url: z.url().optional() }),
   confianza: z.number().min(0).max(1),
   destacado_hasta: z.string().regex(RE_FECHA, "debe ser YYYY-MM-DD").optional(),
+  promocionado_hasta: z.string().regex(RE_FECHA, "debe ser YYYY-MM-DD").optional(),
 });
 
 export type Sesion = z.infer<typeof SesionSchema>;

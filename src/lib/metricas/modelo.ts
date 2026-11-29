@@ -25,8 +25,9 @@ export type Fila = { dia: string; ambito: Ambito; clave: string; tipo: TipoMetri
 
 export type Hit = { tipo: TipoMetrica; evento: Evento };
 
-/** ¿Está destacado ese día? `destacado_hasta` es el último día incluido */
-export const esDestacado = (e: Pick<Evento, "destacado_hasta">, dia: string) => !!e.destacado_hasta && e.destacado_hasta >= dia;
+import { realce } from "../realce";
+
+export { esDestacado, esPromocionado } from "../realce";
 
 /** Convierte los hits de una petición en filas agregadas (una por día, ámbito, clave y tipo) */
 export function filasDeHits(hits: Hit[], dia: string): Fila[] {
@@ -41,7 +42,7 @@ export function filasDeHits(hits: Hit[], dia: string): Fila[] {
     sumar("total", "todo", tipo);
     sumar("evento", e.slug, tipo);
     sumar("concello", slugConcello(e.concello), tipo);
-    sumar("segmento", esDestacado(e, dia) ? "destacado" : "normal", tipo);
+    sumar("segmento", realce(e, dia) ?? "normal", tipo);
     for (const o of new Set(e.organizadores.map(slugConcello))) if (o.replace(/-/g, "")) sumar("organizador", o, tipo);
     for (const c of new Set(e.categorias)) sumar("categoria", c, tipo);
   }

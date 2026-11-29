@@ -61,7 +61,7 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/estadisticas">
   const porCategoria = ranking(periodo, "categoria");
   const porOrganizador = ranking(periodo, "organizador");
   const semanas = semanal(filas, hoy, 12);
-  const { destacado, normal } = comparativaDestacados(periodo);
+  const { promocionado, destacado, normal } = comparativaDestacados(periodo);
 
   return (
     <>
@@ -116,8 +116,8 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/estadisticas">
       <Tabla titulo="Por categoría" filas={porCategoria.map((r) => ({ clave: r.clave, nombre: CATEGORIAS[r.clave as Categoria]?.nombre ?? r.clave, t: r.t }))} />
 
       <section className="mt-8">
-        <h2 className="font-display text-xl">Destacados frente a normales</h2>
-        <p className="mt-1 text-sm text-[var(--gris)]">Para vender destacados: cuánto más se ven y se pulsan. El porcentaje de clics sale a partir de 50 apariciones.</p>
+        <h2 className="font-display text-xl">Promocionados y destacados frente a normales</h2>
+        <p className="mt-1 text-sm text-[var(--gris)]">Para vender promociones: cuánto más se ven y se pulsan. «Promocionados» son los de pago; «Destacados», los que elegimos nosotros. El porcentaje de clics sale a partir de 50 apariciones.</p>
         <div className="mt-3 overflow-x-auto rounded-2xl border border-[var(--linea)] bg-white">
           <table className="w-full text-sm">
             <thead className="text-left text-xs text-[var(--gris)]">
@@ -132,6 +132,7 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/estadisticas">
             <tbody>
               {(
                 [
+                  ["Promocionados", promocionado],
                   ["Destacados", destacado],
                   ["Normales", normal],
                 ] as [string, Totales][]

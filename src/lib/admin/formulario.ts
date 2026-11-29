@@ -144,8 +144,8 @@ export function formularioAEvento(f: FormData, original: EventoBorrador, tabla: 
   const idioma = texto(f, "idioma");
 
   // Se parte del original sin los opcionales editables, para que borrar un campo lo quite de verdad
-  const { titulo_gl: _a, parroquia: _b, publico: _c, precio: _d, inscripcion: _e, extras: _f, inferido: _g, recurrente: _h, comercial: _i, destacado_hasta: _j, larga_duracion: _k, ...base } = original;
-  void [_a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k];
+  const { titulo_gl: _a, parroquia: _b, publico: _c, precio: _d, inscripcion: _e, extras: _f, inferido: _g, recurrente: _h, comercial: _i, destacado_hasta: _j, larga_duracion: _k, promocionado_hasta: _l, ...base } = original;
+  void [_a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l];
 
   const evento: EventoBorrador = {
     ...base,
@@ -170,6 +170,7 @@ export function formularioAEvento(f: FormData, original: EventoBorrador, tabla: 
     // Duración: "" = automática (según fechas), "1" = larga (exposición, muestra…), "0" = normal
     ...(texto(f, "larga_duracion") === "1" ? { larga_duracion: true } : texto(f, "larga_duracion") === "0" ? { larga_duracion: false } : {}),
     ...(/^\d{4}-\d{2}-\d{2}$/.test(texto(f, "destacado_hasta")) ? { destacado_hasta: texto(f, "destacado_hasta") } : {}),
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(texto(f, "promocionado_hasta")) ? { promocionado_hasta: texto(f, "promocionado_hasta") } : {}),
   };
   return { evento, errores: [...s.errores, ...l.errores], guardarLugares: l.guardar };
 }
