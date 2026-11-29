@@ -84,3 +84,22 @@ test("metricasTurso suma contadores y filtra por ámbito (libSQL real en memoria
   assert.deepEqual(leidas, [{ dia: "2026-11-25", ambito: "evento", clave: "magosto-2026", tipo: "vista", n: 2 }]);
   assert.equal((await m.leer("2026-12-01")).length, 0);
 });
+
+describe("evolución de las visitas", () => {
+  const fila = (dia: string, n: number) => ({ dia, ambito: "total" as const, clave: "todo", tipo: "vista" as const, n });
+  test("periodo corto: por días, empezando en el primer día con datos (al menos 7)", async () => {
+    const { evolucion } = await import("../src/lib/metricas/informes");
+    const r = evolucion([fila("2026-11-27", 5), fila("2026-11-29", 3)], "2026-10-31", "2026-11-29");
+    assert.equal(r.porSemana, false);
+    assert.equal(r.puntos.length, 7);
+    assert.deepEqual(r.puntos.at(-1), { clave: "2026-11-29", valor: 3 });
+    assert.equal(r.puntos.reduce((s, p) => s + p.valor, 0), 8);
+  });
+  test("periodo largo: por semanas (lunes)", async () => {
+    const { evolucion } = await import("../src/lib/metricas/informes");
+    const r = evolucion([fila("2026-09-02", 1), fila("2026-11-24", 4), fila("2026-11-29", 2)], "2026-08-31", "2026-11-29");
+    assert.equal(r.porSemana, true);
+    assert.equal(r.puntos[0].clave, "2026-08-31");
+    assert.deepEqual(r.puntos.at(-1), { clave: "2026-11-23", valor: 6 });
+  });
+});

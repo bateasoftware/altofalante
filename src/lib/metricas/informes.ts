@@ -37,6 +37,27 @@ export function semanal(filas: Fila[], hoy: string, n = 12): { lunes: string; t:
   return semanas;
 }
 
+/**
+ * Evolución de un contador en el periodo [desde, hoy]: por días si dura 31 días o menos, por semanas si no.
+ * Empieza en el primer punto con datos (con al menos 7 puntos), para que no se vea una gráfica casi vacía.
+ */
+export function evolucion(filas: Fila[], desde: string, hoy: string, tipo: TipoMetrica = "vista"): { porSemana: boolean; puntos: { clave: string; valor: number }[] } {
+  const dias = Math.round((Date.parse(hoy) - Date.parse(desde)) / 86_400_000) + 1;
+  const porSemana = dias > 31;
+  const claves: string[] = [];
+  for (let c = porSemana ? lunes(desde) : desde; c <= hoy; c = sumarDias(c, porSemana ? 7 : 1)) claves.push(c);
+  const valor = new Map(claves.map((c) => [c, 0]));
+  for (const f of filas) {
+    if (f.ambito !== "total" || f.tipo !== tipo || f.dia < desde || f.dia > hoy) continue;
+    const c = porSemana ? lunes(f.dia) : f.dia;
+    valor.set(c, (valor.get(c) ?? 0) + f.n);
+  }
+  const puntos = claves.map((clave) => ({ clave, valor: valor.get(clave) ?? 0 }));
+  const primero = puntos.findIndex((p) => p.valor > 0);
+  const inicio = primero < 0 ? Math.max(0, puntos.length - 7) : Math.min(primero, Math.max(0, puntos.length - 7));
+  return { porSemana, puntos: puntos.slice(inicio) };
+}
+
 /** Porcentaje de clics sobre apariciones (CTR), o null si hay muy pocas apariciones para que signifique algo */
 export function ctr(t: Totales, minimo = 50): number | null {
   return t.impresion >= minimo ? Math.round((t.clic / t.impresion) * 1000) / 10 : null;

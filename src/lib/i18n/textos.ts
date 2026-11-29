@@ -58,6 +58,7 @@ const es = {
     sinEventos: "No hay eventos con estos filtros.",
     quitarFiltros: "Quitar filtros",
     verPasados: "Ver también los pasados",
+    categoriaVacia: "No hay eventos de esta categoría con los filtros actuales",
   },
 
   tarjeta: {
@@ -299,6 +300,7 @@ const gl: Textos = {
     sinEventos: "Non hai eventos con estes filtros.",
     quitarFiltros: "Quitar filtros",
     verPasados: "Ver tamén os pasados",
+    categoriaVacia: "Non hai eventos desta categoría cos filtros actuais",
   },
 
   tarjeta: {

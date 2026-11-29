@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { almacen, almacenDisponible, type RegistroCobertura } from "@/lib/almacen";
@@ -55,9 +54,6 @@ async function Contenido() {
 
   return (
     <>
-      <Link href="/admin" className="text-sm text-[var(--gris)] hover:underline">
-        ← Pendientes
-      </Link>
       <h1 className="mt-2 font-display text-3xl">Cobertura</h1>
       <p className="mt-1 text-sm text-[var(--gris)]">Qué canal funciona: eventos recibidos por canal, fuente, concello y semana (incluye pendientes y descartados).</p>
 

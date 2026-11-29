@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { almacen, almacenDisponible } from "@/lib/almacen";
@@ -36,9 +35,6 @@ async function Contenido() {
 
   return (
     <div className="lg:relative lg:left-1/2 lg:w-[min(calc(100vw-3rem),80rem)] lg:-translate-x-1/2">
-      <Link href="/admin" className="text-sm text-[var(--gris)] hover:underline">
-        ← Pendientes
-      </Link>
       <h1 className="mt-2 font-display text-3xl">Lugares habituales ({lugares.length})</h1>
       <p className="mt-1 text-sm text-[var(--gris)]">
         Los sitios donde suele haber eventos. Al revisar un evento, escribe su nombre y las coordenadas se ponen solas. Para situarlos: clic en el mapa, o

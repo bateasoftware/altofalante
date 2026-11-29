@@ -50,8 +50,7 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/instagram">, "
 
   return (
     <>
-      <Link href="/admin" className="text-sm text-[var(--gris)] hover:underline">← Panel</Link>
-      <h1 className="mt-2 font-display text-3xl">Instagram</h1>
+      <h1 className="font-display text-3xl">Instagram</h1>
       <p className="mt-1 text-sm text-[var(--gris)]">
         Carrusel y texto listos para{" "}
         <a href={URL_INSTAGRAM} target="_blank" rel="noopener" className="underline">

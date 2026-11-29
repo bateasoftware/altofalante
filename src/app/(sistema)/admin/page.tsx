@@ -14,7 +14,7 @@ import { exigirAdmin } from "@/lib/admin/sesion";
 import { capitalizar, fechaLarga, hora } from "@/lib/fechas";
 import { validarEvento } from "@/lib/validacion";
 import registroFuentes from "../../../../data/fuentes.json";
-import { descartarPasados, descartarVarios, publicarFiables, salir } from "./acciones";
+import { descartarPasados, descartarVarios, publicarFiables } from "./acciones";
 import BarraLote from "./BarraLote";
 
 export default function Admin({ searchParams }: PageProps<"/admin">) {
@@ -81,31 +81,14 @@ async function Lista({ searchParams }: Pick<PageProps<"/admin">, "searchParams">
           Pendientes ({pendientes.length}
           {pendientes.length !== todos.length ? ` de ${todos.length}` : ""})
         </h1>
-        <div className="flex gap-2 text-sm">
-          <Link href="/admin/publicados" className="rounded-full border border-[var(--linea)] bg-white px-3 py-1.5 hover:border-[var(--tinta)]">
-            Publicados
+        {pendientes.length > 0 && (
+          <Link
+            href={`/admin/${pendientes[0].id}${consultaFiltro({ emisor, ver })}`}
+            className="rounded-full bg-[var(--tinta)] px-4 py-2 text-sm font-medium whitespace-nowrap text-white lg:hidden"
+          >
+            Revisar uno a uno →
           </Link>
-          {pendientes.length > 0 && (
-            <Link href={`/admin/${pendientes[0].id}${consultaFiltro({ emisor, ver })}`} className="rounded-full bg-[var(--tinta)] px-3 py-1.5 text-white lg:hidden">
-              Revisar uno a uno
-            </Link>
-          )}
-          <Link href="/admin/estadisticas" className="rounded-full border border-[var(--linea)] bg-white px-3 py-1.5 hover:border-[var(--tinta)]">
-            Estadísticas
-          </Link>
-          <Link href="/admin/instagram" className="rounded-full border border-[var(--linea)] bg-white px-3 py-1.5 hover:border-[var(--tinta)]">
-            📸 Instagram
-          </Link>
-          <Link href="/admin/lugares" className="rounded-full border border-[var(--linea)] bg-white px-3 py-1.5 hover:border-[var(--tinta)]">
-            Lugares
-          </Link>
-          <Link href="/admin/cobertura" className="rounded-full border border-[var(--linea)] bg-white px-3 py-1.5 hover:border-[var(--tinta)]">
-            Cobertura
-          </Link>
-          <form action={salir}>
-            <button className="rounded-full px-3 py-1.5 text-[var(--gris)] hover:underline">Salir</button>
-          </form>
-        </div>
+        )}
       </div>
       <p className="mt-1 text-sm text-[var(--gris)]">Almacén: {NOMBRE_ALMACEN[a.tipo]}</p>
       {descartado && <p className="mt-4 rounded-xl bg-[var(--arena)] p-3 text-sm">Descartado.</p>}

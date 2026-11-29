@@ -18,7 +18,7 @@ function gestoAjeno(el: EventTarget | null): boolean {
 }
 
 /**
- * Botón «Actualizar» y gesto de deslizar hacia abajo desde arriba del todo (como en las apps).
+ * Gesto de deslizar hacia abajo desde arriba del todo para actualizar (como en las apps). Sin botón: en el ordenador está la recarga del navegador.
  * En la PWA instalada no hay barra del navegador ni recarga nativa, y los eventos nuevos solo se ven al volver a pedirlos.
  * Funciona igual en el panel de admin.
  */
@@ -73,19 +73,6 @@ export default function Actualizar() {
   const listo = arrastre >= UMBRAL * 0.5;
   return (
     <>
-      <button
-        type="button"
-        onClick={actualizar}
-        disabled={pendiente}
-        title={t.nav.actualizar}
-        aria-label={t.nav.actualizarPagina}
-        className="grid h-8 w-8 place-items-center rounded-lg text-[var(--gris)] hover:bg-[var(--arena)] hover:text-[var(--tinta)] disabled:opacity-60"
-      >
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={pendiente ? "animate-spin" : ""} aria-hidden>
-          <path d="M20 12a8 8 0 1 1-2.34-5.66" />
-          <path d="M20 4v5h-5" />
-        </svg>
-      </button>
       {visible &&
         createPortal(
           <div

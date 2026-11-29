@@ -7,7 +7,7 @@ import { CATEGORIAS } from "@/lib/categorias";
 import { concellos, organizadores, todosLosEventos } from "@/lib/eventos";
 import { fechaCorta, fechaHoraGalicia } from "@/lib/fechas";
 import { almacenMetricas } from "@/lib/metricas/almacen";
-import { comparativaDestacados, ctr, desdeHace, ranking, semanal, tokenInforme, totales, type Totales } from "@/lib/metricas/informes";
+import { comparativaDestacados, ctr, desdeHace, evolucion, ranking, tokenInforme, totales, type Totales } from "@/lib/metricas/informes";
 import { NOMBRE_TIPO, type Fila } from "@/lib/metricas/modelo";
 import type { Categoria } from "@/lib/tipos";
 import CopiarEnlace from "./CopiarEnlace";
@@ -43,8 +43,7 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/estadisticas">
   let filas: Fila[] = [];
   let error: string | null = null;
   try {
-    // Para la evolución semanal se leen al menos 12 semanas
-    filas = await metricas.leer(desdeHace(hoy, Math.max(dias, 84)));
+    filas = await metricas.leer(desdeHace(hoy, dias));
   } catch (err) {
     error = (err as Error).message;
   }
@@ -60,14 +59,15 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/estadisticas">
   const porConcello = ranking(periodo, "concello");
   const porCategoria = ranking(periodo, "categoria");
   const porOrganizador = ranking(periodo, "organizador");
-  const semanas = semanal(filas, hoy, 12);
+  const evo = evolucion(periodo, desde, hoy, "vista");
+  const unidad = evo.porSemana ? "semana" : "día";
+  const conDatos = evo.puntos.filter((p) => p.valor > 0);
+  const mejor = conDatos.reduce<(typeof evo.puntos)[number] | null>((m, p) => (!m || p.valor > m.valor ? p : m), null);
+  const media = evo.puntos.length ? Math.round((t.vista / evo.puntos.length) * 10) / 10 : 0;
   const { promocionado, destacado, normal } = comparativaDestacados(periodo);
 
   return (
     <>
-      <Link href="/admin" className="text-sm text-[var(--gris)] hover:underline">
-        ← Pendientes
-      </Link>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
         <h1 className="font-display text-3xl">Estadísticas</h1>
         <div className="flex gap-1 text-sm">
@@ -84,27 +84,54 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/estadisticas">
       </div>
       <p className="mt-1 text-sm text-[var(--gris)]">
         Del {fechaCorta(desde)} al {fechaCorta(hoy)}. Métricas propias, sin cookies: no cuentan los bots ni tus visitas con el panel abierto. Las visitas a
-        toda la web (portada, concellos…) están en Vercel Analytics.
+        toda la web (portada, concellos…) están en Vercel Analytics.{" "}
+        <Link href="/admin/manual#estadisticas" className="underline">
+          Qué es cada cifra
+        </Link>
       </p>
       {error && <p className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-900">No se han podido leer las métricas: {error}</p>}
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Cifra titulo={NOMBRE_TIPO.vista} valor={formato(t.vista)} />
-        <Cifra titulo={NOMBRE_TIPO.impresion} valor={formato(t.impresion)} />
-        <Cifra titulo={NOMBRE_TIPO.clic} valor={formato(t.clic)} nota={ctr(t) !== null ? `${ctr(t)} % de las apariciones` : undefined} />
-        <Cifra titulo="Acciones" valor={formato(t["como-llegar"] + t.calendario + t.inscripcion + t.compartir)} nota="cómo llegar, calendario, inscripción y compartir" />
+        <Cifra titulo={NOMBRE_TIPO.vista} valor={formato(t.vista)} ayuda="Veces que alguien abrió la página de un evento." />
+        <Cifra titulo={NOMBRE_TIPO.impresion} valor={formato(t.impresion)} ayuda="Veces que una tarjeta se vio en pantalla (al menos la mitad, un segundo)." />
+        <Cifra
+          titulo={NOMBRE_TIPO.clic}
+          valor={formato(t.clic)}
+          nota={ctr(t) !== null ? `${String(ctr(t)).replace(".", ",")} % de las apariciones` : undefined}
+          ayuda="Veces que pulsaron una tarjeta para abrir el evento."
+        />
+        <Cifra titulo="Acciones" valor={formato(t["como-llegar"] + t.calendario + t.inscripcion + t.compartir)} ayuda="Suma de las cuatro de abajo: lo que hace alguien que piensa ir." />
       </div>
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Cifra titulo={NOMBRE_TIPO["como-llegar"]} valor={formato(t["como-llegar"])} />
-        <Cifra titulo={NOMBRE_TIPO.calendario} valor={formato(t.calendario)} />
-        <Cifra titulo={NOMBRE_TIPO.inscripcion} valor={formato(t.inscripcion)} />
-        <Cifra titulo={NOMBRE_TIPO.compartir} valor={formato(t.compartir)} />
+        <Cifra titulo={NOMBRE_TIPO["como-llegar"]} valor={formato(t["como-llegar"])} ayuda="Abrieron la ruta en Google Maps." />
+        <Cifra titulo={NOMBRE_TIPO.calendario} valor={formato(t.calendario)} ayuda="Descargaron el evento para su calendario." />
+        <Cifra titulo={NOMBRE_TIPO.inscripcion} valor={formato(t.inscripcion)} ayuda="Pulsaron el enlace de inscripción." />
+        <Cifra titulo={NOMBRE_TIPO.compartir} valor={formato(t.compartir)} ayuda="Usaron el botón Compartir de la ficha." />
       </div>
 
       <section className="mt-8">
-        <h2 className="font-display text-xl">Visitas a fichas por semana</h2>
+        <h2 className="font-display text-xl">Visitas a fichas por {unidad}</h2>
+        <p className="mt-1 text-sm text-[var(--gris)]">
+          {t.vista ? (
+            <>
+              Media de {String(media).replace(".", ",")} al {unidad}
+              {mejor && (
+                <>
+                  {" "}· mejor {unidad}: {evo.porSemana ? `la del ${fechaCorta(mejor.clave)}` : fechaCorta(mejor.clave)} ({formato(mejor.valor)})
+                </>
+              )}
+              . La última barra, más clara, es {evo.porSemana ? "esta semana" : "hoy"}, aún sin terminar.
+            </>
+          ) : (
+            "Todavía no hay visitas en este periodo."
+          )}
+        </p>
         <div className="mt-3 rounded-2xl border border-[var(--linea)] bg-white p-4">
-          <Barras etiqueta="Visitas a fichas por semana" datos={semanas.map((s) => ({ clave: fechaCorta(s.lunes), valor: s.t.vista }))} />
+          <Barras
+            etiqueta={`Visitas a fichas por ${unidad}`}
+            parcial
+            datos={evo.puntos.map((p) => ({ clave: p.clave, valor: p.valor, nombre: fechaCorta(p.clave) }))}
+          />
         </div>
       </section>
 

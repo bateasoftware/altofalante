@@ -39,8 +39,8 @@ export default function Cascaron({ lang, conSelector = false, children }: { lang
           </div>
         </header>
         <main className="mx-auto w-full max-w-5xl min-w-0 flex-1 px-4 py-6">{children}</main>
-        <footer className="print:hidden border-t border-[var(--linea)] py-8 text-center text-sm text-[var(--gris)]">
-          <p className="flex items-center justify-center gap-2">
+        <footer className="print:hidden border-t border-[var(--linea)] px-4 py-8 text-center text-sm text-[var(--gris)]">
+          <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
             <Logotipo className="text-base text-[var(--tinta)]" /> · {SITIO.eslogan} · {t.pie.agenda}
           </p>
           <p className="mt-1">

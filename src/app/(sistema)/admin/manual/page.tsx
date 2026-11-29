@@ -1,0 +1,172 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { exigirAdmin } from "@/lib/admin/sesion";
+
+export const metadata: Metadata = { title: "Manual del panel" };
+
+// Manual del panel: qué es cada sección, cada filtro, cada marca y cada cifra.
+// Si cambias el panel, actualiza esto (AGENTS.md lo recuerda).
+
+export default function Manual() {
+  return (
+    <Suspense fallback={null}>
+      <Contenido />
+    </Suspense>
+  );
+}
+
+function Seccion({ id, titulo, children }: { id: string; titulo: string; children: React.ReactNode }) {
+  return (
+    <section id={id} className="mt-8 scroll-mt-24">
+      <h2 className="font-display text-2xl">{titulo}</h2>
+      <div className="mt-2 space-y-2 text-[15px] leading-relaxed">{children}</div>
+    </section>
+  );
+}
+
+function Lista({ items }: { items: [string, React.ReactNode][] }) {
+  return (
+    <dl className="divide-y divide-[var(--linea)] rounded-2xl border border-[var(--linea)] bg-white">
+      {items.map(([t, d]) => (
+        <div key={t} className="grid gap-1 px-4 py-3 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-4">
+          <dt className="font-medium">{t}</dt>
+          <dd className="text-[var(--gris)]">{d}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+async function Contenido() {
+  await exigirAdmin();
+  return (
+    <>
+      <h1 className="font-display text-3xl">Manual del panel</h1>
+      <p className="mt-1 text-sm text-[var(--gris)]">Qué es cada cosa. Nada se publica solo: todo entra como pendiente y lo publicas tú.</p>
+      <nav className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        {[
+          ["secciones", "Secciones"],
+          ["pendientes", "Pendientes"],
+          ["ficha", "Revisar un evento"],
+          ["realce", "Destacar y promocionar"],
+          ["estadisticas", "Estadísticas"],
+          ["instagram", "Instagram"],
+          ["web", "La web"],
+        ].map(([id, t]) => (
+          <a key={id} href={`#${id}`} className="text-[var(--mar)] underline">
+            {t}
+          </a>
+        ))}
+      </nav>
+
+      <Seccion id="secciones" titulo="Secciones del panel">
+        <Lista
+          items={[
+            ["📥 Pendientes", "Lo que ha llegado y espera revisión: WhatsApp, formulario, correo, fuentes automáticas y lo que procesa Claude."],
+            ["✅ Publicados", "Lo que se ve ahora en la web. Entra en uno para corregirlo, destacarlo, promocionarlo o retirarlo."],
+            ["📊 Estadísticas", "Cuánto se ve y se usa cada evento, concello y categoría. Sin cookies ni datos personales."],
+            ["📸 Instagram", "El carrusel y el texto del «Plan de finde» o de la semana, listos para subir a @hola.altofalante."],
+            ["📍 Lugares", "Los sitios habituales con su mapa. Si corriges uno, se corrige en todos los eventos que lo usan. También avisa de nombres repetidos."],
+            ["🗂️ Cobertura", "Qué canal funciona: cuántos eventos llegan por canal, fuente, concello y semana (también los descartados)."],
+          ]}
+        />
+      </Seccion>
+
+      <Seccion id="pendientes" titulo="Pendientes">
+        <p>Cada tarjeta es un evento por revisar. Púlsala para abrirlo; marca varias con la casilla para publicarlas o descartarlas de una vez.</p>
+        <Lista
+          items={[
+            ["Revisar uno a uno", "Abre el primero y pasa al siguiente al publicar o descartar. En el ordenador la lista ya sale al lado."],
+            ["Todos / Manual / WhatsApp…", "Filtra por canal o por quién lo envió."],
+            ["⚠ Posibles duplicados", "Mismo día, concello y título parecido que otro pendiente o publicado. Míralos antes de publicar."],
+            ["✍️ Por completar", "Llegó sin datos (sin la IA): hay que rellenarlo a partir del cartel."],
+            ["⌛ Ya pasaron", "Su fecha ya pasó. Puedes descartarlos todos con un botón; además se descartan solos cada día."],
+            ["🔗 Sin enlace de origen", "No sabemos de qué página sale. Usa 🔍 para buscarlo."],
+            ["🖼 Sin imagen", "Saldrá con la ilustración de su categoría. Puedes pegar o subir el cartel en la ficha."],
+            ["🕒 Sin hora", "Solo tiene día. Si la hora existe, búscala y ponla."],
+            ["Confianza baja (60 %)", "La IA o el importador no están seguros de algo. Revísalo con calma."],
+            ["Deducido: …", "Datos que no venían en el cartel y se han supuesto (el año, el concello por el escudo…). Compruébalos."],
+            ["🔍 y 🔗", "🔍 busca el evento en Google (título, fecha y lugar). 🔗 abre la página original de la fuente."],
+            ["Publicar fiables", "Publica de una vez los de emisores con historial limpio (reglas de confianza). Nunca toca duplicados ni errores."],
+          ]}
+        />
+      </Seccion>
+
+      <Seccion id="ficha" titulo="Revisar un evento">
+        <Lista
+          items={[
+            ["Atajos", "Ctrl/⌘ + Intro publica, Ctrl/⌘ + S guarda, Alt + ↑/↓ cambia de pendiente."],
+            ["Comprobar", "Enlaces a la página original, a Google y a la web del concello, para confirmar fecha, hora y lugar."],
+            ["Sesiones", "Cada día u hora del evento. Sin hora = todo el día. Varias sesiones si se repite."],
+            ["Lugares", "Escribe y elige uno habitual. Las coordenadas aceptan lo que copias de Google Maps: «42.11, -8.76» o el plus code («8CJH466Q+JM»)."],
+            ["Cartel", "Elige un archivo, pégalo (Ctrl/⌘+V, o el botón «Pegar imagen» en el móvil) o arrástralo."],
+            ["Duración", "Automática, o fíjala como larga (exposición, feria): las largas salen solo el día que abren y en su última semana, y en «Exposiciones»."],
+            ["Se repite cada año", "Para tener posicionada la página antes de la próxima edición."],
+            ["Promoción de un negocio", "Evento comercial (tiendas, bares): se publica con la etiqueta de comercio."],
+          ]}
+        />
+      </Seccion>
+
+      <Seccion id="realce" titulo="Destacar y promocionar">
+        <Lista
+          items={[
+            ["★ Destacado", "Recomendación vuestra, gratis. Sale con «★ Destacado» en rojo y el primero de su día. En la ficha, un texto (el de por defecto o el que escribas). Úsalo con mesura."],
+            ["Promocionado", "Publicidad pagada. Tarjeta el doble de grande (cartel y descripción), la primera de su día y con la etiqueta «Promocionado». En la ficha se dice quién lo paga."],
+            ["Desde / Hasta", "La campaña, con los dos días incluidos. Sin «Desde» empieza ya; sin «Hasta» no hay realce."],
+            ["Orden", "Nunca cambia el orden por fechas: solo suben al principio de su propio día."],
+          ]}
+        />
+      </Seccion>
+
+      <Seccion id="estadisticas" titulo="Estadísticas">
+        <p>
+          Se cuentan en la propia web, sin cookies ni datos personales. No cuentan los robots, los buscadores ni tus visitas con el panel abierto. Las visitas a toda la web
+          (portada, concellos…) están aparte, en Vercel Analytics.
+        </p>
+        <Lista
+          items={[
+            ["Visitas a la ficha", "Veces que alguien abrió la página de un evento. Es la cifra principal: gente interesada en un plan concreto."],
+            ["Apariciones en listados", "Veces que la tarjeta de un evento se vio en pantalla (al menos la mitad, durante un segundo) en la agenda, el calendario o las páginas de concello."],
+            ["Clics desde listados", "Veces que pulsaron una tarjeta. El porcentaje (clics ÷ apariciones) dice lo atractiva que resulta; sale a partir de 50 apariciones."],
+            ["Acciones", "La suma de «cómo llegar», «calendario», «inscripción» y «compartir»: lo que hace alguien que piensa ir."],
+            ["Pidieron cómo llegar", "Abrieron la ruta en Google Maps desde la ficha."],
+            ["Añadieron al calendario", "Descargaron el evento para su calendario."],
+            ["Fueron a inscribirse", "Pulsaron el enlace de inscripción."],
+            ["Compartieron", "Usaron el botón Compartir de la ficha (WhatsApp, copiar enlace…)."],
+            ["Visitas por día / semana", "Con 7 o 30 días se ve día a día; con 90 días o un año, por semanas. La última barra, más clara, es hoy o esta semana, aún sin terminar."],
+            ["Promocionados y destacados", "Las mismas cifras separadas: para enseñar a un anunciante cuánto más se ve lo promocionado."],
+            ["Informes para organizadores", "Un enlace privado por organizador con sus cifras, para mandárselo. No necesita contraseña, pero no se puede adivinar."],
+          ]}
+        />
+      </Seccion>
+
+      <Seccion id="instagram" titulo="Instagram">
+        <Lista
+          items={[
+            ["Cuándo", "El jueves por la tarde «Plan de finde»; si quieres, el lunes «Próximos 7 días»."],
+            ["Qué entra", "Hasta 8 planes. Si hay más, primero los promocionados y los destacados. «Quitar» saca uno y entra el siguiente."],
+            ["Cartel o ilustración", "El cartel solo se usa si lo mandó el organizador (WhatsApp, formulario o correo). Si no, va la ilustración de su categoría."],
+            ["Publicar", "«Compartir (móvil)» copia el texto y abre el menú para mandar las imágenes a Instagram. Si no aparece, «Descargar» y súbelas desde la app."],
+          ]}
+        />
+      </Seccion>
+
+      <Seccion id="web" titulo="La web">
+        <Lista
+          items={[
+            ["Idiomas", "Castellano en las direcciones de siempre y gallego en /gl. Los textos de cada evento van como en el cartel; si hay título en gallego, se usa en /gl."],
+            ["Categorías apagadas", "En la agenda, una categoría sale apagada si no hay eventos suyos con los filtros elegidos (fechas y concello)."],
+            ["Actualizar", "En el móvil y en la app instalada, desliza hacia abajo desde arriba del todo. En el ordenador, recarga la página."],
+            [
+              "Páginas para buscadores",
+              <>
+                «Este fin de semana» y «Planes con niños», de toda la zona y de cada concello (por ejemplo <Link href="/finde" className="underline">/finde</Link>).
+              </>,
+            ],
+          ]}
+        />
+      </Seccion>
+    </>
+  );
+}

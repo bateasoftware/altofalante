@@ -46,9 +46,6 @@ async function Lista({ searchParams }: Pick<PageProps<"/admin/publicados">, "sea
 
   return (
     <>
-      <Link href="/admin" className="text-sm text-[var(--gris)] hover:underline">
-        ← Pendientes
-      </Link>
       <h1 className="mt-2 font-display text-3xl">Publicados ({filas.length})</h1>
       <p className="mt-1 text-sm text-[var(--gris)]">Los eventos que ahora mismo se ven en la web. Entra en uno para editarlo o retirarlo.</p>
       {retirado && <p className="mt-4 rounded-xl bg-[var(--arena)] p-3 text-sm">Retirado de la web. Desaparece en unos segundos.</p>}

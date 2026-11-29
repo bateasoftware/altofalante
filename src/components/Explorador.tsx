@@ -73,15 +73,17 @@ export default function Explorador({ eventos, concelloFijo }: { eventos: Evento[
   const cats = catsPresentes.filter((c) => catsUrl.includes(c));
 
   // Filtrar unos cientos de eventos es instantáneo: no hace falta memorizar
-  const filtrados = eventos.filter((e) => {
-    if (concello && e.concello !== concello) return false;
-    if (cats.length && !cats.some((c) => e.categorias.includes(c))) return false;
-    if (!hoy || cuando === "todos") return true;
+  const pasaCuando = (e: Evento) => {
+    if (!hoy || cuando === "todos" || vista === "calendario") return true;
     const fin = dia(ultimoFin(e));
     if (cuando === "proximos") return fin >= hoy;
     const [v, d] = rangoFinde(hoy);
     return dia(primerInicio(e)) <= d && fin >= v;
-  });
+  };
+  // Sin el filtro de categorías: sirve para saber qué categorías tienen algo con el resto de filtros
+  const sinCategoria = eventos.filter((e) => (!concello || e.concello === concello) && pasaCuando(e));
+  const conEventos = new Set(sinCategoria.flatMap((e) => e.categorias));
+  const filtrados = sinCategoria.filter((e) => !cats.length || cats.some((c) => e.categorias.includes(c)));
 
   // Las exposiciones y eventos largos no se repiten: van el día que abren o en sus últimos días,
   // y mientras tanto en el bloque «En curso» (con «Todos» se ven como siempre, por su fecha de inicio)
@@ -155,11 +157,22 @@ export default function Explorador({ eventos, concelloFijo }: { eventos: Evento[
           )}
         </div>
         <div className="sin-barra -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label={x.categorias}>
-          {catsPresentes.map((c) => (
-            <button key={c} onClick={() => toggleCat(c)} aria-pressed={cats.includes(c)} className={chip(cats.includes(c))}>
-              {CATEGORIAS[c].emoji} {nombreCategoria(c, lang)}
-            </button>
-          ))}
+          {catsPresentes.map((c) => {
+            // Sin eventos con los filtros de ahora: se ve apagada y no se puede marcar (si ya estaba marcada, sí se puede quitar)
+            const vacia = listo && !conEventos.has(c) && !cats.includes(c);
+            return (
+              <button
+                key={c}
+                onClick={() => toggleCat(c)}
+                aria-pressed={cats.includes(c)}
+                disabled={vacia}
+                title={vacia ? x.categoriaVacia : undefined}
+                className={`${chip(cats.includes(c))} disabled:cursor-not-allowed disabled:border-dashed disabled:bg-transparent disabled:opacity-40`}
+              >
+                {CATEGORIAS[c].emoji} {nombreCategoria(c, lang)}
+              </button>
+            );
+          })}
         </div>
       </div>
 
