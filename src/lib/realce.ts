@@ -2,15 +2,17 @@
 //  - «Destacado»: lo elegimos nosotros porque nos parece un buen plan (iniciativa propia, no se vende).
 //  - «Promocionado»: publicidad pagada por el organizador. Se identifica siempre como tal (LSSI, art. 20).
 // Ninguno cambia el orden por fechas de la agenda: solo suben al principio de su día y se ven distintos.
-// Los dos los pone una persona en el panel (`destacado_hasta`, `promocionado_hasta`, último día incluido).
+// Los dos los pone una persona en el panel: `*_desde` (primer día, opcional: si falta, desde ya) y `*_hasta` (último día),
+// ambos incluidos, para hacer una campaña de un día a otro. El destacado puede llevar texto propio (`destacado_texto`).
 import { primerInicio } from "./fechas";
 import type { Evento } from "./tipos";
 
 export type Realce = "promocionado" | "destacado";
-type ConRealce = Pick<Evento, "destacado_hasta" | "promocionado_hasta">;
+type ConRealce = Pick<Evento, "destacado_hasta" | "promocionado_hasta" | "destacado_desde" | "promocionado_desde">;
 
-export const esPromocionado = (e: ConRealce, dia: string) => !!e.promocionado_hasta && e.promocionado_hasta >= dia;
-export const esDestacado = (e: ConRealce, dia: string) => !!e.destacado_hasta && e.destacado_hasta >= dia;
+const dentro = (dia: string, desde: string | undefined, hasta: string | undefined) => !!hasta && hasta >= dia && (!desde || desde <= dia);
+export const esPromocionado = (e: ConRealce, dia: string) => dentro(dia, e.promocionado_desde, e.promocionado_hasta);
+export const esDestacado = (e: ConRealce, dia: string) => dentro(dia, e.destacado_desde, e.destacado_hasta);
 
 /** El realce de un evento ese día. Si tiene los dos, manda la promoción (es lo que se ha pagado y hay que decirlo). */
 export function realce(e: ConRealce, dia: string | null | undefined): Realce | null {

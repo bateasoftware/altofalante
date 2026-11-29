@@ -102,6 +102,11 @@ export const EventoBase = z.object({
   destacado_hasta: z.string().optional(),
   /** Promocionado (publicidad pagada) hasta ese día incluido, YYYY-MM-DD. Lo pone una persona en el panel, nunca la IA (src/lib/realce.ts) */
   promocionado_hasta: z.string().optional(),
+  /** Primer día del destacado / de la promoción (incluido), YYYY-MM-DD. Si falta, desde ya */
+  destacado_desde: z.string().optional(),
+  promocionado_desde: z.string().optional(),
+  /** Texto propio del destacado en la ficha; si falta, el de por defecto («nos parece un buen plan») */
+  destacado_texto: z.string().optional(),
   /** Exposición, muestra o feria larga: true/false lo fija una persona; si falta, se deduce de la duración (src/lib/larga-duracion.ts) */
   larga_duracion: z.boolean().optional(),
 });
@@ -151,6 +156,9 @@ export const EventoSchema = z.strictObject({
   confianza: z.number().min(0).max(1),
   destacado_hasta: z.string().regex(RE_FECHA, "debe ser YYYY-MM-DD").optional(),
   promocionado_hasta: z.string().regex(RE_FECHA, "debe ser YYYY-MM-DD").optional(),
+  destacado_desde: z.string().regex(RE_FECHA, "debe ser YYYY-MM-DD").optional(),
+  promocionado_desde: z.string().regex(RE_FECHA, "debe ser YYYY-MM-DD").optional(),
+  destacado_texto: z.string().max(200).optional(),
 });
 
 export type Sesion = z.infer<typeof SesionSchema>;

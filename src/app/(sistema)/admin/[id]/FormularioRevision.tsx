@@ -35,6 +35,9 @@ export type Valores = {
   comercial: boolean;
   destacado_hasta: string;
   promocionado_hasta: string;
+  destacado_desde: string;
+  promocionado_desde: string;
+  destacado_texto: string;
   larga_duracion: "" | "1" | "0";
 };
 
@@ -334,12 +337,39 @@ export default function FormularioRevision({
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="comercial" defaultChecked={v.comercial} /> Promoción de un negocio
           </label>
-          <Campo etiqueta="★ Destacado hasta (incluido)" ayuda="Recomendación nuestra, gratis: un plan que nos parece especialmente bueno. Sale con «★ Destacado» y primero de su día. Úsalo con mesura (pocos por semana). Vacío = normal">
-            <input name="destacado_hasta" type="date" defaultValue={v.destacado_hasta} className={campo} />
-          </Campo>
-          <Campo etiqueta="Promocionado hasta (incluido)" ayuda="Publicidad pagada: tarjeta ampliada (cartel grande y descripción), primero de su día y con la etiqueta «Promocionado». Sus cifras se miden aparte para el informe. Vacío = normal">
-            <input name="promocionado_hasta" type="date" defaultValue={v.promocionado_hasta} className={campo} />
-          </Campo>
+          <fieldset className="space-y-2 rounded-xl border border-[var(--linea)] p-3">
+            <legend className="px-1 text-sm font-medium">★ Destacado (recomendación nuestra, gratis)</legend>
+            <p className="text-xs text-[var(--gris)]">
+              Un plan que nos parece especialmente bueno: sale con «★ Destacado» y primero de su día. Úsalo con mesura (pocos por semana). Sin fecha de fin = no destacado; sin
+              fecha de inicio = desde ya. Las dos fechas se incluyen.
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <Campo etiqueta="Desde">
+                <input name="destacado_desde" type="date" defaultValue={v.destacado_desde} className={campo} />
+              </Campo>
+              <Campo etiqueta="Hasta">
+                <input name="destacado_hasta" type="date" defaultValue={v.destacado_hasta} className={campo} />
+              </Campo>
+            </div>
+            <Campo etiqueta="Texto en la ficha (opcional)" ayuda="Vacío = «★ Destacado por altofalante: nos parece un buen plan.» Se muestra igual en castellano y en gallego.">
+              <input name="destacado_texto" maxLength={200} defaultValue={v.destacado_texto} placeholder="★ Destacado por altofalante: nos parece un buen plan." className={campo} />
+            </Campo>
+          </fieldset>
+          <fieldset className="space-y-2 rounded-xl border border-[var(--linea)] p-3">
+            <legend className="px-1 text-sm font-medium">Promocionado (publicidad pagada)</legend>
+            <p className="text-xs text-[var(--gris)]">
+              Tarjeta ampliada (cartel grande y descripción), primero de su día y con la etiqueta «Promocionado»; en la ficha se dice quién lo paga. Sus cifras se miden aparte
+              para el informe. Para una campaña, pon el primer y el último día (incluidos); sin inicio = desde ya.
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <Campo etiqueta="Desde">
+                <input name="promocionado_desde" type="date" defaultValue={v.promocionado_desde} className={campo} />
+              </Campo>
+              <Campo etiqueta="Hasta">
+                <input name="promocionado_hasta" type="date" defaultValue={v.promocionado_hasta} className={campo} />
+              </Campo>
+            </div>
+          </fieldset>
         </div>
       </details>
 

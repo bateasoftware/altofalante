@@ -144,8 +144,8 @@ export function formularioAEvento(f: FormData, original: EventoBorrador, tabla: 
   const idioma = texto(f, "idioma");
 
   // Se parte del original sin los opcionales editables, para que borrar un campo lo quite de verdad
-  const { titulo_gl: _a, parroquia: _b, publico: _c, precio: _d, inscripcion: _e, extras: _f, inferido: _g, recurrente: _h, comercial: _i, destacado_hasta: _j, larga_duracion: _k, promocionado_hasta: _l, ...base } = original;
-  void [_a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l];
+  const { titulo_gl: _a, parroquia: _b, publico: _c, precio: _d, inscripcion: _e, extras: _f, inferido: _g, recurrente: _h, comercial: _i, destacado_hasta: _j, larga_duracion: _k, promocionado_hasta: _l, destacado_desde: _m, promocionado_desde: _n, destacado_texto: _o, ...base } = original;
+  void [_a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o];
 
   const evento: EventoBorrador = {
     ...base,
@@ -171,6 +171,17 @@ export function formularioAEvento(f: FormData, original: EventoBorrador, tabla: 
     ...(texto(f, "larga_duracion") === "1" ? { larga_duracion: true } : texto(f, "larga_duracion") === "0" ? { larga_duracion: false } : {}),
     ...(/^\d{4}-\d{2}-\d{2}$/.test(texto(f, "destacado_hasta")) ? { destacado_hasta: texto(f, "destacado_hasta") } : {}),
     ...(/^\d{4}-\d{2}-\d{2}$/.test(texto(f, "promocionado_hasta")) ? { promocionado_hasta: texto(f, "promocionado_hasta") } : {}),
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(texto(f, "destacado_desde")) ? { destacado_desde: texto(f, "destacado_desde") } : {}),
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(texto(f, "promocionado_desde")) ? { promocionado_desde: texto(f, "promocionado_desde") } : {}),
+    ...(opcional("destacado_texto") ? { destacado_texto: opcional("destacado_texto")!.slice(0, 200) } : {}),
   };
-  return { evento, errores: [...s.errores, ...l.errores], guardarLugares: l.guardar };
+  // Campañas: el inicio no puede ir después del fin, ni haber inicio sin fin
+  const campanas: string[] = [];
+  for (const [k, nombre] of [["destacado", "Destacado"], ["promocionado", "Promocionado"]] as const) {
+    const desde = evento[`${k}_desde`];
+    const hasta = evento[`${k}_hasta`];
+    if (desde && !hasta) campanas.push(`${nombre}: falta el día de fin`);
+    if (desde && hasta && desde > hasta) campanas.push(`${nombre}: el inicio es posterior al fin`);
+  }
+  return { evento, errores: [...s.errores, ...l.errores, ...campanas], guardarLugares: l.guardar };
 }

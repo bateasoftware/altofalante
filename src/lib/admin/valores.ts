@@ -31,6 +31,9 @@ export function valoresDe(e: EventoBorrador): Valores {
     comercial: !!e.comercial,
     destacado_hasta: e.destacado_hasta ?? "",
     promocionado_hasta: e.promocionado_hasta ?? "",
+    destacado_desde: e.destacado_desde ?? "",
+    promocionado_desde: e.promocionado_desde ?? "",
+    destacado_texto: e.destacado_texto ?? "",
     larga_duracion: e.larga_duracion === true ? "1" : e.larga_duracion === false ? "0" : "",
   };
 }

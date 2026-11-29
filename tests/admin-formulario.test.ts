@@ -120,4 +120,25 @@ describe("formularioAEvento", () => {
     assert.equal(e.precio, undefined);
     assert.equal(e.inferido, undefined);
   });
+  test("campaña de destacado o promoción: inicio, fin y texto propio", () => {
+    const g = new FormData();
+    for (const [k, v] of f.entries()) g.append(k, v);
+    g.set("promocionado_desde", "2026-12-10");
+    g.set("promocionado_hasta", "2026-12-12");
+    g.set("destacado_hasta", "2026-12-20");
+    g.set("destacado_texto", " Imprescindible si vas con niños ");
+    const { evento: e, errores } = formularioAEvento(g, original);
+    assert.deepEqual(errores, []);
+    assert.equal(e.promocionado_desde, "2026-12-10");
+    assert.equal(e.promocionado_hasta, "2026-12-12");
+    assert.equal(e.destacado_desde, undefined);
+    assert.equal(e.destacado_texto, "Imprescindible si vas con niños");
+    assert.ok(validarEvento(e, null).ok);
+
+    g.set("promocionado_desde", "2026-12-15");
+    assert.deepEqual(formularioAEvento(g, original).errores, ["Promocionado: el inicio es posterior al fin"]);
+    g.delete("destacado_hasta");
+    g.set("destacado_desde", "2026-12-01");
+    assert.ok(formularioAEvento(g, original).errores.includes("Destacado: falta el día de fin"));
+  });
 });

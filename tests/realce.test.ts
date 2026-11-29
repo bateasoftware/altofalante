@@ -39,3 +39,16 @@ describe("destacados (nuestros) y promocionados (de pago)", () => {
     assert.equal(seg(e("n", "2026-12-06T10:00")), "normal");
   });
 });
+
+describe("campañas con fecha de inicio y texto propio", () => {
+  test("el realce solo vale entre su inicio y su fin, ambos incluidos", () => {
+    const campana = e("c", "2026-12-20T10:00", { promocionado_desde: "2026-12-10", promocionado_hasta: "2026-12-12" });
+    assert.equal(realce(campana, "2026-12-09"), null);
+    assert.equal(realce(campana, "2026-12-10"), "promocionado");
+    assert.equal(realce(campana, "2026-12-12"), "promocionado");
+    assert.equal(realce(campana, "2026-12-13"), null);
+    const destacado = e("d", "2026-12-20T10:00", { destacado_desde: "2026-12-15", destacado_hasta: "2026-12-20" });
+    assert.equal(realce(destacado, "2026-12-14"), null);
+    assert.equal(realce(destacado, "2026-12-15"), "destacado");
+  });
+});
