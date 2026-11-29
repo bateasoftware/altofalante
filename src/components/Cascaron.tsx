@@ -47,7 +47,10 @@ export default function Cascaron({ lang, conSelector = false, children }: { lang
             <Link href={ruta(lang, "/exposiciones")} className="underline">{t.nav.exposiciones}</Link> ·{" "}
             {t.pie.organizas} <Link href={ruta(lang, "/enviar")} className="underline">{t.pie.cartel}</Link> ·{" "}
             <Link href="/widget" className="underline">{t.pie.widget}</Link> ·{" "}
-            <Link href="/anunciate" className="underline">{t.pie.anunciate}</Link>
+            <Link href="/anunciate" className="underline">{t.pie.anunciate}</Link> ·{" "}
+            <a href={`https://www.instagram.com/${SITIO.instagram}/`} target="_blank" rel="noopener" className="underline">
+              Instagram
+            </a>
           </p>
           {conSelector && <IdiomasPie />}
           <p className="mt-1">

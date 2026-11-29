@@ -9,5 +9,6 @@ export const SITIO = {
   // Hasta tener dominio propio sigue siendo la dirección de Vercel (ver docs/pendientes-juan.md)
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://altofalante.es",
   emailEnvio: process.env.NEXT_PUBLIC_EMAIL_ENVIO || "hola.altofalante@gmail.com",
+  instagram: "hola.altofalante",
   zonaHoraria: "Europe/Madrid",
 };

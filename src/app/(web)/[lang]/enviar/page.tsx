@@ -54,6 +54,14 @@ export default async function Enviar({ params }: PageProps<"/[lang]/enviar">) {
         <a href={`mailto:${SITIO.emailEnvio}?subject=${asunto}&body=${cuerpo}`} className="rounded-full border border-[var(--linea)] bg-white px-5 py-2.5 font-medium hover:border-[var(--tinta)]">
           {t.email}
         </a>
+        <a
+          href={`https://ig.me/m/${SITIO.instagram}`}
+          target="_blank"
+          rel="noopener"
+          className="rounded-full border border-[var(--linea)] bg-white px-5 py-2.5 font-medium hover:border-[var(--tinta)]"
+        >
+          📸 Instagram
+        </a>
       </div>
       <p className="mt-6 text-sm text-[var(--gris)]">
         {t.tienesWeb}<Link href="/widget" className="underline">{t.widgetGratis}</Link>.

@@ -22,28 +22,32 @@ function agrupar(items: (EventoDia & { d: string })[], hoy: string): GrupoDia[] 
     .map(([d, eventos]) => ({ dia: d, eventos: ordenDelDia(eventos, (x) => x.e, hoy) }));
 }
 
-/** Lo que pasa el fin de semana (viernes a domingo) que contiene o sigue a `hoy`, y lo que viene después */
-export function planesFinde(eventos: Evento[], hoy: string): { desde: string; hasta: string; dias: GrupoDia[]; siguientes: Evento[] } {
-  const [desde, hasta] = rangoFinde(hoy);
+/** Lo que pasa entre `desde` y `hasta` (incluidos), por día. Las exposiciones largas solo el día que abren o en sus últimos días. */
+export function planesEntre(eventos: Evento[], hoy: string, desde: string, hasta: string): GrupoDia[] {
   const items: (EventoDia & { d: string })[] = [];
   for (const e of eventos) {
     if (esLargaDuracion(e)) {
-      // Las exposiciones largas solo salen el día que abren o en sus últimos días
       const sitio = colocarLarga(e, hoy, desde, hasta);
       if (sitio) items.push({ e, d: sitio.dia, etiqueta: NOMBRE_MOMENTO[sitio.momento] });
       continue;
     }
     if (dia(primerInicio(e)) <= hasta && dia(ultimoFin(e)) >= desde && dia(ultimoFin(e)) >= hoy) {
-      // Un evento de varios días que ya empezó se coloca en el primer día del fin de semana que aún queda
+      // Un evento de varios días que ya empezó se coloca en el primer día del rango que aún queda
       const base = desde < hoy ? hoy : desde;
       items.push({ e, d: dia(primerInicio(e)) < base ? base : dia(primerInicio(e)) });
     }
   }
+  return agrupar(items, hoy);
+}
+
+/** Lo que pasa el fin de semana (viernes a domingo) que contiene o sigue a `hoy`, y lo que viene después */
+export function planesFinde(eventos: Evento[], hoy: string): { desde: string; hasta: string; dias: GrupoDia[]; siguientes: Evento[] } {
+  const [desde, hasta] = rangoFinde(hoy);
   const siguientes = eventos
     .filter((e) => !esLargaDuracion(e) && dia(primerInicio(e)) > hasta)
     .sort((a, b) => primerInicio(a).localeCompare(primerInicio(b)))
     .slice(0, 6);
-  return { desde, hasta, dias: agrupar(items, hoy), siguientes };
+  return { desde, hasta, dias: planesEntre(eventos, hoy, desde, hasta), siguientes };
 }
 
 /** Planes con niños que aún no han terminado, por día (los que ya empezaron salen en «hoy») */

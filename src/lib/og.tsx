@@ -9,13 +9,13 @@ export const TAMANO_OG = { width: 1200, height: 630 };
 
 // Space Grotesk (la letra de la marca, licencia OFL) se lee una vez y se incrusta en la imagen.
 // Rutas fijas para que el despliegue incluya los ficheros (copias de @fontsource/space-grotesk en marca/fuentes).
-const [SEMINEGRITA, NEGRITA] = await Promise.all([
+export const [SEMINEGRITA, NEGRITA] = await Promise.all([
   readFile(join(process.cwd(), "marca/fuentes/space-grotesk-600.woff")),
   readFile(join(process.cwd(), "marca/fuentes/space-grotesk-700.woff")),
 ]);
 
 /** El logotipo: «alt» + la «o» que fala + «falante» */
-function Logotipo({ tamano }: { tamano: number }) {
+export function Logotipo({ tamano }: { tamano: number }) {
   const o = tamano * 0.54;
   return (
     <div style={{ display: "flex", alignItems: "flex-end", fontFamily: "Space Grotesk", fontWeight: 600, fontSize: tamano, letterSpacing: "-0.03em", lineHeight: 1, color: COLORES.tinta }}>
@@ -65,3 +65,9 @@ export function imagenOG(titulo: string, subtitulo: string) {
     },
   );
 }
+
+/** Las fuentes de la marca, para cualquier ImageResponse */
+export const FUENTES_OG = [
+  { name: "Space Grotesk", data: SEMINEGRITA, weight: 600 as const, style: "normal" as const },
+  { name: "Space Grotesk", data: NEGRITA, weight: 700 as const, style: "normal" as const },
+];
