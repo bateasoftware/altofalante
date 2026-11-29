@@ -1,27 +1,52 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Imagen = { url: string; nombre: string };
+type Preparadas = { ficheros: File[]; urls: string[] };
 
-async function comoFicheros(imagenes: Imagen[]): Promise<File[]> {
-  return Promise.all(
-    imagenes.map(async (i) => {
-      const r = await fetch(i.url);
-      return new File([await r.blob()], i.nombre, { type: "image/png" });
-    }),
-  );
-}
-
-/** Vista previa del carrusel, texto editable y botones: copiar, descargar y (en el móvil) compartir con Instagram */
+/**
+ * Vista previa del carrusel, texto editable y botones.
+ *
+ * iPhone: Safari no deja descargar varias imágenes seguidas y lo que descarga va a Archivos, no a Fotos.
+ * Lo que sí funciona es el menú Compartir con todas las imágenes: trae «Guardar N imágenes» (a Fotos) e Instagram.
+ * Pero Safari solo abre ese menú si se llama justo al pulsar: por eso las imágenes se preparan antes, al abrir la página.
+ */
 export default function Publicar({ imagenes, texto: inicial }: { imagenes: Imagen[]; texto: string }) {
   const [texto, setTexto] = useState(inicial);
   const [aviso, setAviso] = useState("");
-  const [ocupado, setOcupado] = useState(false);
+  const [listas, setListas] = useState<Preparadas | null>(null);
+  const [fallo, setFallo] = useState(false);
+  const clave = imagenes.map((i) => i.url).join("|");
+
+  useEffect(() => {
+    let cancelado = false;
+    const creadas: string[] = [];
+    Promise.all(
+      imagenes.map(async (i) => {
+        const r = await fetch(i.url);
+        if (!r.ok) throw new Error(String(r.status));
+        return new File([await r.blob()], i.nombre, { type: "image/png" });
+      }),
+    )
+      .then((ficheros) => {
+        if (cancelado) return;
+        const urls = ficheros.map((f) => URL.createObjectURL(f));
+        creadas.push(...urls);
+        setListas({ ficheros, urls });
+      })
+      .catch(() => !cancelado && setFallo(true));
+    return () => {
+      cancelado = true;
+      creadas.forEach((u) => URL.revokeObjectURL(u));
+    };
+    // `clave` resume `imagenes`: solo se vuelve a preparar si cambian las imágenes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clave]);
 
   const avisar = (t: string) => {
     setAviso(t);
-    setTimeout(() => setAviso(""), 4000);
+    setTimeout(() => setAviso(""), 5000);
   };
   const copiar = async () => {
     try {
@@ -31,69 +56,79 @@ export default function Publicar({ imagenes, texto: inicial }: { imagenes: Image
       avisar("No se pudo copiar: selecciónalo a mano");
     }
   };
-  const descargar = async () => {
-    setOcupado(true);
-    try {
-      for (const f of await comoFicheros(imagenes)) {
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(f);
-        a.download = f.name;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-        await new Promise((r) => setTimeout(r, 300)); // algunos navegadores bloquean descargas seguidas
-      }
-      avisar(`${imagenes.length} imágenes descargadas`);
-    } catch {
-      avisar("No se pudieron descargar. Prueba una a una.");
-    } finally {
-      setOcupado(false);
-    }
+  const puedeCompartir = !!listas && typeof navigator !== "undefined" && !!navigator.canShare?.({ files: listas.ficheros });
+
+  /** Menú Compartir con todas las imágenes. Sin esperas antes de abrirlo: si no, Safari lo bloquea. */
+  const compartir = () => {
+    if (!listas) return;
+    navigator.clipboard?.writeText(texto).catch(() => {});
+    navigator
+      .share({ files: listas.ficheros })
+      .then(() => avisar("Hecho. El texto está copiado: pégalo en Instagram"))
+      .catch((e: Error) => {
+        if (e.name !== "AbortError") avisar("No se pudo abrir el menú. Mantén pulsada cada imagen y elige «Añadir a Fotos».");
+      });
   };
-  const compartir = async () => {
-    setOcupado(true);
-    try {
-      await navigator.clipboard.writeText(texto).catch(() => {});
-      const files = await comoFicheros(imagenes);
-      if (!navigator.canShare?.({ files })) {
-        avisar("Este navegador no puede compartir imágenes: descárgalas");
-        return;
-      }
-      await navigator.share({ files });
-      avisar("Texto copiado: pégalo en Instagram");
-    } catch {
-      // compartir cancelado
-    } finally {
-      setOcupado(false);
+
+  const descargar = async () => {
+    if (!listas) return;
+    for (const [n, f] of listas.ficheros.entries()) {
+      const a = document.createElement("a");
+      a.href = listas.urls[n];
+      a.download = f.name;
+      a.click();
+      await new Promise((r) => setTimeout(r, 300)); // algunos navegadores bloquean descargas seguidas
     }
+    avisar(`${listas.ficheros.length} imágenes descargadas`);
   };
 
   const boton = "rounded-full px-4 py-2 text-sm font-medium disabled:opacity-60";
+  const n = imagenes.length;
   return (
     <section className="mt-6">
       <div className="sin-barra -mx-4 flex gap-3 overflow-x-auto px-4 pb-2">
-        {imagenes.map((i, n) => (
-          <a key={i.url} href={i.url} download={i.nombre} className="shrink-0" title={`Descargar ${n + 1}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- imágenes generadas, sin optimizar */}
-            <img src={i.url} alt={`Diapositiva ${n + 1}`} width={216} height={270} loading="lazy" className="h-[270px] w-[216px] rounded-xl border border-[var(--linea)] bg-[var(--arena)] object-cover" />
-          </a>
+        {imagenes.map((i, k) => (
+          // Mantener pulsada una imagen en el iPhone también deja «Añadir a Fotos»
+          // eslint-disable-next-line @next/next/no-img-element -- imágenes generadas, sin optimizar
+          <img
+            key={i.url}
+            src={listas?.urls[k] ?? i.url}
+            alt={`Diapositiva ${k + 1}`}
+            width={216}
+            height={270}
+            className="h-[270px] w-[216px] shrink-0 rounded-xl border border-[var(--linea)] bg-[var(--arena)] object-cover"
+          />
         ))}
       </div>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" onClick={compartir} disabled={ocupado} className={`${boton} bg-[var(--tinta)] text-white`}>
-          📤 Compartir (móvil)
-        </button>
-        <button type="button" onClick={descargar} disabled={ocupado} className={`${boton} border border-[var(--linea)] bg-white`}>
-          ⬇️ Descargar las {imagenes.length} imágenes
-        </button>
+
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {puedeCompartir ? (
+          <button type="button" onClick={compartir} className={`${boton} bg-[var(--tinta)] text-white`}>
+            📲 Guardar en Fotos o compartir ({n})
+          </button>
+        ) : (
+          <button type="button" onClick={descargar} disabled={!listas} className={`${boton} bg-[var(--tinta)] text-white`}>
+            ⬇️ Descargar las {n} imágenes
+          </button>
+        )}
         <button type="button" onClick={copiar} className={`${boton} border border-[var(--linea)] bg-white`}>
           📋 Copiar texto
         </button>
+        {!listas && !fallo && <span className="text-sm text-[var(--gris)]">Preparando las imágenes…</span>}
+        {fallo && <span className="text-sm text-red-700">No se pudieron preparar las imágenes. Recarga la página.</span>}
         {aviso && (
-          <span role="status" className="self-center text-sm text-[var(--gris)]">
+          <span role="status" className="text-sm text-[var(--gris)]">
             {aviso}
           </span>
         )}
       </div>
+      {puedeCompartir && (
+        <p className="mt-2 text-xs text-[var(--gris)]">
+          En el iPhone, en el menú elige «Guardar {n} imágenes»: van a Fotos en orden. Luego, en Instagram, nueva publicación, selecciona varias y pega el texto (ya está
+          copiado). También puedes elegir Instagram directamente en el menú.
+        </p>
+      )}
+
       <label className="mt-4 block">
         <span className="text-sm font-medium">Texto de la publicación</span>
         <span className="block text-xs text-[var(--gris)]">Puedes retocarlo antes de copiarlo. Instagram admite hasta 2.200 caracteres ({texto.length} ahora).</span>

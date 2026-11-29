@@ -81,7 +81,8 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/instagram">, "
         <p className="mt-6 rounded-2xl border border-dashed border-[var(--linea)] p-6 text-[var(--gris)]">No hay planes publicados en estas fechas.</p>
       ) : (
         <>
-          <Publicar imagenes={imagenes} texto={texto} />
+          {/* La clave cambia con el tipo, el idioma y los planes: así el texto (que se puede editar) se rehace en gallego, etc. */}
+          <Publicar key={base.toString()} imagenes={imagenes} texto={texto} />
           <h2 className="mt-8 font-display text-xl">Planes del carrusel ({dentro.length})</h2>
           <Lista planes={dentro} hoy={hoy} lang={lang} accion={(p) => ({ texto: "Quitar", href: enlace({ quitar: [...quitar, p.e.slug].join(",") }) })} />
         </>
