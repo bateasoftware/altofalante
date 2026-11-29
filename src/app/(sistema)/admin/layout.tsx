@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import NavAdmin from "./NavAdmin";
 
 export const metadata: Metadata = {
@@ -12,7 +13,10 @@ export const metadata: Metadata = {
 export default function LayoutAdmin({ children }: LayoutProps<"/admin">) {
   return (
     <div className="mx-auto w-full max-w-3xl">
-      <NavAdmin />
+      {/* usePathname en una ruta con parámetros (/admin/[id]) necesita su Suspense para prerenderizar */}
+      <Suspense fallback={<div className="mb-5 h-[46px] border-b border-[var(--linea)]" />}>
+        <NavAdmin />
+      </Suspense>
       {children}
     </div>
   );
