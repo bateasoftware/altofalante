@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { noContarPorDefecto } from "@/lib/metricas/sin-contar";
 import { salir } from "./acciones";
 
 const SECCIONES: [href: string, icono: string, nombre: string][] = [
@@ -23,6 +24,10 @@ export default function NavAdmin() {
   useEffect(() => {
     // Entre llaves: en Chrome reciente scrollIntoView devuelve una promesa, y useEffect solo admite devolver una función
     actual.current?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [ruta]);
+  // Quien abre el panel es de casa: este dispositivo deja de contar en las estadísticas
+  useEffect(() => {
+    if (!ruta.startsWith("/admin/entrar")) noContarPorDefecto();
   }, [ruta]);
   if (ruta.startsWith("/admin/entrar")) return null;
   // «Pendientes» también cubre la ficha de un pendiente (/admin/<id>) y la pantalla de «publicado»

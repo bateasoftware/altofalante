@@ -10,6 +10,7 @@ import { almacenMetricas } from "@/lib/metricas/almacen";
 import { comparativaDestacados, ctr, desdeHace, evolucion, ranking, tokenInforme, totales, type Totales } from "@/lib/metricas/informes";
 import { NOMBRE_TIPO, type Fila } from "@/lib/metricas/modelo";
 import type { Categoria } from "@/lib/tipos";
+import ControlNoContar from "./ControlNoContar";
 import CopiarEnlace from "./CopiarEnlace";
 
 export default function Estadisticas({ searchParams }: PageProps<"/admin/estadisticas">) {
@@ -36,9 +37,12 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/estadisticas">
   const metricas = almacenMetricas();
   if (!metricas)
     return (
-      <p className="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm">
-        Las estadísticas se guardan en la base de datos (Turso o Supabase), y no está configurada. Sin ella no se registra nada.
-      </p>
+      <>
+        <p className="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm">
+          Las estadísticas se guardan en la base de datos (Turso o Supabase), y no está configurada. Sin ella no se registra nada.
+        </p>
+        <ControlNoContar />
+      </>
     );
   let filas: Fila[] = [];
   let error: string | null = null;
@@ -89,6 +93,7 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/estadisticas">
           Qué es cada cifra
         </Link>
       </p>
+      <ControlNoContar />
       {error && <p className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-900">No se han podido leer las métricas: {error}</p>}
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">

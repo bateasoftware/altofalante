@@ -103,3 +103,37 @@ describe("evolución de las visitas", () => {
     assert.deepEqual(r.puntos.at(-1), { clave: "2026-11-23", valor: 6 });
   });
 });
+
+describe("no contar mis visitas", () => {
+  test("el parámetro de la dirección activa y desactiva la marca y se quita de la URL", async () => {
+    const guardado = new Map<string, string>();
+    const eventos: string[] = [];
+    const url = { href: "https://altofalante.es/?no-contar=1&cuando=finde#x" };
+    // Un navegador mínimo
+    Object.assign(globalThis, {
+      localStorage: { getItem: (k: string) => guardado.get(k) ?? null, setItem: (k: string, v: string) => void guardado.set(k, v) },
+      window: {
+        location: { get href() { return url.href; } },
+        history: { replaceState: (_a: unknown, _b: string, u: string) => void (url.href = `https://altofalante.es${u}`) },
+        dispatchEvent: (e: { type: string }) => void eventos.push(e.type),
+      },
+    });
+    const { aplicarParametroNoContar, noContar, noContarPorDefecto, fijarNoContar } = await import("../src/lib/metricas/sin-contar");
+    assert.equal(noContar(), false);
+    assert.equal(aplicarParametroNoContar(), true);
+    assert.equal(noContar(), true);
+    assert.equal(url.href, "https://altofalante.es/?cuando=finde#x");
+    assert.equal(aplicarParametroNoContar(), false); // ya sin parámetro
+    url.href = "https://altofalante.es/?no-contar=0";
+    aplicarParametroNoContar();
+    assert.equal(noContar(), false);
+    // Al abrir el panel se activa, salvo que se haya apagado a propósito
+    noContarPorDefecto();
+    assert.equal(guardado.get("altofalante-no-contar"), "0");
+    guardado.delete("altofalante-no-contar");
+    noContarPorDefecto();
+    assert.equal(noContar(), true);
+    fijarNoContar(false);
+    assert.equal(noContar(), false);
+  });
+});

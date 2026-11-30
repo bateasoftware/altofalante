@@ -1,6 +1,7 @@
 // Envío de métricas desde el navegador: se agrupan y se mandan con sendBeacon (no retrasa nada).
 // Sin cookies ni almacenamiento: solo se evita contar dos veces lo mismo mientras la página sigue abierta.
 import type { TipoMetrica } from "./modelo";
+import { noContar } from "./sin-contar";
 
 const cola: [TipoMetrica, string][] = [];
 const yaContado = new Set<string>();
@@ -30,7 +31,7 @@ function alSalir() {
  * las acciones (cómo llegar, calendario…), cada vez.
  */
 export function medir(tipo: TipoMetrica, slug: string) {
-  if (typeof window === "undefined" || navigator.webdriver) return;
+  if (typeof window === "undefined" || navigator.webdriver || noContar()) return;
   if (tipo === "vista" || tipo === "impresion") {
     const k = `${tipo}:${slug}:${location.pathname}`;
     if (yaContado.has(k)) return;

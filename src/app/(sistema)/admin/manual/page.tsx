@@ -139,6 +139,7 @@ async function Contenido() {
             ["Añadieron al calendario", "Descargaron el evento para su calendario."],
             ["Fueron a inscribirse", "Pulsaron el enlace de inscripción."],
             ["Compartieron", "Usaron el botón Compartir de la ficha (WhatsApp, copiar enlace…)."],
+            ["Tus propias visitas", "Al abrir el panel, ese dispositivo deja de contar (en Vercel Analytics y en las cifras propias). En Estadísticas, «Tus propias visitas» lo muestra y lo cambia. En otros dispositivos, abre una vez altofalante.es/?no-contar=1 (con =0 vuelve a contar). Solo vale hacia delante: lo ya contado en Vercel no se puede quitar. Las visitas con el panel abierto ya no se contaban."],
             ["Visitas por día / semana", "Con 7 o 30 días se ve día a día; con 90 días o un año, por semanas. La última barra, más clara, es hoy o esta semana, aún sin terminar."],
             ["Promocionados y destacados", "Las mismas cifras separadas: para enseñar a un anunciante cuánto más se ve lo promocionado."],
             ["Informes para organizadores", "Un enlace privado por organizador con sus cifras, para mandárselo. No necesita contraseña, pero no se puede adivinar."],
