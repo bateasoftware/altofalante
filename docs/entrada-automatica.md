@@ -31,7 +31,7 @@ Los PRs y los carteles pendientes quedan en el repositorio. **Si es público, cu
 
 GitHub → Settings → Developer settings → *Fine-grained tokens* → *Generate new token*:
 
-- **Repository access:** solo `axenda-galicia`.
+- **Repository access:** solo `altofalante`.
 - **Permissions:** *Contents* (Read and write), *Pull requests* (Read and write), *Issues* (Read and write, para etiquetas y comentarios). *Metadata* (Read) va incluido.
 - Caducidad: un año, y apúntate renovarlo.
 
@@ -43,7 +43,7 @@ Vercel → proyecto → Settings → Environment Variables (entorno *Production*
 |---|---|
 | `ANTHROPIC_API_KEY` | tu clave de la API de Claude |
 | `GITHUB_TOKEN` | el token del paso 1 |
-| `GITHUB_REPO` | `bateasoftware/axenda-galicia` |
+| `GITHUB_REPO` | `bateasoftware/altofalante` |
 | `ENTRADA_SECRETO` | una clave larga al azar: `openssl rand -hex 32` |
 
 Vuelve a desplegar para que las tome. Sin ellas, `/api/entrada` responde 503 y el resto de la web funciona igual.

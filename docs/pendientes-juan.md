@@ -70,8 +70,8 @@ Para no tener que entrar tú en cada web, hay una **sesión aparte** que lo hace
 La web ya se llama altofalante (logotipo, colores, iconos, textos). Lo que depende de tus cuentas:
 
 - [ ] **Dominio `altofalante.es`** (comprado en Hostinger). Hecho: añadido en Vercel (*Settings → Domains*, con `www` redirigiendo) y `NEXT_PUBLIC_SITE_URL=https://altofalante.es`. Falta: que los registros DNS de Hostinger (A `@` → `76.76.21.21`, CNAME `www` → `cname.vercel-dns.com`, o los que indique Vercel) propaguen y Vercel diga «Valid Configuration». Después: actualizar el webhook de WhatsApp (`https://altofalante.es/api/whatsapp`), la URL de `/api/entrada` en Apps Script y reinstalar la app «altofalante admin» desde `https://altofalante.es/admin`.
-- [ ] **Vercel (opcional):** *Settings → General → Project Name* → `altofalante`. Cambia la dirección gratuita a `altofalante.vercel.app` (la antigua deja de funcionar). Si vas a comprar dominio, no hace falta: el dominio manda.
-- [ ] **GitHub (opcional):** renombrar el repositorio `bateasoftware/axenda-galicia` a `altofalante` (*Settings → General → Repository name*). GitHub redirige el nombre antiguo y Vercel sigue conectado. Si quieres, lo hago yo; luego hay que actualizar el remoto local (`git remote set-url origin …`).
+- [x] **Vercel:** el proyecto ya se llama `altofalante` (altofalante.vercel.app; la web va en altofalante.es).
+- [x] **GitHub:** el repositorio ya se llama `bateasoftware/altofalante` (30/11/2026). GitHub redirige el nombre antiguo y Vercel sigue conectado. Si en Vercel tienes la variable `GITHUB_REPO`, cámbiala a `bateasoftware/altofalante`.
 - [ ] **Gallego y páginas nuevas (revisar):** la web ya está en gallego bajo `/gl` y hay páginas «este fin de semana» y «con niños» por concello. Las traducciones las he hecho yo: conviene que alguien que escriba gallego a diario las lea (`src/lib/i18n/textos.ts`, bloque `gl`) y me diga qué cambiar. En Search Console, vuelve a enviar `sitemap.xml` (ahora lleva las dos versiones con hreflang) y pide indexar `/finde` y `/ninos`.
 - [ ] **Instagram (@hola.altofalante):** cada jueves por la tarde, entra en `/admin/instagram` (botón «📸 Instagram» del panel), revisa los planes (quita los que no quieras), pulsa «Compartir (móvil)» o «Descargar» y pega el texto, que ya queda copiado. El lunes puedes hacer lo mismo con «Próximos 7 días». Pon `altofalante.es/finde` como enlace de la bio. Para publicar sin pasar por el móvil (nivel 2, con la API de Meta) haría falta pasar la cuenta a profesional y crear una app en Meta for Developers: pídemelo cuando quieras.
 - [ ] **Seguridad (revisión del 30/11/2026):**
@@ -113,7 +113,7 @@ No hay que crear tablas ni configurar nada más en Turso: la web las crea sola l
 
 Las "claves" son valores que la web lee al arrancar (variables de entorno). Van en **dos sitios**:
 
-**a) En Vercel (para la web publicada).** Vercel → proyecto `axenda-galicia` → *Settings* → *Environment Variables*. Añade una a una, marcando *Production*:
+**a) En Vercel (para la web publicada).** Vercel → proyecto `altofalante` → *Settings* → *Environment Variables*. Añade una a una, marcando *Production*:
 
 | Nombre | Valor |
 |---|---|
@@ -139,7 +139,7 @@ Ese archivo no se sube nunca a GitHub (está en `.gitignore`). Si eliges la opci
 
 Cada mañana trae solos los eventos de Cultura de Galicia y de la agenda de Vigo a tu panel.
 
-1. Ve a https://github.com/bateasoftware/axenda-galicia → *Settings* → *Secrets and variables* → *Actions*.
+1. Ve a https://github.com/bateasoftware/altofalante → *Settings* → *Secrets and variables* → *Actions*.
 2. En *Secrets* → *New repository secret*, crea `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN` con los mismos valores.
 3. En la pestaña *Variables* → *New repository variable*: nombre `IMPORTAR_ACTIVO`, valor `true`.
 4. Para probarla ya: *Actions* → *Importar eventos* → *Run workflow*.
