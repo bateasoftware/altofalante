@@ -151,7 +151,7 @@ async function Contenido() {
           items={[
             ["Cuándo", "El jueves por la tarde «Plan de finde»; si quieres, el lunes «Próximos 7 días» e «Inscripciones que cierran» (las que acaban en los próximos 7 días: muy útil para familias)."],
             ["Qué entra", "Hasta 8 planes. Si hay más, primero los promocionados y los destacados. «Quitar» saca uno y entra el siguiente."],
-            ["Cartel o ilustración", "El cartel solo se usa si lo mandó el organizador (WhatsApp, formulario o correo). Si no, va la ilustración de su categoría."],
+            ["Cartel o ilustración", "Sale el mismo cartel que en la web (los importadores nunca traen imágenes: si hay cartel, lo mandó el organizador o lo pusiste tú). Sin cartel, la ilustración de su categoría."],
             ["Publicar", "En el iPhone, «Guardar en Fotos o compartir» copia el texto y abre el menú: elige «Guardar N imágenes» (van a Fotos, en orden) o Instagram directamente. En el ordenador, «Descargar». Al cambiar a gallego cambian las imágenes y el texto."],
           ]}
         />

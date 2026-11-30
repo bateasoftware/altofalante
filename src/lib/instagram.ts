@@ -7,7 +7,7 @@ import { planesEntre } from "./planes";
 import { estadoInscripcion } from "./inscripcion";
 import { realce } from "./realce";
 import { SITIO } from "./sitio";
-import type { Canal, Evento } from "./tipos";
+import type { Evento } from "./tipos";
 
 export type TipoPublicacion = "finde" | "semana" | "inscripciones";
 export const TIPOS_PUBLICACION: TipoPublicacion[] = ["finde", "semana", "inscripciones"];
@@ -22,12 +22,11 @@ export const CUENTA_INSTAGRAM = SITIO.instagram;
 export const URL_INSTAGRAM = `https://www.instagram.com/${CUENTA_INSTAGRAM}/`;
 
 /**
- * El cartel solo se publica tal cual si lo mandó el organizador (con su permiso). Los de fuentes automáticas
- * (Cultura de Galicia, datos abiertos…) salen con la ilustración de su categoría. Y solo JPG o PNG (los lee el generador).
+ * El mismo cartel que se ve en la web. Los importadores (Cultura de Galicia, datos abiertos…) nunca traen imágenes:
+ * si un evento tiene cartel es porque lo mandó el organizador o lo puso una persona en el panel.
+ * Cualquier formato (JPG, PNG, WebP): el generador lo convierte a JPEG antes de usarlo.
  */
-const CANALES_CON_PERMISO: Canal[] = ["whatsapp", "formulario", "email"];
-export const usarCartel = (e: Pick<Evento, "cartel" | "fuente">) =>
-  !!e.cartel && CANALES_CON_PERMISO.includes(e.fuente.canal) && /\.(jpe?g|png)$/i.test(e.cartel);
+export const usarCartel = (e: Pick<Evento, "cartel" | "fuente">) => !!e.cartel;
 
 /** Días que cubre la publicación: el fin de semana que viene (o en curso) o los próximos 7 días (también para las inscripciones que cierran) */
 export function rangoPublicacion(tipo: TipoPublicacion, hoy: string): [string, string] {

@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import sharp from "sharp";
 import { autorizado } from "@/lib/admin/sesion";
 import { CATEGORIAS, nombreCategoria } from "@/lib/categorias";
 import { todosLosEventos } from "@/lib/eventos";
@@ -19,15 +20,23 @@ import type { Evento } from "@/lib/tipos";
 const GRIS = "#5d5f66";
 const ARENA = "#e9e3d6";
 
-/** El cartel como data: URL (el generador no siempre puede pedirlo él mismo); si falla, null y va la ilustración */
+/**
+ * El cartel como data: URL en JPEG. El generador no lee WebP y no siempre puede pedir la imagen él mismo, así que
+ * se descarga aquí y se convierte con sharp (girada según EXIF y a un tamaño razonable). Si falla, null y va la ilustración.
+ */
 async function cartelDatos(e: Evento, base: string): Promise<string | null> {
   if (!usarCartel(e)) return null;
   try {
-    const r = await fetch(new URL(e.cartel!, base), { signal: AbortSignal.timeout(8000) });
-    const tipo = r.headers.get("content-type") ?? "";
-    if (!r.ok || !/image\/(jpe?g|png)/.test(tipo)) return null;
-    return `data:${tipo};base64,${Buffer.from(await r.arrayBuffer()).toString("base64")}`;
-  } catch {
+    const r = await fetch(new URL(e.cartel!, base), { signal: AbortSignal.timeout(10000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const jpeg = await sharp(Buffer.from(await r.arrayBuffer()))
+      .rotate()
+      .resize({ width: 1200, height: 1200, fit: "inside", withoutEnlargement: true })
+      .jpeg({ quality: 85 })
+      .toBuffer();
+    return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
+  } catch (err) {
+    console.error(`[instagram] no se pudo usar el cartel de ${e.slug} (${e.cartel}):`, (err as Error).message);
     return null;
   }
 }

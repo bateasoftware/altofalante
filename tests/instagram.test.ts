@@ -13,11 +13,11 @@ describe("publicaciones de Instagram", () => {
     assert.equal(textoRango("2026-11-29", "2026-12-05", "gl"), "29 de novembro – 5 de decembro");
   });
 
-  test("el cartel solo va si lo mandó el organizador, y en JPG o PNG", () => {
+  test("va el mismo cartel que en la web, venga por donde venga y en cualquier formato", () => {
     const base = { canal: "whatsapp" as const, recibido: "2026-11-19T09:52" };
     assert.equal(usarCartel({ cartel: "/carteles/a.jpg", fuente: base }), true);
-    assert.equal(usarCartel({ cartel: "/carteles/a.webp", fuente: base }), false);
-    assert.equal(usarCartel({ cartel: "/carteles/a.jpg", fuente: { ...base, canal: "datos-abiertos" } }), false);
+    assert.equal(usarCartel({ cartel: "/carteles/a.webp", fuente: base }), true);
+    assert.equal(usarCartel({ cartel: "/carteles/a.jpg", fuente: { ...base, canal: "manual" } }), true);
     assert.equal(usarCartel({ cartel: undefined, fuente: base }), false);
   });
 

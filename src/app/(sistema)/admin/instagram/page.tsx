@@ -118,7 +118,7 @@ function Lista({ planes, hoy, lang, accion }: { planes: Plan[]; hoy: string; lan
               </p>
               <p className="truncate text-[var(--gris)]">
                 {capitalizar(diaCorto(p.dia, "es"))}
-                {hora(primerInicio(p.e)) && ` · ${hora(primerInicio(p.e))}`} · {p.e.concello} · {usarCartel(p.e) ? "con su cartel" : "ilustración (cartel sin permiso o sin cartel)"}
+                {hora(primerInicio(p.e)) && ` · ${hora(primerInicio(p.e))}`} · {p.e.concello} · {usarCartel(p.e) ? "con su cartel" : "sin cartel: ilustración"}
               </p>
             </div>
             <Link href={`/evento/${p.e.slug}`} target="_blank" className="shrink-0 text-[var(--gris)] underline">
