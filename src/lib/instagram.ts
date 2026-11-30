@@ -12,8 +12,8 @@ import type { Evento } from "./tipos";
 export type TipoPublicacion = "finde" | "semana" | "inscripciones";
 export const TIPOS_PUBLICACION: TipoPublicacion[] = ["finde", "semana", "inscripciones"];
 
-/** Instagram admite 10 imágenes por carrusel: portada + 8 planes + cierre */
-export const MAX_PLANES = 8;
+/** Instagram admite 20 imágenes por carrusel: portada + 18 planes + cierre */
+export const MAX_PLANES = 18;
 
 /** Formato vertical 4:5, el que más ocupa en el feed */
 export const TAMANO_INSTAGRAM = { width: 1080, height: 1350 };

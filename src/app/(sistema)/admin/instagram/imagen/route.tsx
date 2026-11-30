@@ -6,7 +6,7 @@ import { todosLosEventos } from "@/lib/eventos";
 import { capitalizar, fechaHoraGalicia, hora, primerInicio } from "@/lib/fechas";
 import { tituloEn } from "@/lib/i18n/contenido";
 import { esIdioma, type Idioma } from "@/lib/i18n/idiomas";
-import { CUENTA_INSTAGRAM, diaCorto, rangoPublicacion, TAMANO_INSTAGRAM, textoRango, textosInstagram, TIPOS_PUBLICACION, usarCartel, type TipoPublicacion } from "@/lib/instagram";
+import { CUENTA_INSTAGRAM, MAX_PLANES, diaCorto, rangoPublicacion, TAMANO_INSTAGRAM, textoRango, textosInstagram, TIPOS_PUBLICACION, usarCartel, type TipoPublicacion } from "@/lib/instagram";
 import { COLORES } from "@/lib/marca";
 import { FUENTES_OG, Logotipo } from "@/lib/og";
 import { realce } from "@/lib/realce";
@@ -84,7 +84,7 @@ export async function GET(req: Request) {
   const tipo = (TIPOS_PUBLICACION as string[]).includes(q.get("tipo") ?? "") ? (q.get("tipo") as TipoPublicacion) : "finde";
   const lang: Idioma = esIdioma(q.get("lang") ?? "") ? (q.get("lang") as Idioma) : "es";
   const hoy = /^\d{4}-\d{2}-\d{2}$/.test(q.get("hoy") ?? "") ? q.get("hoy")! : fechaHoraGalicia().slice(0, 10);
-  const slugs = (q.get("slugs") ?? "").split(",").filter(Boolean).slice(0, 8);
+  const slugs = (q.get("slugs") ?? "").split(",").filter(Boolean).slice(0, MAX_PLANES);
   const i = Math.max(0, Number(q.get("i")) || 0);
   const todos = await todosLosEventos();
   const planes = slugs.map((s) => todos.find((e) => e.slug === s)).filter((e): e is Evento => !!e);
