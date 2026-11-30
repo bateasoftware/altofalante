@@ -13,6 +13,7 @@ import { ordenDelDia } from "@/lib/realce";
 import { cierraEntre, cierreInscripcion, diasParaCierre, repartirInscripciones } from "@/lib/inscripcion";
 import { useIdioma } from "./Idioma";
 import { TarjetaEvento } from "./TarjetaEvento";
+import { Autopromo, AUTOPROMO } from "./Autopromo";
 import Calendario from "./Calendario";
 
 const Mapa = dynamic(() => import("./Mapa"), {
@@ -113,6 +114,15 @@ export default function Explorador({ eventos, concelloFijo }: { eventos: Evento[
     poner(d, { e, etiqueta });
   }
   const dias = [...porDia].sort(([a], [b]) => a.localeCompare(b));
+  // Huecos de publicidad (de momento, autopromoción) entre días, cada AUTOPROMO.cada tarjetas, sin partir un día
+  const huecoTras = new Map<string, number>();
+  for (let i = 0, cuenta = 0, siguiente = AUTOPROMO.cada; i < dias.length - 1 && huecoTras.size < AUTOPROMO.maxPorPagina; i++) {
+    cuenta += dias[i][1].length;
+    if (cuenta >= siguiente) {
+      huecoTras.set(dias[i][0], huecoTras.size);
+      siguiente = cuenta + AUTOPROMO.cada;
+    }
+  }
   enCurso.sort((a, b) => ultimoFin(a).localeCompare(ultimoFin(b)));
 
   const toggleCat = (c: Categoria) => {
@@ -213,9 +223,14 @@ export default function Explorador({ eventos, concelloFijo }: { eventos: Evento[
                     {/* minmax(0,1fr): sin esto la columna crece con el texto largo y desborda en móvil */}
                     <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
                       {ordenDelDia(evs, (x) => x.e, hoy, d).map(({ e, etiqueta }) => (
-                        <TarjetaEvento key={`${e.slug}-${etiqueta ?? ""}`} e={e} pasado={dia(ultimoFin(e)) < hoy} hoy={hoy} etiqueta={etiqueta} dia={d} />
+                        <TarjetaEvento key={`${e.slug}-${etiqueta ?? ""}`} e={e} pasado={dia(ultimoFin(e)) < hoy} hoy={hoy} etiqueta={etiqueta} dia={d} sinConcello={!!concelloFijo} />
                       ))}
                     </div>
+                    {huecoTras.has(d) && (
+                      <div className="mt-8">
+                        <Autopromo lang={lang} n={huecoTras.get(d)!} />
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

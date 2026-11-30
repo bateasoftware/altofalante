@@ -19,6 +19,7 @@ type Punto = {
   lat: number;
   lng: number;
   lugar: string;
+  concello: string;
   varios: boolean;
   eventos: { slug: string; titulo: string; cuando: string }[];
 };
@@ -29,7 +30,7 @@ function agrupar(eventos: Evento[], lang: Idioma): Punto[] {
   for (const e of eventos)
     for (const l of e.lugares) {
       const clave = `${l.lat.toFixed(4)},${l.lng.toFixed(4)}`;
-      const p = m.get(clave) ?? { lat: l.lat, lng: l.lng, lugar: l.nombre, varios: false, eventos: [] };
+      const p = m.get(clave) ?? { lat: l.lat, lng: l.lng, lugar: l.nombre, concello: e.concello, varios: false, eventos: [] };
       if (!p.eventos.some((x) => x.slug === e.slug)) p.eventos.push({ slug: e.slug, titulo: tituloEn(e, lang), cuando: `${fechaCorta(primerInicio(e), lang)} ${hora(primerInicio(e))}`.trim() });
       p.varios = p.eventos.length > 1;
       m.set(clave, p);
@@ -43,7 +44,7 @@ function burbuja(p: Punto, lang: Idioma): HTMLElement {
   raiz.style.cssText = "min-width:180px;max-width:240px";
   const sitio = document.createElement("div");
   sitio.style.cssText = "font-size:12px;margin-bottom:4px";
-  sitio.textContent = `📍 ${p.lugar}`;
+  sitio.textContent = `📍 ${p.lugar} · ${p.concello}`;
   raiz.append(sitio);
   for (const e of p.eventos) {
     const fila = document.createElement("div");

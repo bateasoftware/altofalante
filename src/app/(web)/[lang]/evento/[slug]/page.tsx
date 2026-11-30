@@ -13,6 +13,7 @@ import { EtiquetaCategoria } from "@/components/TarjetaEvento";
 import MapaEvento from "./MapaEvento";
 import AvisoPasado from "./AvisoPasado";
 import AvisoRealce from "./AvisoRealce";
+import { Autopromo } from "@/components/Autopromo";
 import { BotonCompartir, EnlaceMedido, VistaEvento } from "./Medicion";
 import type { Evento } from "@/lib/tipos";
 
@@ -119,7 +120,15 @@ export default async function PaginaEvento({ params }: PageProps<"/[lang]/evento
 
       <div>
         <Link href={ruta(lang, "/")} className="text-sm text-[var(--gris)] hover:underline">{t.volver}</Link>
-        <div className="mt-3 flex flex-wrap gap-1">
+        <div className="mt-3 flex flex-wrap items-center gap-1">
+          {/* La ciudad, lo primero: hay eventos de varios concellos */}
+          <Link
+            href={ruta(lang, `/concello/${slugConcello(e.concello)}`)}
+            className="inline-flex items-center gap-1 rounded-full border border-[var(--linea)] bg-[var(--papel)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--tinta)] hover:border-[var(--tinta)]"
+          >
+            <span aria-hidden>📍</span>
+            {e.concello}
+          </Link>
           {e.categorias.map((c) => <EtiquetaCategoria key={c} c={c} />)}
           {e.comercial && <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] text-gray-600">{t.comercio}</span>}
         </div>
@@ -216,6 +225,11 @@ export default async function PaginaEvento({ params }: PageProps<"/[lang]/evento
           <BotonCompartir slug={e.slug} titulo={tituloEn(e, lang)} url={url} />
         </div>
         <VistaEvento slug={e.slug} />
+
+        {/* Hueco de publicidad (de momento, autopromoción). Uno distinto según el evento, siempre el mismo para cada uno */}
+        <div className="mt-6">
+          <Autopromo lang={lang} n={[...e.slug].reduce((s, c) => s + c.charCodeAt(0), 0)} formato="ficha" />
+        </div>
 
         <div className="mt-6">
           <MapaEvento evento={e} />

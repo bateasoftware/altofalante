@@ -55,7 +55,22 @@ function useImpresion(slug: string) {
  *  - «Promocionado» (de pago): tarjeta ampliada, con el cartel más grande y la descripción, y etiqueta neutra
  *    que deja claro que es publicidad. En las rejillas de dos columnas ocupa las dos.
  */
-export function TarjetaEvento({ e, pasado = false, hoy, etiqueta, dia: diaLista }: { e: Evento; pasado?: boolean; hoy?: string; etiqueta?: string; dia?: string }) {
+export function TarjetaEvento({
+  e,
+  pasado = false,
+  hoy,
+  etiqueta,
+  dia: diaLista,
+  sinConcello = false,
+}: {
+  e: Evento;
+  pasado?: boolean;
+  hoy?: string;
+  etiqueta?: string;
+  dia?: string;
+  /** En la página de un concello sobra repetirlo en cada tarjeta */
+  sinConcello?: boolean;
+}) {
   const { lang, t, ruta } = useIdioma();
   const ini = primerInicio(e);
   const fin = ultimoFin(e);
@@ -98,18 +113,26 @@ export function TarjetaEvento({ e, pasado = false, hoy, etiqueta, dia: diaLista 
       </div>
       <div className="min-w-0 flex-1">
         {etiqueta && <span className="mb-1 inline-block rounded-full bg-[var(--arena)] px-2 py-0.5 text-[11px] font-semibold text-[var(--tinta)]">{etiqueta}</span>}
-        <p className="text-xs font-semibold uppercase tracking-wide text-[var(--mar)]">
-          {fechaCorta(ini, lang)}
-          {variosDias && ` – ${fechaCorta(fin, lang)}`}
-          {hora(ini) && ` · ${hora(ini)}`}
-          {pasado && ` · ${t.tarjeta.yaPaso}`}
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold uppercase tracking-wide text-[var(--mar)]">
+          <span>
+            {fechaCorta(ini, lang)}
+            {variosDias && ` – ${fechaCorta(fin, lang)}`}
+            {hora(ini) && ` · ${hora(ini)}`}
+            {pasado && ` · ${t.tarjeta.yaPaso}`}
+          </span>
+          {/* El concello a la vista: hay eventos de varias ciudades */}
+          {!sinConcello && (
+            <span className="rounded-md border border-[var(--linea)] bg-[var(--fondo)] px-1.5 py-px text-[11px] font-semibold tracking-normal text-[var(--tinta)] normal-case">
+              {e.concello}
+            </span>
+          )}
         </p>
         <h3 className={`mt-1 line-clamp-2 font-display leading-snug text-[var(--tinta)] group-hover:text-[var(--mar)] ${promo ? "text-xl" : "text-lg"}`}>
           {tituloEn(e, lang)}
         </h3>
         <p className="mt-1 truncate text-sm text-[var(--gris)]">
-          📍 {e.lugares[0]?.nombre} · {e.parroquia ? `${e.parroquia}, ` : ""}
-          {e.concello}
+          📍 {e.lugares[0]?.nombre}
+          {e.parroquia && e.parroquia !== e.lugares[0]?.nombre ? ` · ${e.parroquia}` : ""}
         </p>
         {promo && e.resumen && <p className="mt-2 line-clamp-3 text-sm text-[var(--tinta)]/80 sm:line-clamp-2">{e.resumen}</p>}
         <div className="mt-2 flex flex-wrap gap-1">

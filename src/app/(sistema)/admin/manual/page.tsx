@@ -165,6 +165,7 @@ async function Contenido() {
               "Inscripciones",
               "Con «Inscripción: desde / hasta» en la ficha, el evento sale en /inscripciones (abiertas ahora, la que cierra antes primero; las que abren pronto; y las que piden apuntarse sin fecha de cierre) y en el bloque plegable «Inscripciones abiertas» de la agenda. La extracción de carteles rellena el plazo si viene.",
             ],
+            ["Huecos de publicidad", "En la agenda, entre días, uno cada 6 tarjetas (como mucho 3), y otro en la ficha de cada evento. De momento anuncian altofalante (enviar cartel, widget, anúnciate, Instagram) para ver cómo quedaría la publicidad real. Se quitan poniendo NEXT_PUBLIC_AUTOPROMO=0 en Vercel y volviendo a desplegar."],
             ["Modo oscuro", "Sigue al del móvil o el ordenador. Se puede fijar en Claro u Oscuro: en el móvil, dentro del menú ☰ («Apariencia»); en pantallas anchas, con el botón de la luna o el sol de la cabecera. Se recuerda en ese navegador."],
             ["Menú en el móvil", "En el móvil, Exposiciones, Concellos e Inscripciones van en el botón ☰ de la cabecera; «+ Enviar» está siempre a la vista."],
             ["Categorías apagadas", "En la agenda, una categoría sale apagada si no hay eventos suyos con los filtros elegidos (fechas y concello)."],
