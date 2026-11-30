@@ -31,18 +31,33 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/evento/[sl
     title: `${tituloEn(e, lang)} – ${cuando}, ${e.concello}`,
     description: `${e.resumen} ${e.lugares[0]?.nombre}, ${e.concello}.`,
     alternates: alternativas(lang, `/evento/${e.slug}`),
-    // Sin cartel se hereda la imagen OG general (src/app/opengraph-image.tsx)
-    openGraph: { title: tituloEn(e, lang), description: e.resumen, ...(e.cartel ? { images: [e.cartel] } : {}) },
+    // Sin cartel, una imagen propia con título, fecha y lugar (src/app/imagen/evento/[slug])
+    openGraph: { title: tituloEn(e, lang), description: e.resumen, images: [imagenEvento(e)] },
   };
 }
 
+/** El cartel o, si no hay, la imagen generada con sus datos. Siempre absoluta (los carteles de Vercel Blob ya lo son). */
+const imagenEvento = (e: Evento) => new URL(e.cartel ?? `/imagen/evento/${e.slug}`, SITIO.url).href;
+
 /**
- * Precio para schema.org. Solo se declara si el cartel lo dice: "gratis" o una cifra en euros.
- * Google marca un aviso si falta, pero es peor inventarlo.
+ * Oferta para schema.org. El precio solo si el cartel lo dice ("gratis" o una cifra en euros); si no, y hay inscripción,
+ * la oferta sin precio (dónde y hasta cuándo apuntarse). Google avisa si falta, pero es peor inventarlo.
  */
 function oferta(e: Evento, url: string) {
-  if (!e.precio) return {};
   const destino = e.inscripcion?.url ?? url;
+  // Sin precio en el cartel pero con inscripción: se declara la oferta (dónde apuntarse y desde cuándo), sin inventar el precio
+  const conInscripcion = e.inscripcion?.url
+    ? {
+        offers: {
+          "@type": "Offer",
+          url: e.inscripcion.url,
+          availability: "https://schema.org/InStock",
+          ...(e.inscripcion.desde ? { validFrom: e.inscripcion.desde } : {}),
+          ...(e.inscripcion.hasta ? { validThrough: e.inscripcion.hasta } : {}),
+        },
+      }
+    : {};
+  if (!e.precio) return conInscripcion;
   if (/gratu|gratis|libre|de balde|sin coste/i.test(e.precio))
     return {
       isAccessibleForFree: true,
@@ -53,7 +68,7 @@ function oferta(e: Evento, url: string) {
     return {
       offers: { "@type": "Offer", price: Number(cifra[1].replace(",", ".")), priceCurrency: "EUR", availability: "https://schema.org/InStock", url: destino },
     };
-  return {};
+  return conInscripcion;
 }
 
 export default async function PaginaEvento({ params }: PageProps<"/[lang]/evento/[slug]">) {
@@ -77,7 +92,7 @@ export default async function PaginaEvento({ params }: PageProps<"/[lang]/evento
     endDate: fechaSchema(ultima.fin ?? ultima.inicio),
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    image: e.cartel ? [`${SITIO.url}${e.cartel}`] : undefined,
+    image: [imagenEvento(e)],
     location: e.lugares.map((l) => ({
       "@type": "Place",
       name: l.nombre,
@@ -90,7 +105,8 @@ export default async function PaginaEvento({ params }: PageProps<"/[lang]/evento
       },
       geo: { "@type": "GeoCoordinates", latitude: l.lat, longitude: l.lng },
     })),
-    organizer: e.organizadores.map((o) => ({ "@type": "Organization", name: o })),
+    // url: su página en la agenda (todos sus eventos)
+    organizer: e.organizadores.map((o) => ({ "@type": "Organization", name: o, url: `${SITIO.url}${ruta(lang, `/organizador/${slugConcello(o)}`)}` })),
     ...oferta(e, url),
     inLanguage: e.idioma === "gl" ? "gl" : "es",
     url,
