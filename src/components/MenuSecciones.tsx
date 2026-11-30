@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useIdioma } from "./Idioma";
+import { OpcionesTema } from "./Tema";
 
 export type Seccion = { href: string; nombre: string; icono: string };
 
@@ -43,7 +44,7 @@ export default function MenuSecciones({ secciones }: { secciones: Seccion[] }) {
         <nav
           id="menu-secciones"
           aria-label={t.nav.menu}
-          className="absolute top-full right-0 z-[1100] mt-2 w-56 overflow-hidden rounded-2xl border border-[var(--linea)] bg-white py-1 shadow-lg"
+          className="absolute top-full right-0 z-[1100] mt-2 w-60 overflow-hidden rounded-2xl border border-[var(--linea)] bg-white py-1 shadow-lg"
         >
           {secciones.map((s) => (
             <Link key={s.href} href={s.href} onClick={() => setAbierto(false)} className="flex items-center gap-3 px-4 py-3 text-[15px] hover:bg-[var(--arena)]">
@@ -51,6 +52,7 @@ export default function MenuSecciones({ secciones }: { secciones: Seccion[] }) {
               {s.nombre}
             </Link>
           ))}
+          <OpcionesTema />
         </nav>
       )}
     </div>

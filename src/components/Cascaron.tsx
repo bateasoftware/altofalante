@@ -9,6 +9,7 @@ import { IdiomaProvider } from "./Idioma";
 import { Logotipo, Simbolo } from "./Marca";
 import { CambiarIdioma, IdiomasPie } from "./SelectorIdioma";
 import MenuSecciones, { type Seccion } from "./MenuSecciones";
+import { BotonTema } from "./Tema";
 
 /**
  * Cabecera, pie y scripts comunes. Lo usan las dos raíces de la app: la web pública (en cada idioma)
@@ -45,6 +46,7 @@ export default function Cascaron({ lang, conSelector = false, children }: { lang
                 {t.nav.enviar}<span className="hidden sm:inline">{t.nav.enviarLargo}</span>
               </Link>
               {conSelector && <CambiarIdioma />}
+              <BotonTema />
               <MenuSecciones secciones={secciones} />
               <Actualizar />
             </nav>

@@ -17,8 +17,8 @@ export function EtiquetaCategoria({ c }: { c: Evento["categorias"][number] }) {
   const { lang } = useIdioma();
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium"
-      style={{ background: `${cat.color}14`, color: cat.color }}
+      className="etiqueta-cat inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium"
+      style={{ "--c": cat.color } as React.CSSProperties}
     >
       <span aria-hidden>{cat.emoji}</span>
       {nombreCategoria(c, lang)}

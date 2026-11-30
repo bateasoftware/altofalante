@@ -9,8 +9,39 @@
   --fondo: #f4f1ea;   /* crema */
   --linea: #e1dacd;
   --gris: #5d5f66;
+  --papel: #ffffff;   /* tarjetas y cajas */
   --font-texto: "Inter Variable", system-ui, sans-serif;
   --font-titulo: "Space Grotesk Variable", "Inter Variable", system-ui, sans-serif;
+}
+
+/*
+ * Modo oscuro. Lo decide el script de <head> (components/Tema.tsx): la preferencia guardada en este navegador o,
+ * si no hay, la del sistema. Sin JavaScript se sigue al sistema (bloque @media). Los carteles y las imágenes para
+ * compartir no cambian.
+ */
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+  --tinta: #ecebe6;
+  --marca: #ff5a3c;
+  --mar: #f2694b;
+  --arena: #2a2824;
+  --fondo: #131417;
+  --linea: #34353a;
+  --gris: #a4a6ad;
+  --papel: #1d1f23;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema]) {
+    color-scheme: dark;
+    --tinta: #ecebe6;
+    --marca: #ff5a3c;
+    --mar: #f2694b;
+    --arena: #2a2824;
+    --fondo: #131417;
+    --linea: #34353a;
+    --gris: #a4a6ad;
+    --papel: #1d1f23;
+  }
 }
 
 @theme inline {
@@ -49,4 +80,49 @@ body {
 }
 .sin-barra::-webkit-scrollbar {
   display: none;
+}
+
+/*
+ * Colores fijos de las clases que no salen de las variables: en oscuro se reasignan aquí (fuera de las capas de
+ * Tailwind, así ganan). Los botones con fondo «tinta» se invierten: fondo claro, texto oscuro.
+ */
+:root[data-tema="oscuro"] {
+  .bg-white { background-color: var(--papel); }
+  .bg-white\/70 { background-color: color-mix(in srgb, var(--papel) 70%, transparent); }
+  .bg-\[var\(--tinta\)\] { color: var(--fondo); }
+  .bg-\[var\(--tinta\)\] .text-white\/80 { color: color-mix(in srgb, var(--fondo) 80%, transparent); }
+  .hover\:bg-\[\#e3dccd\]:hover { background-color: #3a3731; }
+  .bg-gray-100 { background-color: #2c2d31; }
+  .text-gray-600 { color: var(--gris); }
+  .bg-amber-50 { background-color: #2e2614; }
+  .border-amber-200, .border-amber-300 { border-color: #6b5420; }
+  .text-amber-800, .text-amber-900, .text-amber-950 { color: #f3cf7a; }
+  .bg-red-50, .hover\:bg-red-50:hover { background-color: #3a1a17; }
+  .border-red-200, .border-red-300, .border-red-400 { border-color: #7a2e26; }
+  .text-red-600, .text-red-700, .text-red-900 { color: #ff9a87; }
+  .bg-emerald-50 { background-color: #14291f; }
+  .border-emerald-200 { border-color: #2f6048; }
+  .text-emerald-700, .text-emerald-800 { color: #8fe0b5; }
+  .bg-sky-50 { background-color: #14232e; }
+  .border-sky-200 { border-color: #2c4f66; }
+  .text-\[\#16181d\] { color: var(--tinta); }
+  .bg-\[\#16181d\] { background-color: var(--tinta); }
+
+  /* Mapa: las teselas de OpenStreetMap, invertidas (sin depender de otro servicio). Los marcadores no cambian. */
+  .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
+  .leaflet-container { background: #1b1c20; }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #f4f1ea; }
+  .leaflet-bar a { background: var(--papel); color: var(--tinta); border-color: var(--linea); }
+  .leaflet-control-attribution { background: rgb(29 31 35 / 0.8); color: var(--gris); }
+  .leaflet-control-attribution a { color: var(--tinta); }
+}
+
+/* Etiquetas de categoría: color de la categoría; en oscuro, aclarado para que se lea */
+.etiqueta-cat {
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 8%, transparent);
+}
+:root[data-tema="oscuro"] .etiqueta-cat {
+  color: color-mix(in srgb, var(--c) 45%, white);
+  background: color-mix(in srgb, var(--c) 22%, transparent);
 }
