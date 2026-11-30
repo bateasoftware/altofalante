@@ -9,7 +9,7 @@ import { IdiomaProvider } from "./Idioma";
 import { Logotipo, Simbolo } from "./Marca";
 import { CambiarIdioma, IdiomasPie } from "./SelectorIdioma";
 import MenuSecciones, { type Seccion } from "./MenuSecciones";
-import { BotonTema } from "./Tema";
+import { BotonTema, MantenerTema } from "./Tema";
 
 /**
  * Cabecera, pie y scripts comunes. Lo usan las dos raíces de la app: la web pública (en cada idioma)
@@ -24,6 +24,7 @@ export default function Cascaron({ lang, conSelector = false, children }: { lang
   ];
   return (
     <IdiomaProvider lang={lang}>
+      <MantenerTema />
       <body className="flex min-h-full flex-col font-sans">
         <header className="print:hidden sticky top-0 z-[1000] border-b border-[var(--linea)] bg-[var(--fondo)]/90 backdrop-blur">
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-3 sm:px-4">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 import { useIdioma } from "./Idioma";
 
 // Modo claro u oscuro. Por defecto sigue al sistema; si alguien elige uno, se recuerda en este navegador (localStorage,
@@ -36,6 +36,25 @@ function suscribir(cb: () => void) {
     window.removeEventListener(EVENTO, cb);
     window.removeEventListener("storage", cb);
   };
+}
+
+/**
+ * Al cambiar de idioma (o cualquier cambio de la raíz de la página) React vuelve a escribir <html> y borra `data-tema`:
+ * la página caería al tema del sistema, que puede ser el contrario al elegido. Este componente lo repone antes de que se pinte
+ * (un MutationObserver corre antes del siguiente fotograma) y vigila que no vuelva a desaparecer.
+ */
+export function MantenerTema() {
+  useLayoutEffect(() => {
+    const raiz = document.documentElement;
+    const reponer = () => {
+      if (!raiz.hasAttribute("data-tema")) aplicar(leer());
+    };
+    reponer();
+    const vigilante = new MutationObserver(reponer);
+    vigilante.observe(raiz, { attributes: true, attributeFilter: ["data-tema"] });
+    return () => vigilante.disconnect();
+  }, []);
+  return null;
 }
 
 export function usePreferenciaTema(): [PreferenciaTema, (p: PreferenciaTema) => void] {
