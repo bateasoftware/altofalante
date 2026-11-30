@@ -20,21 +20,37 @@ import type { Evento } from "@/lib/tipos";
 const GRIS = "#5d5f66";
 const ARENA = "#e9e3d6";
 
+/** Tamaño de la caja del cartel en la diapositiva (1080 de ancho menos los márgenes) */
+const CAJA = { ancho: 936, alto: 720 };
+
 /**
- * El cartel como data: URL en JPEG. El generador no lee WebP y no siempre puede pedir la imagen él mismo, así que
- * se descarga aquí y se convierte con sharp (girada según EXIF y a un tamaño razonable). Si falla, null y va la ilustración.
+ * El cartel listo para la caja, como data: URL en JPEG. El generador no lee WebP y no siempre puede pedir la imagen él
+ * mismo, así que se descarga aquí y se monta con sharp:
+ *  - si tiene casi la forma de la caja, la llena;
+ *  - si no (capturas apaisadas de una web, carteles muy alargados), va entero y centrado sobre una versión ampliada y
+ *    difuminada de sí mismo, en vez de quedar como una franja con huecos vacíos.
+ * Si falla, null y va la ilustración.
  */
 async function cartelDatos(e: Evento, base: string): Promise<string | null> {
   if (!usarCartel(e)) return null;
   try {
     const r = await fetch(new URL(e.cartel!, base), { signal: AbortSignal.timeout(10000) });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const jpeg = await sharp(Buffer.from(await r.arrayBuffer()))
-      .rotate()
-      .resize({ width: 1200, height: 1200, fit: "inside", withoutEnlargement: true })
-      .jpeg({ quality: 85 })
-      .toBuffer();
-    return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
+    const original = await sharp(Buffer.from(await r.arrayBuffer())).rotate().toBuffer();
+    const { width = 1, height = 1 } = await sharp(original).metadata();
+    const proporcion = width / height / (CAJA.ancho / CAJA.alto);
+    let imagen: Buffer;
+    if (proporcion > 0.9 && proporcion < 1.12) {
+      imagen = await sharp(original).resize(CAJA.ancho, CAJA.alto, { fit: "cover" }).jpeg({ quality: 85 }).toBuffer();
+    } else {
+      const fondo = await sharp(original).resize(CAJA.ancho, CAJA.alto, { fit: "cover" }).blur(30).modulate({ brightness: 0.8, saturation: 1.1 }).toBuffer();
+      const margen = 28;
+      const frente = await sharp(original)
+        .resize(CAJA.ancho - margen * 2, CAJA.alto - margen * 2, { fit: "inside" })
+        .toBuffer();
+      imagen = await sharp(fondo).composite([{ input: frente, gravity: "center" }]).jpeg({ quality: 85 }).toBuffer();
+    }
+    return `data:image/jpeg;base64,${imagen.toString("base64")}`;
   } catch (err) {
     console.error(`[instagram] no se pudo usar el cartel de ${e.slug} (${e.cartel}):`, (err as Error).message);
     return null;
@@ -156,10 +172,12 @@ export async function GET(req: Request) {
             </span>
           )}
         </div>
-        <div style={{ display: "flex", flex: 1, marginTop: 32, marginBottom: 32, borderRadius: 32, overflow: "hidden", background: cartel ? ARENA : color, alignItems: "center", justifyContent: "center" }}>
+        <div
+          style={{ display: "flex", width: CAJA.ancho, height: CAJA.alto, flexShrink: 0, marginTop: 32, marginBottom: 32, borderRadius: 32, overflow: "hidden", background: cartel ? ARENA : color, alignItems: "center", justifyContent: "center" }}
+        >
           {cartel ? (
             // eslint-disable-next-line @next/next/no-img-element -- ImageResponse no usa next/image
-            <img src={cartel} alt="" width={936} height={700} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+            <img src={cartel} alt="" width={CAJA.ancho} height={CAJA.alto} style={{ width: CAJA.ancho, height: CAJA.alto }} />
           ) : (
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, color: "#fff" }}>
               <svg width={180} height={180} viewBox="0 0 100 100">
@@ -174,7 +192,9 @@ export async function GET(req: Request) {
         <div style={{ fontSize: 36, fontWeight: 600, color: GRIS, marginTop: 16, marginBottom: 28 }}>
           {recortar(fechasEvento ? `${fechasEvento} · ${lugar}` : lugar, 70)}
         </div>
-        <Pie n={i + 1} total={total} />
+        <div style={{ display: "flex", flexDirection: "column", marginTop: "auto" }}>
+          <Pie n={i + 1} total={total} />
+        </div>
       </Lienzo>
     ),
     opciones,
