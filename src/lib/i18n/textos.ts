@@ -5,8 +5,8 @@ import type { Idioma } from "./idiomas";
 const plural = (n: number, uno: string, varios: string) => (n === 1 ? uno : varios);
 
 const es = {
-  lema: "Qué hacer en Val Miñor y Vigo",
-  descripcion: "Agenda de eventos de Baiona, Nigrán, Gondomar y Vigo: fiestas, cine, deporte, actividades infantiles y más, en mapa y calendario.",
+  lema: "Qué hacer en Val Miñor, Vigo y Pontevedra",
+  descripcion: "Agenda de eventos de Baiona, Nigrán, Gondomar, Vigo y Pontevedra: fiestas, cine, deporte, actividades infantiles y más, en mapa y calendario.",
 
   nav: {
     exposiciones: "Exposiciones",
@@ -26,7 +26,7 @@ const es = {
     idioma: "Idioma",
   },
   pie: {
-    agenda: "Agenda de Val Miñor y Vigo · Versión beta",
+    agenda: "Agenda de Val Miñor, Vigo y Pontevedra · Versión beta",
     organizas: "¿Organizas algo?",
     cartel: "Mándanos el cartel",
     widget: "La agenda en tu web",
@@ -35,7 +35,7 @@ const es = {
   },
 
   inicio: {
-    intro: "Fiestas, cine, deporte, mercadillos y planes con niños en Baiona, Nigrán, Gondomar y Vigo. Todo en un sitio, en mapa y calendario.",
+    intro: "Fiestas, cine, deporte, mercadillos y planes con niños en Baiona, Nigrán, Gondomar, Vigo y Pontevedra. Todo en un sitio, en mapa y calendario.",
     atajos: "Atajos",
   },
 
@@ -134,7 +134,7 @@ const es = {
 
   // Páginas pensadas para el buscador: «qué hacer este fin de semana» y «planes con niños», por zona y por concello
   planes: {
-    zona: "Val Miñor y Vigo",
+    zona: "Val Miñor, Vigo y Pontevedra",
     finde: {
       titulo: (z: string) => `Qué hacer este fin de semana en ${z}`,
       descripcion: (z: string) =>
@@ -161,8 +161,8 @@ const es = {
   },
 
   inscripciones: {
-    titulo: "Inscripciones abiertas en Val Miñor y Vigo",
-    descripcion: "Campamentos, talleres, cursos, carreras y excursiones con inscripción abierta en Baiona, Nigrán, Gondomar y Vigo. Las que cierran antes, primero.",
+    titulo: "Inscripciones abiertas en Val Miñor, Vigo y Pontevedra",
+    descripcion: "Campamentos, talleres, cursos, carreras y excursiones con inscripción abierta en Baiona, Nigrán, Gondomar, Vigo y Pontevedra. Las que cierran antes, primero.",
     h1: "Inscripciones abiertas",
     intro: "Campamentos, talleres, cursos, carreras y excursiones en los que hay que apuntarse antes. Las que cierran antes, primero.",
     abiertas: (n: number) => `Abiertas ahora (${n})`,
@@ -182,11 +182,11 @@ const es = {
   },
 
   exposiciones: {
-    titulo: "Exposiciones y muestras en Val Miñor y Vigo",
-    descripcion: "Exposiciones de pintura, fotografía y muestras abiertas ahora en Baiona, Nigrán, Gondomar y Vigo, y las que abren pronto. Con horarios y mapa.",
+    titulo: "Exposiciones y muestras en Val Miñor, Vigo y Pontevedra",
+    descripcion: "Exposiciones de pintura, fotografía y muestras abiertas ahora en Baiona, Nigrán, Gondomar, Vigo y Pontevedra, y las que abren pronto. Con horarios y mapa.",
     h1: "Exposiciones y muestras",
     intro:
-      "Lo que está abierto durante semanas o meses en Val Miñor y Vigo: exposiciones, muestras y ferias largas. Para ir cuando te venga bien; las que cierran antes, primero.",
+      "Lo que está abierto durante semanas o meses en Val Miñor, Vigo y Pontevedra: exposiciones, muestras y ferias largas. Para ir cuando te venga bien; las que cierran antes, primero.",
     abiertas: (n: number) => `Abiertas ahora (${n})`,
     ningunaAbierta: (c: string) => `Ahora mismo no hay ninguna abierta${c ? ` en ${c}` : ""}.`,
     abrenPronto: (n: number) => `Abren pronto (${n})`,
@@ -280,8 +280,8 @@ const es = {
 export type Textos = typeof es;
 
 const gl: Textos = {
-  lema: "Que facer no Val Miñor e Vigo",
-  descripcion: "Axenda de eventos de Baiona, Nigrán, Gondomar e Vigo: festas, cine, deporte, actividades infantís e máis, en mapa e calendario.",
+  lema: "Que facer no Val Miñor, Vigo e Pontevedra",
+  descripcion: "Axenda de eventos de Baiona, Nigrán, Gondomar, Vigo e Pontevedra: festas, cine, deporte, actividades infantís e máis, en mapa e calendario.",
 
   nav: {
     exposiciones: "Exposicións",
@@ -301,7 +301,7 @@ const gl: Textos = {
     idioma: "Idioma",
   },
   pie: {
-    agenda: "Axenda do Val Miñor e Vigo · Versión beta",
+    agenda: "Axenda do Val Miñor, Vigo e Pontevedra · Versión beta",
     organizas: "Organizas algo?",
     cartel: "Mándanos o cartel",
     widget: "A axenda na túa web",
@@ -310,7 +310,7 @@ const gl: Textos = {
   },
 
   inicio: {
-    intro: "Festas, cine, deporte, mercadiños e plans con nenos en Baiona, Nigrán, Gondomar e Vigo. Todo nun sitio, en mapa e calendario.",
+    intro: "Festas, cine, deporte, mercadiños e plans con nenos en Baiona, Nigrán, Gondomar, Vigo e Pontevedra. Todo nun sitio, en mapa e calendario.",
     atajos: "Atallos",
   },
 
@@ -408,7 +408,7 @@ const gl: Textos = {
   },
 
   planes: {
-    zona: "Val Miñor e Vigo",
+    zona: "Val Miñor, Vigo e Pontevedra",
     finde: {
       titulo: (z: string) => `Que facer este fin de semana en ${z}`,
       descripcion: (z: string) =>
@@ -435,8 +435,8 @@ const gl: Textos = {
   },
 
   inscripciones: {
-    titulo: "Inscricións abertas no Val Miñor e Vigo",
-    descripcion: "Campamentos, obradoiros, cursos, carreiras e excursións con inscrición aberta en Baiona, Nigrán, Gondomar e Vigo. As que pechan antes, primeiro.",
+    titulo: "Inscricións abertas no Val Miñor, Vigo e Pontevedra",
+    descripcion: "Campamentos, obradoiros, cursos, carreiras e excursións con inscrición aberta en Baiona, Nigrán, Gondomar, Vigo e Pontevedra. As que pechan antes, primeiro.",
     h1: "Inscricións abertas",
     intro: "Campamentos, obradoiros, cursos, carreiras e excursións nos que hai que apuntarse antes. As que pechan antes, primeiro.",
     abiertas: (n: number) => `Abertas agora (${n})`,
@@ -456,11 +456,11 @@ const gl: Textos = {
   },
 
   exposiciones: {
-    titulo: "Exposicións e mostras no Val Miñor e Vigo",
-    descripcion: "Exposicións de pintura, fotografía e mostras abertas agora en Baiona, Nigrán, Gondomar e Vigo, e as que abren pronto. Con horarios e mapa.",
+    titulo: "Exposicións e mostras no Val Miñor, Vigo e Pontevedra",
+    descripcion: "Exposicións de pintura, fotografía e mostras abertas agora en Baiona, Nigrán, Gondomar, Vigo e Pontevedra, e as que abren pronto. Con horarios e mapa.",
     h1: "Exposicións e mostras",
     intro:
-      "O que está aberto durante semanas ou meses no Val Miñor e Vigo: exposicións, mostras e feiras longas. Para ir cando che veña ben; as que pechan antes, primeiro.",
+      "O que está aberto durante semanas ou meses no Val Miñor, Vigo e Pontevedra: exposicións, mostras e feiras longas. Para ir cando che veña ben; as que pechan antes, primeiro.",
     abiertas: (n: number) => `Abertas agora (${n})`,
     ningunaAbierta: (c: string) => `Agora mesmo non hai ningunha aberta${c ? ` en ${c}` : ""}.`,
     abrenPronto: (n: number) => `Abren pronto (${n})`,

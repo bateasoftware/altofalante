@@ -12,7 +12,7 @@ const enGalicia = (lat: number, lng: number) => lat >= LAT[0] && lat <= LAT[1] &
 // Plus code (Open Location Code), sin dependencias: https://github.com/google/open-location-code
 const ALFABETO = "23456789CFGHJMPQRVWX";
 const RESOLUCION = [20, 1, 0.05, 0.0025, 0.000125];
-/** Los plus codes cortos («4XM3+PX») no llevan los primeros caracteres: se completan con el sitio más cercano a este punto (Val Miñor y Vigo) */
+/** Los plus codes cortos («4XM3+PX») no llevan los primeros caracteres: se completan con el sitio más cercano a este punto (Val Miñor, Vigo y Pontevedra) */
 export const REFERENCIA_PLUS_CODE: Coordenadas = { lat: 42.15, lng: -8.75 };
 
 function esPlusCode(texto: string): string | null {

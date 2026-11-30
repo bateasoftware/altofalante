@@ -7,7 +7,7 @@ import { SITIO } from "@/lib/sitio";
 
 export const metadata: Metadata = {
   title: "Anúnciate: destaca tu evento o tu negocio",
-  description: `Destacados y patrocinios en ${SITIO.nombre}, la agenda de Val Miñor y Vigo. Cifras reales de visitas y cómo se mide.`,
+  description: `Destacados y patrocinios en ${SITIO.nombre}, la agenda de Val Miñor, Vigo y Pontevedra. Cifras reales de visitas y cómo se mide.`,
   alternates: { canonical: "/anunciate" },
 };
 
@@ -21,7 +21,7 @@ export default async function Anunciate() {
   return (
     <div className="max-w-3xl">
       <p className="text-sm font-medium text-[var(--mar)]">Para comercios, hostelería y organizadores</p>
-      <h1 className="mt-1 font-display text-3xl sm:text-4xl">Llega a quien busca qué hacer en Val Miñor y Vigo</h1>
+      <h1 className="mt-1 font-display text-3xl sm:text-4xl">Llega a quien busca qué hacer en Val Miñor, Vigo y Pontevedra</h1>
       <p className="mt-3 text-lg text-[var(--gris)]">
         {SITIO.nombre} es la agenda de la comarca: familias, vecinos y visitantes que miran qué hay este finde, en la lista, el mapa o el calendario. Publicar
         un evento es gratis; destacarlo te pone delante.

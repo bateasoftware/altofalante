@@ -184,6 +184,32 @@
       "notas": "RSS de noticias, no de eventos: sirve como alerta."
     },
     {
+      "id": "concello-pontevedra",
+      "nombre": "Concello de Pontevedra: noticias y programas",
+      "tipo": "oficial",
+      "concello": "Pontevedra",
+      "url": "https://pontevedra.gal/",
+      "metodo": "revision-manual",
+      "activa": false,
+      "frecuencia": "semanal",
+      "ultima_revision": null,
+      "estado": "sin verificar",
+      "notas": "Web en WordPress con RSS (https://pontevedra.gal/feed/). Los programas grandes (Nadal, Entroido, Festa da Peregrina) salen como noticias con PDF. robots.txt no bloquea las noticias."
+    },
+    {
+      "id": "visit-pontevedra",
+      "nombre": "Visit Pontevedra (turismo del Concello)",
+      "tipo": "oficial",
+      "concello": "Pontevedra",
+      "url": "https://www.visit-pontevedra.com/",
+      "metodo": "revision-manual",
+      "activa": false,
+      "frecuencia": "semanal",
+      "ultima_revision": null,
+      "estado": "sin verificar",
+      "notas": "Turismo de Pontevedra: comprobar si tiene agenda propia o calendario exportable antes de automatizar."
+    },
+    {
       "id": "turismo-rias-baixas",
       "nombre": "Turismo Rías Baixas (Deputación de Pontevedra)",
       "tipo": "oficial",

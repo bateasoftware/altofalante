@@ -66,7 +66,7 @@ export function elegir(planes: Plan[], hoy: string, quitar: string[] = [], max =
 const TEXTOS = {
   es: {
     titulo: { finde: "Plan de finde", semana: "Esta semana", inscripciones: "Inscripciones que cierran" },
-    zona: "en Val Miñor y Vigo",
+    zona: "en Val Miñor, Vigo y Pontevedra",
     promocionado: "promocionado",
     inscripcion: (d: string) => `inscripción hasta el ${d}`,
     mas: (n: number) => `…y ${n} ${n === 1 ? "plan más" : "planes más"} en la web.`,
@@ -80,7 +80,7 @@ const TEXTOS = {
   },
   gl: {
     titulo: { finde: "Plan de fin de semana", semana: "Esta semana", inscripciones: "Inscricións que pechan" },
-    zona: "no Val Miñor e Vigo",
+    zona: "no Val Miñor, Vigo e Pontevedra",
     promocionado: "promocionado",
     inscripcion: (d: string) => `inscrición ata o ${d}`,
     mas: (n: number) => `…e ${n} ${n === 1 ? "plan máis" : "plans máis"} na web.`,

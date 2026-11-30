@@ -10,7 +10,7 @@ import { SITIO } from "@/lib/sitio";
 import { TarjetaEvento } from "./TarjetaEvento";
 
 export type TipoPlanes = "finde" | "ninos";
-export type ZonaPlanes = { nombre: string; slug: string } | null; // null: toda la zona (Val Miñor y Vigo)
+export type ZonaPlanes = { nombre: string; slug: string } | null; // null: toda la zona (Val Miñor, Vigo y Pontevedra)
 
 /**
  * «Qué hacer este fin de semana en X» y «Planes con niños en X». Los títulos y el texto van en el HTML estático;

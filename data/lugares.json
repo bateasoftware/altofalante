@@ -45,6 +45,28 @@
       "lat": 42.2406,
       "lng": -8.7207,
       "parroquias": []
+    },
+    "Pontevedra": {
+      "lat": 42.431,
+      "lng": -8.6444,
+      "parroquias": [
+        "Alba",
+        "Bora",
+        "Campañó",
+        "Canicouva",
+        "Cerponzóns",
+        "Lérez",
+        "Lourizán",
+        "Marcón",
+        "Mourente",
+        "Ponte Sampaio",
+        "Pontevedra",
+        "Salcedo",
+        "San Andrés de Xeve",
+        "Santa María de Xeve",
+        "Tomeza",
+        "Verducido"
+      ]
     }
   },
   "lugares": [

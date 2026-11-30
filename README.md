@@ -1,6 +1,6 @@
 # altofalante
 
-Agenda de eventos de Val Miñor y Vigo (y, más adelante, de toda Galicia). Es una PWA que convierte los carteles que la gente comparte por WhatsApp en eventos ordenados en **lista, mapa y calendario**, con páginas preparadas para SEO.
+Agenda de eventos de Val Miñor, Vigo y Pontevedra (y, más adelante, de toda Galicia). Es una PWA que convierte los carteles que la gente comparte por WhatsApp en eventos ordenados en **lista, mapa y calendario**, con páginas preparadas para SEO.
 
 > Antes se llamaba «Axenda». La marca («a "o" que fala») está en `marca/` (concepto en `marca/altofalante-concepto.png`) y en `src/lib/marca.ts`; `npm run logos` genera los iconos. El nombre y el lema se cambian en `src/lib/sitio.ts`.
 

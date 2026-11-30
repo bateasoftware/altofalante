@@ -6,5 +6,5 @@ export const size = TAMANO_OG;
 export const contentType = "image/png";
 
 export default function Image() {
-  return imagenOG(SITIO.lema, "Fiestas, cine, deporte, mercadillos y planes con niños en Baiona, Nigrán, Gondomar y Vigo");
+  return imagenOG(SITIO.lema, "Fiestas, cine, deporte, mercadillos y planes con niños en Val Miñor, Vigo y Pontevedra");
 }

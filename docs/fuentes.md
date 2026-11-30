@@ -50,7 +50,7 @@ El objetivo es que cada organizador mande sus carteles sin que se lo pidamos. Pa
 
 Guion de contacto (email o WhatsApp a asociaciones y ANPAs):
 
-> Hola, somos altofalante, una agenda gratuita de eventos de Val Miñor y Vigo. Si nos reenviáis el cartel de vuestras actividades a [email / WhatsApp], lo publicamos gratis en la agenda, en el mapa y en el calendario, con enlace a vuestra página. Así es como queda: [enlace a /organizador/…].
+> Hola, somos altofalante, una agenda gratuita de eventos de Val Miñor, Vigo y Pontevedra. Si nos reenviáis el cartel de vuestras actividades a [email / WhatsApp], lo publicamos gratis en la agenda, en el mapa y en el calendario, con enlace a vuestra página. Así es como queda: [enlace a /organizador/…].
 
 ### 4. Prensa y agregadores: solo alerta
 
@@ -123,3 +123,9 @@ Añade una entrada a `data/fuentes.json` con estos campos:
 | `licencia`, `atribucion` | si la licencia lo pide |
 
 Si publica un calendario ICS, basta con `"importador": "ics"`, `url_datos` y `"activa": true`. `npm run validar` comprueba el fichero.
+
+## Pontevedra (desde el 30/11/2026)
+
+- **Concello de Pontevedra** (`concello-pontevedra` en `data/fuentes.json`): WordPress con RSS (`https://pontevedra.gal/feed/`). Los programas grandes (Nadal, Entroido, Peregrina) salen como noticias con PDF: revisión manual y `npm run extraer` con el PDF.
+- **Visit Pontevedra** (`visit-pontevedra`): turismo del Concello. Sin verificar si tiene agenda exportable.
+- Los lugares habituales de Pontevedra (Praza da Ferrería, Teatro Principal, Pazo da Cultura…) aún no están en la base de datos: se añaden en `/admin/lugares` a medida que salgan.

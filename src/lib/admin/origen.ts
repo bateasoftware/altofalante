@@ -8,6 +8,7 @@ export const WEB_CONCELLO: Record<string, string> = {
   Nigrán: "nigran.es",
   Baiona: "baiona.gal",
   Gondomar: "concellodegondomar.gal",
+  Pontevedra: "pontevedra.gal",
 };
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
