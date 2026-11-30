@@ -120,3 +120,21 @@ describe("datos del repositorio", () => {
     assert.deepEqual(validarLugares(RAIZ), []);
   });
 });
+
+describe("seguridad de los datos", () => {
+  test("los enlaces solo pueden ser http(s)", async () => {
+    const { InscripcionSchema } = await import("../src/lib/tipos");
+    assert.equal(InscripcionSchema.safeParse({ url: "javascript:alert(1)" }).success, false);
+    assert.equal(InscripcionSchema.safeParse({ url: "data:text/html,<b>x</b>" }).success, false);
+    assert.equal(InscripcionSchema.safeParse({ url: "https://concello.gal/inscripcion" }).success, true);
+  });
+  test("tras 5 contraseñas fallidas desde una IP se frena 15 minutos", async () => {
+    const { anotarFallo, bloqueado, olvidar } = await import("../src/lib/admin/intentos");
+    const t = 1_000_000;
+    for (let i = 0; i < 5; i++) anotarFallo("1.2.3.4", t + i);
+    assert.equal(bloqueado("1.2.3.4", t + 10), true);
+    assert.equal(bloqueado("5.6.7.8", t + 10), false);
+    assert.equal(bloqueado("1.2.3.4", t + 16 * 60 * 1000), false);
+    olvidar("1.2.3.4");
+  });
+});

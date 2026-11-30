@@ -188,7 +188,8 @@ function plegar(linea: string): string {
 /** Fichero .ics (RFC 5545) con las horas en Europe/Madrid */
 export function generarICS(e: Evento, url: string): string {
   const fmt = (iso: string) => iso.replace(/[-:]/g, "").slice(0, 13) + "00";
-  const esc = (t: string) => t.replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n");
+  // \r fuera: con un salto de línea un texto podría colar líneas nuevas en el .ics
+  const esc = (t: string) => t.replace(/\r/g, "").replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n");
   const lugar = e.lugares.map((l) => [l.nombre, l.direccion].filter(Boolean).join(", ")).join(" / ");
   const lineas = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//altofalante//ES", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", ...VTIMEZONE_MADRID];
   e.sesiones.forEach((s, i) => {

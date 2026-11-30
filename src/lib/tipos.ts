@@ -131,9 +131,12 @@ export const LugarSchema = z.strictObject({
   lng: z.number().min(-9.5).max(-6.5),
 });
 
+/** Enlaces que se pintan en la web: solo http(s). Nada de javascript:, data:… aunque los traiga un cartel o un importador. */
+const urlWeb = z.url({ protocol: /^https?$/, error: "debe ser un enlace http(s)" });
+
 export const InscripcionSchema = z.strictObject({
   ...InscripcionBase.shape,
-  url: z.url().optional(),
+  url: urlWeb.optional(),
   email: z.email().optional(),
   desde: z.string().regex(RE_FECHA, "debe ser YYYY-MM-DD").optional(),
   hasta: z.string().regex(RE_FECHA, "debe ser YYYY-MM-DD").optional(),
@@ -157,7 +160,7 @@ export const EventoSchema = z.strictObject({
       "debe ser /carteles/<fichero>, /cartel/<id> o una URL de Vercel Blob o Supabase Storage",
     )
     .optional(),
-  fuente: z.strictObject({ ...FuenteEventoBase.shape, recibido: fechaHora, url: z.url().optional() }),
+  fuente: z.strictObject({ ...FuenteEventoBase.shape, recibido: fechaHora, url: urlWeb.optional() }),
   confianza: z.number().min(0).max(1),
   destacado_hasta: z.string().regex(RE_FECHA, "debe ser YYYY-MM-DD").optional(),
   promocionado_hasta: z.string().regex(RE_FECHA, "debe ser YYYY-MM-DD").optional(),

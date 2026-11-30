@@ -1,7 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { almacen, slugLibre, type Almacen } from "@/lib/almacen";
 import { esPasado, filtrarCola, filtroSeguro, consultaFiltro, ordenarCola, vecinos, type FiltroCola } from "@/lib/admin/cola";
@@ -13,6 +13,7 @@ import { mismoLugar, tablaCon, type LugarConocido } from "@/lib/lugares";
 import { COOKIE_LOTE, prepararPublicacion, type Omitido, type ResultadoLote } from "@/lib/admin/lote";
 import { COOKIE_PUBLICADO, type ResultadoPublicacion } from "@/lib/admin/publicacion";
 import { abrirSesion, cerrarSesion, claveCorrecta, exigirAdmin } from "@/lib/admin/sesion";
+import { anotarFallo, bloqueado, olvidar } from "@/lib/admin/intentos";
 import { ETIQUETA_EVENTOS, eventosDelRepositorio, todosLosEventos } from "@/lib/eventos";
 import { prepararArchivo } from "@/lib/recepcion";
 import { SITIO } from "@/lib/sitio";
@@ -22,9 +23,15 @@ import { clienteWhatsApp, configWhatsApp, mensajePublicado } from "@/lib/whatsap
 export type EstadoEntrar = { error?: string };
 
 export async function entrar(_previo: EstadoEntrar, f: FormData): Promise<EstadoEntrar> {
-  // Una pequeña espera dificulta probar contraseñas a lo bruto
+  // Una pequeña espera y un tope de fallos por IP dificultan probar contraseñas a lo bruto
   await new Promise((r) => setTimeout(r, 600));
-  if (!claveCorrecta(String(f.get("clave") ?? ""))) return { error: "Contraseña incorrecta." };
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() || "desconocida";
+  if (bloqueado(ip)) return { error: "Demasiados intentos. Espera un cuarto de hora y prueba otra vez." };
+  if (!claveCorrecta(String(f.get("clave") ?? ""))) {
+    anotarFallo(ip);
+    return { error: "Contraseña incorrecta." };
+  }
+  olvidar(ip);
   await abrirSesion();
   redirect("/admin");
 }

@@ -20,6 +20,21 @@ const nextConfig: NextConfig = {
     const publicas = ["/concellos", "/concello/:path*", "/evento/:path*", "/exposiciones", "/organizador/:path*", "/enviar", "/finde", "/ninos", "/inscripciones"];
     return { beforeFiles: [{ source: "/", destination: "/es" }, ...publicas.map((source) => ({ source, destination: `/es${source}` }))] };
   },
+  // Cabeceras de seguridad. Nadie puede meter la web en un iframe (evita el clickjacking del panel), salvo
+  // /widget/agenda, que está hecho para insertarse en otras webs.
+  async headers() {
+    const comunes = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      // Portapapeles: «Pegar imagen» en el panel y copiar textos. Lo demás, apagado.
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), clipboard-read=(self), clipboard-write=(self)" },
+    ];
+    return [
+      { source: "/((?!widget/agenda).*)", headers: [...comunes, { key: "X-Frame-Options", value: "SAMEORIGIN" }, { key: "Content-Security-Policy", value: "frame-ancestors 'self'" }] },
+      { source: "/widget/agenda", headers: comunes },
+      { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "private, no-store" }] },
+    ];
+  },
   async redirects() {
     return [
       { source: "/es", destination: "/", permanent: true },

@@ -2,7 +2,8 @@ import { tokenValido } from "@/lib/metricas/informes";
 import { informeOrganizador } from "@/lib/metricas/organizador";
 
 // Los datos del informe de un organizador en CSV (Excel, LibreOffice, Google Sheets). Mismo enlace secreto.
-const celda = (v: string | number) => (typeof v === "number" ? String(v) : `"${v.replace(/"/g, '""')}"`);
+// Un texto que empiece por = + - @ lo interpretaría Excel como fórmula: se antepone un apóstrofo
+const celda = (v: string | number) => (typeof v === "number" ? String(v) : `"${(/^[=+\-@\t\r]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`);
 
 export async function GET(_req: Request, ctx: RouteContext<"/informe/[organizador]/[token]/csv">) {
   const { organizador, token } = await ctx.params;
