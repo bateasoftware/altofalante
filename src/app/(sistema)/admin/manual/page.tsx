@@ -150,25 +150,37 @@ async function Contenido() {
       </Seccion>
 
       <Seccion id="instagram" titulo="Instagram">
-        <p>Semana tipo (como mucho una publicación al día en el feed; cada plan, como mucho dos veces):</p>
+        <p>
+          Semana tipo. Publicación = carrusel en el perfil (varias imágenes, se queda para siempre). Historia = una imagen que dura 24 horas; se pueden subir
+          varias seguidas. Todo se prepara la víspera con «Para el: Mañana» y se deja programado (ver «Programar»).
+        </p>
         <Lista
           items={[
-            ["Lunes", "Carrusel «Próximos 7 días» (o «Inscripciones que cierran» si hay varias)."],
-            ["Miércoles", "Un carrusel temático, alternando cada semana: «Con niños», «Gratis», «Navidad» (en diciembre) o un concello (Baiona, Nigrán, Gondomar, Vigo, Pontevedra…). Menciona en el texto (@) a ese concello o a los organizadores para que lo compartan."],
-            ["Jueves por la tarde", "Carrusel «Plan de finde». Es la que más se comparte."],
-            ["Cada día (o los que puedas)", "«Historias de hoy»: una historia por plan, con el sticker de enlace a su ficha. Es lo que más visitas trae a la web."],
+            ["Domingo por la tarde", "Programa la publicación del lunes («Próximos 7 días», para el lunes, a las 9:00) y las historias del lunes."],
+            ["Lunes", "Programa las historias del martes."],
+            [
+              "Martes",
+              "Programa la publicación del miércoles (a las 13:00) con un tema, alternando cada semana: «Con niños», «Gratis», «Navidad» (en diciembre) o un concello. Menciona (@) a ese concello o a los organizadores. Y las historias del miércoles.",
+            ],
+            ["Miércoles", "Programa la publicación del jueves (a las 19:00): «Plan de finde», la que más se comparte. Y las historias del jueves."],
+            ["Jueves, viernes y sábado", "Programa las historias del día siguiente. Las de sábado y domingo son las que más se ven."],
             ["Una vez al mes", "Una historia pidiendo eventos: «¿Organizas algo? Mándanos el cartel por WhatsApp»."],
           ]}
         />
         <Lista
           items={[
-            ["Cuándo", "La semana tipo de arriba. «Inscripciones que cierran» enseña las que acaban en los próximos 7 días: muy útil para familias."],
-            ["Temas", "Debajo del tipo: «Con niños», «Gratis» (solo si el precio lo dice), «Navidad» o un concello (con el número de planes de cada uno). Cambian el título de la portada, el texto y las etiquetas."],
+            ["Para el día", "«Hoy», «Mañana» o uno de los próximos días: todo (planes, imágenes y texto) se calcula como si fuera ese día."],
+            ["Inscripciones que cierran", "Las que acaban en los 7 días siguientes. Úsala el lunes en vez de «Próximos 7 días» si hay varias: muy útil para familias."],
+            ["Temas", "«Con niños», «Gratis» (solo si el precio lo dice), «Navidad» o un concello (con el número de planes de cada uno). Cambian el título de la portada, el texto y las etiquetas."],
             [
-              "Historias de hoy",
-              "Portada y una historia por plan (hasta 8). Guárdalas en Fotos, súbelas a historias y en cada una pon el sticker «Enlace» (icono de stickers) con su dirección: botón «Copiar enlace» de cada plan. Colócalo en el hueco bajo «Toca el enlace». En la portada, el enlace de la web.",
+              "Historias del día",
+              "Portada y una historia por plan (hasta 8). Cada historia es una imagen: súbelas todas a la vez (Instagram las pone seguidas). En cada una, sticker «Enlace» con su dirección: botón «Copiar enlace» de cada plan (enlace a su ficha). En la portada, altofalante.es/?de=ig-historia. Colócalo en el hueco bajo «Toca el enlace».",
             ],
-            ["Enlace de la bio", "La página dice qué enlace poner en la bio para cada publicación (por ejemplo altofalante.es/finde?de=ig-bio). Si no lo cambias, deja altofalante.es/finde?de=ig-bio."],
+            [
+              "Programar",
+              "Hace falta cuenta profesional (Creador o Empresa, gratis, en Configuración → Tipo de cuenta). Publicaciones: en la app, al final de la pantalla de publicar, «Programar» (o desde Meta Business Suite). Historias: la app no deja programarlas; se hace en Meta Business Suite (app o business.facebook.com) → Crear historia → Programar. Una historia programada a las 0:00 dura hasta las 23:59. Si al programar no aparece el sticker de enlace, súbelas esa mañana desde la app.",
+            ],
+            ["Enlace de la bio", "Siempre el mismo: altofalante.es/?de=ig-bio (la portada; la marca solo sirve para contar las visitas que llegan desde ahí)."],
             ["Medir", "Los enlaces llevan una marca (?de=ig-historia, ?de=ig-bio) y Estadísticas cuenta las llegadas desde Instagram. Mira cada semana qué tipo trae más visitas y haz más de ese."],
             ["Qué entra", "Hasta 18 planes (Instagram admite 20 imágenes: portada, planes y cierre). Si hay más, primero los promocionados y los destacados. Mucha gente no pasa de las primeras diapositivas: si sale muy largo, quita los menos interesantes. «Quitar» saca uno y entra el siguiente."],
             ["Cartel o ilustración", "Sale el mismo cartel que en la web (los importadores nunca traen imágenes: si hay cartel, lo mandó el organizador o lo pusiste tú). Sin cartel, la ilustración de su categoría."],

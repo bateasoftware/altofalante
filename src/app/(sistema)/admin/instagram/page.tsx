@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { exigirAdmin } from "@/lib/admin/sesion";
 import { todosLosEventos } from "@/lib/eventos";
-import { capitalizar, fechaHoraGalicia, hora, primerInicio } from "@/lib/fechas";
+import { capitalizar, fechaHoraGalicia, hora, primerInicio, sumarDias } from "@/lib/fechas";
 import { tituloEn } from "@/lib/i18n/contenido";
 import { esIdioma, type Idioma } from "@/lib/i18n/idiomas";
 import {
@@ -16,7 +16,6 @@ import {
   leerFiltro,
   MAX_HISTORIAS,
   MAX_PLANES,
-  paginaWeb,
   pasaFiltro,
   rangoPublicacion,
   textoHistorias,
@@ -42,7 +41,7 @@ export default function Instagram({ searchParams }: PageProps<"/admin/instagram"
   );
 }
 
-const NOMBRE_TIPO: Record<TipoPublicacion, string> = { finde: "Plan de finde", semana: "Próximos 7 días", inscripciones: "Inscripciones que cierran", hoy: "Historias de hoy" };
+const NOMBRE_TIPO: Record<TipoPublicacion, string> = { finde: "Plan de finde", semana: "Próximos 7 días", inscripciones: "Inscripciones que cierran", hoy: "Historias del día" };
 const NOMBRE_FILTRO: Record<string, string> = { "": "Todo", ninos: "Con niños", gratis: "Gratis", navidad: "Navidad" };
 
 async function Contenido({ searchParams }: Pick<PageProps<"/admin/instagram">, "searchParams">) {
@@ -54,7 +53,10 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/instagram">, "
   const lang: Idioma = esIdioma(uno("lang")) ? (uno("lang") as Idioma) : "es";
   const quitar = uno("quitar").split(",").filter(Boolean);
   const filtro: Filtro = tipo === "inscripciones" ? "" : leerFiltro(uno("filtro"));
-  const hoy = fechaHoraGalicia().slice(0, 10);
+  // El día para el que se prepara: hoy o uno de los próximos 6, para dejarlo programado la víspera
+  const hoyReal = fechaHoraGalicia().slice(0, 10);
+  const dias = Array.from({ length: 7 }, (_, i) => sumarDias(hoyReal, i));
+  const hoy = dias.includes(uno("dia")) ? uno("dia") : hoyReal;
   const historia = esHistoria(tipo);
   const max = historia ? MAX_HISTORIAS : MAX_PLANES;
 
@@ -74,7 +76,7 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/instagram">, "
   const [desde, hasta] = rangoPublicacion(tipo, hoy);
 
   const enlace = (cambios: Record<string, string>) => {
-    const p = new URLSearchParams({ tipo, lang, filtro, quitar: quitar.join(","), ...cambios });
+    const p = new URLSearchParams({ tipo, lang, filtro, dia: hoy === hoyReal ? "" : hoy, quitar: quitar.join(","), ...cambios });
     for (const [k, v] of [...p]) if (!v) p.delete(k);
     return `/admin/instagram?${p}`;
   };
@@ -115,6 +117,14 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/instagram">, "
           </Link>
         ))}
       </div>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <span className="text-sm text-[var(--gris)]">Para el</span>
+        {dias.map((d, i) => (
+          <Link key={d} href={enlace({ dia: d === hoyReal ? "" : d, quitar: "" })} className={chip(d === hoy)}>
+            {i === 0 ? "Hoy" : i === 1 ? "Mañana" : capitalizar(diaCorto(d, "es"))}
+          </Link>
+        ))}
+      </div>
       {tipo !== "inscripciones" && (
         <div className="mt-2 flex flex-wrap gap-2">
           {(["", "ninos", "gratis", "navidad"] as Filtro[]).map((f) => (
@@ -133,9 +143,10 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/instagram">, "
       <p className="mt-3 text-sm">
         {capitalizar(textoRango(desde, hasta, "es"))}: {lista.length} {lista.length === 1 ? "plan" : "planes"}
         {lista.length > max && ` (caben ${max}: entran primero los promocionados y los destacados)`}.
+        {hoy !== hoyReal && ` Preparado para el ${diaCorto(hoy, "es")}: prográmalo para ese día.`}
         {historia
-          ? " Una historia por plan. En cada una, añade el sticker «Enlace» con su dirección (abajo, «Copiar enlace»)."
-          : ` Enlace de la bio para esta publicación: ${enlaceConOrigen(paginaWeb(tipo, filtro), "ig-bio", lang)}`}
+          ? " Una historia por imagen. En cada una, añade el sticker «Enlace» con su dirección (abajo, «Copiar enlace»; en la portada, el de la web)."
+          : ` Enlace de la bio (siempre el mismo): ${enlaceConOrigen("/", "ig-bio")}`}
       </p>
 
       {dentro.length === 0 ? (
