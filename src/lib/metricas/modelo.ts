@@ -17,8 +17,45 @@ export const NOMBRE_TIPO: Record<TipoMetrica, string> = {
   compartir: "Compartieron",
 };
 
-/** Por qué se agrega cada contador */
-export type Ambito = "total" | "evento" | "organizador" | "concello" | "categoria" | "segmento";
+/**
+ * Por qué se agrega cada contador. `origen`: llegadas a la web desde fuera (clave = origen, tipo «vista»);
+ * `origen-evento`: las que llegaron directamente a la ficha de un evento (clave = «origen/slug»).
+ */
+export type Ambito = "total" | "evento" | "organizador" | "concello" | "categoria" | "segmento" | "origen" | "origen-evento";
+
+/**
+ * De dónde llega una visita. `ig-historia` e `ig-bio` van en los enlaces que preparamos (`?de=…`);
+ * `instagram` y `facebook` salen de la página anterior cuando no traen marca (enlaces de otros, mensajes…).
+ */
+export const ORIGENES = {
+  "ig-historia": "Instagram · historias",
+  "ig-bio": "Instagram · enlace de la bio",
+  instagram: "Instagram · otros enlaces",
+  facebook: "Facebook",
+} as const;
+export type Origen = keyof typeof ORIGENES;
+export const esOrigen = (v: unknown): v is Origen => typeof v === "string" && Object.hasOwn(ORIGENES, v);
+
+/** Origen de una visita: la marca `?de=` si es una de las nuestras; si no, la web anterior (Instagram o Facebook) */
+export function origenDe(de: string | null, referente: string): Origen | null {
+  if (esOrigen(de)) return de;
+  let host = "";
+  try {
+    host = new URL(referente).hostname;
+  } catch {
+    return null;
+  }
+  if (/(^|\.)instagram\.com$/.test(host)) return "instagram";
+  if (/(^|\.)(facebook\.com|fb\.com|fb\.me)$/.test(host)) return "facebook";
+  return null;
+}
+
+/** Filas de una llegada desde fuera (y, si fue directamente a una ficha, también para ese evento) */
+export function filasDeLlegada(origen: Origen, slug: string | null, dia: string): Fila[] {
+  const filas: Fila[] = [{ dia, ambito: "origen", clave: origen, tipo: "vista", n: 1 }];
+  if (slug) filas.push({ dia, ambito: "origen-evento", clave: `${origen}/${slug}`, tipo: "vista", n: 1 });
+  return filas;
+}
 
 /** Una fila de contador: (día, ámbito, clave, tipo) → n */
 export type Fila = { dia: string; ambito: Ambito; clave: string; tipo: TipoMetrica; n: number };

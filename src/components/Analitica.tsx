@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import Script from "next/script";
 import { useEffect } from "react";
+import { medirLlegada } from "@/lib/metricas/cliente";
 import { aplicarParametroNoContar, noContar } from "@/lib/metricas/sin-contar";
 
 // Analítica sin cookies ni datos personales (no hace falta banner de consentimiento):
@@ -24,6 +25,8 @@ export default function Analitica() {
   // «?no-contar=1» en la dirección: este dispositivo deja de contar
   useEffect(() => {
     aplicarParametroNoContar();
+    // Visitas que llegan desde Instagram o Facebook (sin cookies: un contador por día)
+    if (!enPanel(location.href)) medirLlegada();
   }, []);
   return (
     <>

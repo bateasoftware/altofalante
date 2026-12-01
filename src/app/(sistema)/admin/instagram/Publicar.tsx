@@ -12,7 +12,7 @@ type Preparadas = { ficheros: File[]; urls: string[] };
  * Lo que sí funciona es el menú Compartir con todas las imágenes: trae «Guardar N imágenes» (a Fotos) e Instagram.
  * Pero Safari solo abre ese menú si se llama justo al pulsar: por eso las imágenes se preparan antes, al abrir la página.
  */
-export default function Publicar({ imagenes, texto: inicial }: { imagenes: Imagen[]; texto: string }) {
+export default function Publicar({ imagenes, texto: inicial, historia = false }: { imagenes: Imagen[]; texto: string; historia?: boolean }) {
   const [texto, setTexto] = useState(inicial);
   const [aviso, setAviso] = useState("");
   const [listas, setListas] = useState<Preparadas | null>(null);
@@ -94,9 +94,9 @@ export default function Publicar({ imagenes, texto: inicial }: { imagenes: Image
             key={i.url}
             src={listas?.urls[k] ?? i.url}
             alt={`Diapositiva ${k + 1}`}
-            width={216}
-            height={270}
-            className="h-[270px] w-[216px] shrink-0 rounded-xl border border-[var(--linea)] bg-[var(--arena)] object-cover"
+            width={historia ? 180 : 216}
+            height={historia ? 320 : 270}
+            className={`${historia ? "h-[320px] w-[180px]" : "h-[270px] w-[216px]"} shrink-0 rounded-xl border border-[var(--linea)] bg-[var(--arena)] object-cover`}
           />
         ))}
       </div>
@@ -112,7 +112,7 @@ export default function Publicar({ imagenes, texto: inicial }: { imagenes: Image
           </button>
         )}
         <button type="button" onClick={copiar} className={`${boton} border border-[var(--linea)] bg-white`}>
-          📋 Copiar texto
+          📋 {historia ? "Copiar enlaces" : "Copiar texto"}
         </button>
         {!listas && !fallo && <span className="text-sm text-[var(--gris)]">Preparando las imágenes…</span>}
         {fallo && <span className="text-sm text-red-700">No se pudieron preparar las imágenes. Recarga la página.</span>}
@@ -122,7 +122,12 @@ export default function Publicar({ imagenes, texto: inicial }: { imagenes: Image
           </span>
         )}
       </div>
-      {puedeCompartir && (
+      {historia ? (
+        <p className="mt-2 text-xs text-[var(--gris)]">
+          Guárdalas en Fotos. En Instagram, nueva historia con la primera; en cada una pulsa el icono de stickers → «Enlace» y pega su dirección (botón «Copiar
+          enlace» de la lista de abajo). Pon el sticker en el hueco que queda bajo «Toca el enlace».
+        </p>
+      ) : puedeCompartir && (
         <p className="mt-2 text-xs text-[var(--gris)]">
           En el iPhone, en el menú elige «Guardar {n} imágenes»: van a Fotos en orden. Luego, en Instagram, nueva publicación, selecciona varias y pega el texto (ya está
           copiado). También puedes elegir Instagram directamente en el menú.
@@ -130,8 +135,12 @@ export default function Publicar({ imagenes, texto: inicial }: { imagenes: Image
       )}
 
       <label className="mt-4 block">
-        <span className="text-sm font-medium">Texto de la publicación</span>
-        <span className="block text-xs text-[var(--gris)]">Puedes retocarlo antes de copiarlo. Instagram admite hasta 2.200 caracteres ({texto.length} ahora).</span>
+        <span className="text-sm font-medium">{historia ? "Enlace de cada historia" : "Texto de la publicación"}</span>
+        <span className="block text-xs text-[var(--gris)]">
+          {historia
+            ? "Llevan la marca ?de=ig-historia: así Estadísticas cuenta cuántas visitas traen las historias."
+            : `Puedes retocarlo antes de copiarlo. Instagram admite hasta 2.200 caracteres (${texto.length} ahora).`}
+        </span>
         <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={14} className="mt-1 w-full rounded-xl border border-[var(--linea)] bg-white px-3 py-2 font-mono text-[13px]" />
       </label>
     </section>

@@ -142,15 +142,34 @@ async function Contenido() {
             ["Tus propias visitas", "Al abrir el panel, ese dispositivo deja de contar (en Vercel Analytics y en las cifras propias). En Estadísticas, «Tus propias visitas» lo muestra y lo cambia. En otros dispositivos, abre una vez altofalante.es/?no-contar=1 (con =0 vuelve a contar). Solo vale hacia delante: lo ya contado en Vercel no se puede quitar. Las visitas con el panel abierto ya no se contaban."],
             ["Visitas por día / semana", "Con 7 o 30 días se ve día a día; con 90 días o un año, por semanas. La última barra, más clara, es hoy o esta semana, aún sin terminar."],
             ["Promocionados y destacados", "Las mismas cifras separadas: para enseñar a un anunciante cuánto más se ve lo promocionado."],
-            ["Informes para organizadores", "Un enlace privado por organizador con sus cifras, para mandárselo. No necesita contraseña, pero no se puede adivinar."],
+            ["Informes para organizadores", "Un enlace privado por organizador con sus cifras, para mandárselo. No necesita contraseña, pero no se puede adivinar. «CSV» descarga sus datos (también desde su propio informe)."],
+            ["Llegadas desde Instagram y Facebook", "Cuántas personas entraron desde un enlace de Instagram o Facebook: historias, enlace de la bio u otros enlaces sin marca. Y a qué fichas llegaron directamente. En el informe de cada organizador sale como «Llegaron desde Instagram o Facebook»."],
+            ["Descargar los datos", "Dos CSV del periodo elegido (se abren con Excel o Google Sheets): «Por evento», una fila por evento con todas sus cifras, y «Todo, día a día», cada contador de cada día. Puedes pasárselos a Claude para que los analice."],
           ]}
         />
       </Seccion>
 
       <Seccion id="instagram" titulo="Instagram">
+        <p>Semana tipo (como mucho una publicación al día en el feed; cada plan, como mucho dos veces):</p>
         <Lista
           items={[
-            ["Cuándo", "El jueves por la tarde «Plan de finde»; si quieres, el lunes «Próximos 7 días» e «Inscripciones que cierran» (las que acaban en los próximos 7 días: muy útil para familias)."],
+            ["Lunes", "Carrusel «Próximos 7 días» (o «Inscripciones que cierran» si hay varias)."],
+            ["Miércoles", "Un carrusel temático, alternando cada semana: «Con niños», «Gratis», «Navidad» (en diciembre) o un concello (Baiona, Nigrán, Gondomar, Vigo, Pontevedra…). Menciona en el texto (@) a ese concello o a los organizadores para que lo compartan."],
+            ["Jueves por la tarde", "Carrusel «Plan de finde». Es la que más se comparte."],
+            ["Cada día (o los que puedas)", "«Historias de hoy»: una historia por plan, con el sticker de enlace a su ficha. Es lo que más visitas trae a la web."],
+            ["Una vez al mes", "Una historia pidiendo eventos: «¿Organizas algo? Mándanos el cartel por WhatsApp»."],
+          ]}
+        />
+        <Lista
+          items={[
+            ["Cuándo", "La semana tipo de arriba. «Inscripciones que cierran» enseña las que acaban en los próximos 7 días: muy útil para familias."],
+            ["Temas", "Debajo del tipo: «Con niños», «Gratis» (solo si el precio lo dice), «Navidad» o un concello (con el número de planes de cada uno). Cambian el título de la portada, el texto y las etiquetas."],
+            [
+              "Historias de hoy",
+              "Portada y una historia por plan (hasta 8). Guárdalas en Fotos, súbelas a historias y en cada una pon el sticker «Enlace» (icono de stickers) con su dirección: botón «Copiar enlace» de cada plan. Colócalo en el hueco bajo «Toca el enlace». En la portada, el enlace de la web.",
+            ],
+            ["Enlace de la bio", "La página dice qué enlace poner en la bio para cada publicación (por ejemplo altofalante.es/finde?de=ig-bio). Si no lo cambias, deja altofalante.es/finde?de=ig-bio."],
+            ["Medir", "Los enlaces llevan una marca (?de=ig-historia, ?de=ig-bio) y Estadísticas cuenta las llegadas desde Instagram. Mira cada semana qué tipo trae más visitas y haz más de ese."],
             ["Qué entra", "Hasta 18 planes (Instagram admite 20 imágenes: portada, planes y cierre). Si hay más, primero los promocionados y los destacados. Mucha gente no pasa de las primeras diapositivas: si sale muy largo, quita los menos interesantes. «Quitar» saca uno y entra el siguiente."],
             ["Cartel o ilustración", "Sale el mismo cartel que en la web (los importadores nunca traen imágenes: si hay cartel, lo mandó el organizador o lo pusiste tú). Sin cartel, la ilustración de su categoría."],
             ["Publicar", "En el iPhone, «Guardar en Fotos o compartir» copia el texto y abre el menú: elige «Guardar N imágenes» (van a Fotos, en orden) o Instagram directamente. En el ordenador, «Descargar». Al cambiar a gallego cambian las imágenes y el texto."],

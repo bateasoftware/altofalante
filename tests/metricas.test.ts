@@ -137,3 +137,40 @@ describe("no contar mis visitas", () => {
     assert.equal(noContar(), false);
   });
 });
+
+import { filasDeLlegada, origenDe } from "../src/lib/metricas/modelo";
+import { leerPeticion as leer } from "../src/lib/metricas/peticion";
+import { csv } from "../src/lib/csv";
+
+describe("llegadas desde redes", () => {
+  test("origen: la marca de nuestros enlaces o la página anterior", () => {
+    assert.equal(origenDe("ig-historia", ""), "ig-historia");
+    assert.equal(origenDe("ig-bio", "https://l.instagram.com/"), "ig-bio");
+    assert.equal(origenDe(null, "https://l.instagram.com/?u=x"), "instagram");
+    assert.equal(origenDe("cualquiera", "https://m.facebook.com/"), "facebook");
+    assert.equal(origenDe(null, "https://www.google.com/"), null);
+    assert.equal(origenDe(null, ""), null);
+    assert.equal(origenDe(null, "https://instagram.com.malo.example/"), null);
+  });
+
+  test("filas: la llegada y, si fue a una ficha, también para ese evento", () => {
+    assert.deepEqual(filasDeLlegada("ig-historia", "magosto-2026", "2026-12-03"), [
+      { dia: "2026-12-03", ambito: "origen", clave: "ig-historia", tipo: "vista", n: 1 },
+      { dia: "2026-12-03", ambito: "origen-evento", clave: "ig-historia/magosto-2026", tipo: "vista", n: 1 },
+    ]);
+    assert.equal(filasDeLlegada("facebook", null, "2026-12-03").length, 1);
+  });
+
+  test("la petición acepta una llegada sola y descarta orígenes desconocidos", () => {
+    const cab = new Headers({ "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15", origin: "https://altofalante.es", host: "altofalante.es" });
+    assert.deepEqual(leer(cab, '{"e":[],"l":["ig-historia","magosto-2026"]}'), { pares: [], llegada: { origen: "ig-historia", slug: "magosto-2026" } });
+    assert.deepEqual(leer(cab, '{"e":[],"l":["ig-bio","../x"]}'), { pares: [], llegada: { origen: "ig-bio", slug: null } });
+    assert.deepEqual(leer(cab, '{"e":[],"l":["tiktok",""]}'), { estado: 204 });
+  });
+});
+
+describe("csv", () => {
+  test("separado por punto y coma, con BOM y sin fórmulas", () => {
+    assert.equal(csv([["a", 1], ["=SUMA(A1)", 'di "hola"']]), '﻿"a";1\r\n"\'=SUMA(A1)";"di ""hola"""\r\n');
+  });
+});

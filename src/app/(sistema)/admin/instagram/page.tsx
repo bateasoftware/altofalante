@@ -6,7 +6,31 @@ import { todosLosEventos } from "@/lib/eventos";
 import { capitalizar, fechaHoraGalicia, hora, primerInicio } from "@/lib/fechas";
 import { tituloEn } from "@/lib/i18n/contenido";
 import { esIdioma, type Idioma } from "@/lib/i18n/idiomas";
-import { candidatos, CUENTA_INSTAGRAM, diaCorto, elegir, MAX_PLANES, rangoPublicacion, textoPublicacion, textoRango, TIPOS_PUBLICACION, URL_INSTAGRAM, usarCartel, type Plan, type TipoPublicacion } from "@/lib/instagram";
+import {
+  candidatos,
+  CUENTA_INSTAGRAM,
+  diaCorto,
+  elegir,
+  enlaceConOrigen,
+  esHistoria,
+  leerFiltro,
+  MAX_HISTORIAS,
+  MAX_PLANES,
+  paginaWeb,
+  pasaFiltro,
+  rangoPublicacion,
+  textoHistorias,
+  textoPublicacion,
+  textoRango,
+  TIPOS_PUBLICACION,
+  URL_INSTAGRAM,
+  usarCartel,
+  type Filtro,
+  type Plan,
+  type TipoPublicacion,
+} from "@/lib/instagram";
+import { slugConcello } from "@/lib/slug";
+import CopiarEnlace from "../estadisticas/CopiarEnlace";
 import { realce } from "@/lib/realce";
 import Publicar from "./Publicar";
 
@@ -18,7 +42,8 @@ export default function Instagram({ searchParams }: PageProps<"/admin/instagram"
   );
 }
 
-const NOMBRE_TIPO: Record<TipoPublicacion, string> = { finde: "Plan de finde", semana: "Próximos 7 días", inscripciones: "Inscripciones que cierran" };
+const NOMBRE_TIPO: Record<TipoPublicacion, string> = { finde: "Plan de finde", semana: "Próximos 7 días", inscripciones: "Inscripciones que cierran", hoy: "Historias de hoy" };
+const NOMBRE_FILTRO: Record<string, string> = { "": "Todo", ninos: "Con niños", gratis: "Gratis", navidad: "Navidad" };
 
 async function Contenido({ searchParams }: Pick<PageProps<"/admin/instagram">, "searchParams">) {
   await exigirAdmin();
@@ -28,20 +53,34 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/instagram">, "
   const tipo: TipoPublicacion = (TIPOS_PUBLICACION as string[]).includes(uno("tipo")) ? (uno("tipo") as TipoPublicacion) : "finde";
   const lang: Idioma = esIdioma(uno("lang")) ? (uno("lang") as Idioma) : "es";
   const quitar = uno("quitar").split(",").filter(Boolean);
+  const filtro: Filtro = tipo === "inscripciones" ? "" : leerFiltro(uno("filtro"));
   const hoy = fechaHoraGalicia().slice(0, 10);
+  const historia = esHistoria(tipo);
+  const max = historia ? MAX_HISTORIAS : MAX_PLANES;
 
-  const lista = candidatos(await todosLosEventos(), tipo, hoy);
-  const { dentro, fuera } = elegir(lista, hoy, quitar);
-  const texto = textoPublicacion({ tipo, lang, hoy, dentro, total: lista.length });
+  const todos = await todosLosEventos();
+  const sinFiltro = candidatos(todos, tipo, hoy);
+  const lista = sinFiltro.filter((p) => pasaFiltro(p.e, filtro));
+  const { dentro, fuera } = elegir(lista, hoy, quitar, max);
+  // Concellos con algún plan en estas fechas, de más a menos planes
+  const porConcello = new Map<string, { nombre: string; n: number }>();
+  for (const p of sinFiltro) {
+    const c = slugConcello(p.e.concello);
+    porConcello.set(c, { nombre: p.e.concello, n: (porConcello.get(c)?.n ?? 0) + 1 });
+  }
+  const concellos = [...porConcello].sort((a, b) => b[1].n - a[1].n || a[1].nombre.localeCompare(b[1].nombre));
+  const nombreConcello = filtro.startsWith("c:") ? porConcello.get(filtro.slice(2))?.nombre : undefined;
+  const texto = historia ? textoHistorias({ lang, dentro }) : textoPublicacion({ tipo, lang, hoy, dentro, total: lista.length, filtro, nombreConcello });
   const [desde, hasta] = rangoPublicacion(tipo, hoy);
 
   const enlace = (cambios: Record<string, string>) => {
-    const p = new URLSearchParams({ tipo, lang, quitar: quitar.join(","), ...cambios });
+    const p = new URLSearchParams({ tipo, lang, filtro, quitar: quitar.join(","), ...cambios });
     for (const [k, v] of [...p]) if (!v) p.delete(k);
     return `/admin/instagram?${p}`;
   };
-  const base = new URLSearchParams({ tipo, lang, hoy, slugs: dentro.map((p) => p.e.slug).join(",") });
-  const imagenes = Array.from({ length: dentro.length + 2 }, (_, i) => ({
+  const base = new URLSearchParams({ tipo, lang, hoy, filtro, slugs: dentro.map((p) => p.e.slug).join(",") });
+  if (!filtro) base.delete("filtro");
+  const imagenes = Array.from({ length: dentro.length + (historia ? 1 : 2) }, (_, i) => ({
     url: `/admin/instagram/imagen?${base}&i=${i}`,
     nombre: `altofalante-${tipo}-${hoy}-${String(i + 1).padStart(2, "0")}.png`,
   }));
@@ -56,7 +95,11 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/instagram">, "
         <a href={URL_INSTAGRAM} target="_blank" rel="noopener" className="underline">
           @{CUENTA_INSTAGRAM}
         </a>
-        . Descarga las imágenes (o compártelas desde el móvil), copia el texto y publícalo desde la app.
+        . Descarga las imágenes (o compártelas desde el móvil), copia el texto y publícalo desde la app. Paso a paso y calendario de la semana en el{" "}
+        <Link href="/admin/manual#instagram" className="underline">
+          manual
+        </Link>
+        .
       </p>
 
       <div className="mt-5 flex flex-wrap gap-2">
@@ -72,9 +115,27 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/instagram">, "
           </Link>
         ))}
       </div>
+      {tipo !== "inscripciones" && (
+        <div className="mt-2 flex flex-wrap gap-2">
+          {(["", "ninos", "gratis", "navidad"] as Filtro[]).map((f) => (
+            <Link key={f || "todo"} href={enlace({ filtro: f, quitar: "" })} className={chip(f === filtro)}>
+              {NOMBRE_FILTRO[f]}
+            </Link>
+          ))}
+          <span className="mx-1 self-center text-[var(--linea)]">|</span>
+          {concellos.map(([slug, c]) => (
+            <Link key={slug} href={enlace({ filtro: `c:${slug}`, quitar: "" })} className={chip(filtro === `c:${slug}`)}>
+              {c.nombre} <span className="text-xs opacity-70">{c.n}</span>
+            </Link>
+          ))}
+        </div>
+      )}
       <p className="mt-3 text-sm">
         {capitalizar(textoRango(desde, hasta, "es"))}: {lista.length} {lista.length === 1 ? "plan" : "planes"}
-        {lista.length > MAX_PLANES && ` (caben ${MAX_PLANES}: entran primero los promocionados y los destacados)`}.
+        {lista.length > max && ` (caben ${max}: entran primero los promocionados y los destacados)`}.
+        {historia
+          ? " Una historia por plan. En cada una, añade el sticker «Enlace» con su dirección (abajo, «Copiar enlace»)."
+          : ` Enlace de la bio para esta publicación: ${enlaceConOrigen(paginaWeb(tipo, filtro), "ig-bio", lang)}`}
       </p>
 
       {dentro.length === 0 ? (
@@ -82,9 +143,17 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/instagram">, "
       ) : (
         <>
           {/* La clave cambia con el tipo, el idioma y los planes: así el texto (que se puede editar) se rehace en gallego, etc. */}
-          <Publicar key={base.toString()} imagenes={imagenes} texto={texto} />
-          <h2 className="mt-8 font-display text-xl">Planes del carrusel ({dentro.length})</h2>
-          <Lista planes={dentro} hoy={hoy} lang={lang} accion={(p) => ({ texto: "Quitar", href: enlace({ quitar: [...quitar, p.e.slug].join(",") }) })} />
+          <Publicar key={base.toString()} imagenes={imagenes} texto={texto} historia={historia} />
+          <h2 className="mt-8 font-display text-xl">
+            {historia ? "Planes de las historias" : "Planes del carrusel"} ({dentro.length})
+          </h2>
+          <Lista
+            planes={dentro}
+            hoy={hoy}
+            lang={lang}
+            enlaceHistoria={historia}
+            accion={(p) => ({ texto: "Quitar", href: enlace({ quitar: [...quitar, p.e.slug].join(",") }) })}
+          />
         </>
       )}
       {fuera.length > 0 && (
@@ -103,7 +172,19 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/instagram">, "
   );
 }
 
-function Lista({ planes, hoy, lang, accion }: { planes: Plan[]; hoy: string; lang: Idioma; accion: (p: Plan) => { texto: string; href: string } | null }) {
+function Lista({
+  planes,
+  hoy,
+  lang,
+  accion,
+  enlaceHistoria = false,
+}: {
+  planes: Plan[];
+  hoy: string;
+  lang: Idioma;
+  accion: (p: Plan) => { texto: string; href: string } | null;
+  enlaceHistoria?: boolean;
+}) {
   return (
     <ul className="mt-3 divide-y divide-[var(--linea)] rounded-2xl border border-[var(--linea)] bg-white">
       {planes.map((p) => {
@@ -124,6 +205,7 @@ function Lista({ planes, hoy, lang, accion }: { planes: Plan[]; hoy: string; lan
             <Link href={`/evento/${p.e.slug}`} target="_blank" className="shrink-0 text-[var(--gris)] underline">
               Ver
             </Link>
+            {enlaceHistoria && <CopiarEnlace url={enlaceConOrigen(`/evento/${p.e.slug}`, "ig-historia", lang)} />}
             {a && (
               <Link href={a.href} scroll={false} className="shrink-0 font-medium text-[var(--mar)] underline">
                 {a.texto}

@@ -28,6 +28,7 @@ async function Contenido({ params }: Pick<PageProps<"/informe/[organizador]/[tok
   const inf = await informeOrganizador(organizador);
   if (!inf) notFound();
   const t = inf.total;
+  const redes = inf.eventos.reduce((n, x) => n + x.redes, 0);
   const hoy = fechaHoraGalicia().slice(0, 10);
   const frases = inf.eventos.filter((x) => x.t.vista || x.t.impresion).map((x) => fraseInforme(x.evento.titulo, x.t));
 
@@ -48,6 +49,7 @@ async function Contenido({ params }: Pick<PageProps<"/informe/[organizador]/[tok
         <Cifra titulo="Pidieron cómo llegar" valor={formato(t["como-llegar"])} />
         <Cifra titulo="Lo añadieron al calendario" valor={formato(t.calendario)} />
         <Cifra titulo="Lo compartieron" valor={formato(t.compartir)} />
+        {redes > 0 && <Cifra titulo="Llegaron desde Instagram o Facebook" valor={formato(redes)} />}
       </div>
 
       {frases.length > 0 && (

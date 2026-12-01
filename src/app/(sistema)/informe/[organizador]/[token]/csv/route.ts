@@ -1,9 +1,8 @@
 import { tokenValido } from "@/lib/metricas/informes";
+import { csv, respuestaCsv } from "@/lib/csv";
 import { informeOrganizador } from "@/lib/metricas/organizador";
 
 // Los datos del informe de un organizador en CSV (Excel, LibreOffice, Google Sheets). Mismo enlace secreto.
-// Un texto que empiece por = + - @ lo interpretaría Excel como fórmula: se antepone un apóstrofo
-const celda = (v: string | number) => (typeof v === "number" ? String(v) : `"${(/^[=+\-@\t\r]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`);
 
 export async function GET(_req: Request, ctx: RouteContext<"/informe/[organizador]/[token]/csv">) {
   const { organizador, token } = await ctx.params;
@@ -11,8 +10,8 @@ export async function GET(_req: Request, ctx: RouteContext<"/informe/[organizado
   const inf = await informeOrganizador(organizador);
   if (!inf) return new Response("No encontrado", { status: 404 });
   const filas = [
-    ["Evento", "Fecha", "Concello", "Visitas", "Apariciones en la agenda", "Clics desde la agenda", "Cómo llegar", "Calendario", "Inscripción", "Compartido"],
-    ...inf.eventos.map(({ evento: e, t }) => [
+    ["Evento", "Fecha", "Concello", "Visitas", "Apariciones en la agenda", "Clics desde la agenda", "Cómo llegar", "Calendario", "Inscripción", "Compartido", "Visitas desde Instagram o Facebook"],
+    ...inf.eventos.map(({ evento: e, t, redes }) => [
       e.titulo,
       e.sesiones[0]?.inicio.replace("T", " ") ?? "",
       e.concello,
@@ -23,16 +22,8 @@ export async function GET(_req: Request, ctx: RouteContext<"/informe/[organizado
       t.calendario,
       t.inscripcion,
       t.compartir,
+      redes,
     ]),
   ];
-  // BOM para que Excel abra bien las tildes
-  const csv = "﻿" + filas.map((f) => f.map(celda).join(";")).join("\r\n") + "\r\n";
-  return new Response(csv, {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="informe-${organizador}.csv"`,
-      "Cache-Control": "private, no-store",
-      "X-Robots-Tag": "noindex",
-    },
-  });
+  return respuestaCsv(csv(filas), `informe-${organizador}.csv`);
 }

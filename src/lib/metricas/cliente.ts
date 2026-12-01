@@ -1,6 +1,6 @@
 // Envío de métricas desde el navegador: se agrupan y se mandan con sendBeacon (no retrasa nada).
 // Sin cookies ni almacenamiento: solo se evita contar dos veces lo mismo mientras la página sigue abierta.
-import type { TipoMetrica } from "./modelo";
+import { origenDe, type TipoMetrica } from "./modelo";
 import { noContar } from "./sin-contar";
 
 const cola: [TipoMetrica, string][] = [];
@@ -42,4 +42,27 @@ export function medir(tipo: TipoMetrica, slug: string) {
   // Las acciones salen enseguida (suelen llevar a otra página); las impresiones, en grupo
   if (tipo !== "impresion" || cola.length >= 40) enviar();
   else temporizador ??= setTimeout(enviar, 4000);
+}
+
+let llegadaContada = false;
+
+/**
+ * Una vez por página cargada: si se llega desde Instagram o Facebook (marca `?de=` de nuestros enlaces o página anterior),
+ * se cuenta, y la marca se quita de la dirección para que no se copie al compartir.
+ */
+export function medirLlegada() {
+  if (typeof window === "undefined" || llegadaContada) return;
+  llegadaContada = true;
+  const url = new URL(location.href);
+  const de = url.searchParams.get("de");
+  if (de !== null) {
+    url.searchParams.delete("de");
+    history.replaceState(history.state, "", url);
+  }
+  if (navigator.webdriver || noContar()) return;
+  const origen = origenDe(de, document.referrer);
+  if (!origen) return;
+  const slug = /^\/(?:gl\/)?evento\/([a-z0-9-]+)\/?$/.exec(url.pathname)?.[1] ?? "";
+  const cuerpo = JSON.stringify({ e: [], l: [origen, slug] });
+  if (!navigator.sendBeacon?.("/api/m", new Blob([cuerpo], { type: "text/plain" }))) fetch("/api/m", { method: "POST", body: cuerpo, keepalive: true }).catch(() => {});
 }

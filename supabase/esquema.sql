@@ -62,7 +62,7 @@ on conflict (id) do nothing;
 
 -- Métricas propias (vistas de ficha, clics, apariciones en listados, cómo llegar, calendario, inscripción, compartir).
 -- Solo contadores agregados por día: sin IP, sin navegador, sin identificadores (no hace falta banner de cookies).
--- ambito: total | evento | organizador | concello | categoria | segmento (destacado/normal)
+-- ambito: total | evento | organizador | concello | categoria | segmento (destacado/normal) | origen | origen-evento (llegadas desde Instagram/Facebook)
 create table if not exists metricas (
   dia    date   not null,
   ambito text   not null,

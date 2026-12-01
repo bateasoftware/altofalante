@@ -1,0 +1,108 @@
+import { autorizado } from "@/lib/admin/sesion";
+import { CATEGORIAS } from "@/lib/categorias";
+import { csv, respuestaCsv } from "@/lib/csv";
+import { concellos, organizadores, todosLosEventos } from "@/lib/eventos";
+import { fechaHoraGalicia, primerInicio } from "@/lib/fechas";
+import { almacenMetricas } from "@/lib/metricas/almacen";
+import { ctr, desdeHace, ranking } from "@/lib/metricas/informes";
+import { ORIGENES, esOrigen, NOMBRE_TIPO, type Fila } from "@/lib/metricas/modelo";
+import { realce } from "@/lib/realce";
+import type { Categoria } from "@/lib/tipos";
+
+// GET /admin/estadisticas/csv?p=30&formato=eventos|diario — las estadísticas para analizarlas fuera (Excel, Sheets…).
+//  - eventos: una fila por evento con todas sus cifras del periodo (para ver qué funciona y para empresas).
+//  - diario: todos los contadores día a día, en formato largo (día, ámbito, clave, nombre, tipo, cantidad).
+// Solo con sesión del panel.
+
+export async function GET(req: Request) {
+  if (!(await autorizado())) return new Response("No autorizado", { status: 401 });
+  const q = new URL(req.url).searchParams;
+  const dias = Math.min(3650, Math.max(1, Number(q.get("p")) || 30));
+  const formato = q.get("formato") === "diario" ? "diario" : "eventos";
+  const hoy = fechaHoraGalicia().slice(0, 10);
+  const desde = desdeHace(hoy, dias);
+  const metricas = almacenMetricas();
+  const filas: Fila[] = metricas ? await metricas.leer(desde) : [];
+
+  const eventos = new Map((await todosLosEventos()).map((e) => [e.slug, e]));
+  const nombre: Record<string, Map<string, string>> = {
+    evento: new Map([...eventos].map(([s, e]) => [s, e.titulo])),
+    concello: new Map((await concellos()).map((c) => [c.slug, c.nombre])),
+    organizador: new Map((await organizadores()).map((o) => [o.slug, o.nombre])),
+    categoria: new Map(Object.entries(CATEGORIAS).map(([k, c]) => [k, c.nombre])),
+    origen: new Map(Object.entries(ORIGENES)),
+  };
+  const archivo = `altofalante-${formato}-${desde}-a-${hoy}.csv`;
+
+  if (formato === "diario") {
+    const nombreDe = (f: Fila) => {
+      if (f.ambito === "origen-evento") {
+        const [o, slug] = f.clave.split("/");
+        return `${esOrigen(o) ? ORIGENES[o] : o} → ${eventos.get(slug)?.titulo ?? slug}`;
+      }
+      return nombre[f.ambito]?.get(f.clave) ?? f.clave;
+    };
+    const filasCsv = [...filas]
+      .sort((a, b) => a.dia.localeCompare(b.dia) || a.ambito.localeCompare(b.ambito) || a.clave.localeCompare(b.clave) || a.tipo.localeCompare(b.tipo))
+      .map((f) => [f.dia, f.ambito, f.clave, nombreDe(f), NOMBRE_TIPO[f.tipo] ?? f.tipo, f.n]);
+    return respuestaCsv(csv([["Día", "Ámbito", "Clave", "Nombre", "Qué", "Cantidad"], ...filasCsv]), archivo);
+  }
+
+  // Llegadas directas a cada ficha desde Instagram / Facebook
+  const llegadas = new Map<string, { ig: number; fb: number }>();
+  for (const f of filas) {
+    if (f.ambito !== "origen-evento") continue;
+    const [o, slug] = f.clave.split("/");
+    const x = llegadas.get(slug) ?? { ig: 0, fb: 0 };
+    if (o === "facebook") x.fb += f.n;
+    else x.ig += f.n;
+    llegadas.set(slug, x);
+  }
+  const porEvento = ranking(filas, "evento");
+  const filasCsv = porEvento.map(({ clave, t }) => {
+    const e = eventos.get(clave);
+    const r = e ? (realce(e, hoy) ?? "normal") : "";
+    const c = ctr(t, 1);
+    return [
+      e?.titulo ?? `${clave} (ya no publicado)`,
+      clave,
+      e ? primerInicio(e).replace("T", " ") : "",
+      e?.concello ?? "",
+      e?.organizadores.join(", ") ?? "",
+      e?.categorias.map((k) => CATEGORIAS[k as Categoria]?.nombre ?? k).join(", ") ?? "",
+      r,
+      e?.cartel ? "sí" : e ? "no" : "",
+      t.vista,
+      t.impresion,
+      t.clic,
+      c === null ? "" : String(c).replace(".", ","),
+      t["como-llegar"],
+      t.calendario,
+      t.inscripcion,
+      t.compartir,
+      llegadas.get(clave)?.ig ?? 0,
+      llegadas.get(clave)?.fb ?? 0,
+    ];
+  });
+  const cabecera = [
+    "Evento",
+    "Slug",
+    "Fecha",
+    "Concello",
+    "Organizadores",
+    "Categorías",
+    "Realce hoy",
+    "Con cartel",
+    "Visitas a la ficha",
+    "Apariciones en listados",
+    "Clics desde listados",
+    "% clics",
+    "Cómo llegar",
+    "Calendario",
+    "Inscripción",
+    "Compartido",
+    "Llegadas desde Instagram",
+    "Llegadas desde Facebook",
+  ];
+  return respuestaCsv(csv([cabecera, ...filasCsv]), archivo);
+}

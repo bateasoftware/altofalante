@@ -8,7 +8,7 @@ import { concellos, organizadores, todosLosEventos } from "@/lib/eventos";
 import { fechaCorta, fechaHoraGalicia } from "@/lib/fechas";
 import { almacenMetricas } from "@/lib/metricas/almacen";
 import { comparativaDestacados, ctr, desdeHace, evolucion, ranking, tokenInforme, totales, type Totales } from "@/lib/metricas/informes";
-import { NOMBRE_TIPO, type Fila } from "@/lib/metricas/modelo";
+import { NOMBRE_TIPO, ORIGENES, esOrigen, type Fila } from "@/lib/metricas/modelo";
 import type { Categoria } from "@/lib/tipos";
 import ControlNoContar from "./ControlNoContar";
 import CopiarEnlace from "./CopiarEnlace";
@@ -69,6 +69,16 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/estadisticas">
   const mejor = conDatos.reduce<(typeof evo.puntos)[number] | null>((m, p) => (!m || p.valor > m.valor ? p : m), null);
   const media = evo.puntos.length ? Math.round((t.vista / evo.puntos.length) * 10) / 10 : 0;
   const { promocionado, destacado, normal } = comparativaDestacados(periodo);
+  // Llegadas desde redes: por origen, y las fichas a las que más gente llegó directamente
+  const porOrigen = ranking(periodo, "origen");
+  const llegadasRedes = porOrigen.reduce((n, r) => n + r.t.vista, 0);
+  const fichasDesdeRedes = [
+    ...periodo
+      .filter((f) => f.ambito === "origen-evento")
+      .reduce((m, f) => m.set(f.clave.split("/")[1], (m.get(f.clave.split("/")[1]) ?? 0) + f.n), new Map<string, number>()),
+  ]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10);
 
   return (
     <>
@@ -140,6 +150,62 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/estadisticas">
         </div>
       </section>
 
+      <section className="mt-8" id="redes">
+        <h2 className="font-display text-xl">Llegadas desde Instagram y Facebook</h2>
+        <p className="mt-1 text-sm text-[var(--gris)]">
+          Personas que entraron en la web desde un enlace de Instagram o Facebook. Las historias y el enlace de la bio se distinguen por la marca que pone el
+          panel de Instagram (<code>?de=ig-historia</code>, <code>?de=ig-bio</code>); «otros enlaces» son los que llegan sin marca.
+        </p>
+        {!llegadasRedes ? (
+          <p className="mt-2 text-sm text-[var(--gris)]">Sin llegadas todavía en este periodo.</p>
+        ) : (
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <ul className="divide-y divide-[var(--linea)] rounded-2xl border border-[var(--linea)] bg-white text-sm">
+              {porOrigen.map((r) => (
+                <li key={r.clave} className="flex justify-between gap-3 px-3 py-2">
+                  <span>{esOrigen(r.clave) ? ORIGENES[r.clave] : r.clave}</span>
+                  <span className="font-medium tabular-nums">{formato(r.t.vista)}</span>
+                </li>
+              ))}
+              <li className="flex justify-between gap-3 px-3 py-2 font-medium">
+                <span>Total</span>
+                <span className="tabular-nums">{formato(llegadasRedes)}</span>
+              </li>
+            </ul>
+            <div className="rounded-2xl border border-[var(--linea)] bg-white text-sm">
+              <p className="px-3 pt-2 text-xs text-[var(--gris)]">Fichas a las que llegaron directamente</p>
+              <ul className="divide-y divide-[var(--linea)]">
+                {fichasDesdeRedes.length ? (
+                  fichasDesdeRedes.map(([slug, n]) => (
+                    <li key={slug} className="flex justify-between gap-3 px-3 py-2">
+                      <span className="truncate">{eventos.get(slug)?.titulo ?? slug}</span>
+                      <span className="font-medium tabular-nums">{formato(n)}</span>
+                    </li>
+                  ))
+                ) : (
+                  <li className="px-3 py-2 text-[var(--gris)]">Todas llegaron a otras páginas (portada, finde…).</li>
+                )}
+              </ul>
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section className="mt-8">
+        <h2 className="font-display text-xl">Descargar los datos</h2>
+        <p className="mt-1 text-sm text-[var(--gris)]">
+          En CSV, se abre con Excel, Numbers o Google Sheets. Son las cifras del periodo elegido arriba. Puedes pasárselos a Claude para analizarlos.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2 text-sm">
+          <a href={`/admin/estadisticas/csv?p=${dias}&formato=eventos`} className="rounded-full bg-[var(--tinta)] px-4 py-2 font-medium text-white">
+            ⬇️ Por evento (una fila cada uno)
+          </a>
+          <a href={`/admin/estadisticas/csv?p=${dias}&formato=diario`} className="rounded-full border border-[var(--linea)] bg-white px-4 py-2 font-medium">
+            ⬇️ Todo, día a día
+          </a>
+        </div>
+      </section>
+
       <Tabla
         titulo="Eventos más vistos"
         filas={topEventos.map((r) => ({ clave: r.clave, nombre: eventos.get(r.clave)?.titulo ?? `${r.clave} (ya no publicado)`, enlace: eventos.has(r.clave) ? `/evento/${r.clave}` : undefined, t: r.t }))}
@@ -203,6 +269,9 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/estadisticas">
                   <Link href={`/informe/${o.slug}/${tokenInforme(o.slug)}`} target="_blank" className="rounded-full border border-[var(--linea)] px-3 py-1 hover:border-[var(--tinta)]">
                     Ver
                   </Link>
+                  <a href={`/informe/${o.slug}/${tokenInforme(o.slug)}/csv`} className="rounded-full border border-[var(--linea)] px-3 py-1 hover:border-[var(--tinta)]">
+                    CSV
+                  </a>
                   <CopiarEnlace ruta={`/informe/${o.slug}/${tokenInforme(o.slug)}`} />
                 </span>
               </li>

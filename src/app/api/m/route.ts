@@ -3,11 +3,12 @@ import { autorizado } from "@/lib/admin/sesion";
 import { todosLosEventos } from "@/lib/eventos";
 import { fechaHoraGalicia } from "@/lib/fechas";
 import { almacenMetricas } from "@/lib/metricas/almacen";
-import { filasDeHits, type Hit } from "@/lib/metricas/modelo";
+import { filasDeHits, filasDeLlegada, type Hit } from "@/lib/metricas/modelo";
 import { leerPeticion } from "@/lib/metricas/peticion";
 
 // POST /api/m — registro de métricas propias (vistas, clics, apariciones en listados…).
 // Cuerpo: {"e": [["vista", "slug-del-evento"], ["impresion", "otro-slug"], …]} (máx. 80), enviado con sendBeacon.
+// Al llegar desde Instagram o Facebook, además "l": ["ig-historia", "slug de la ficha o vacío"].
 // Sin cookies ni datos personales: no se guarda IP, ni navegador, ni identificador; solo contadores por día.
 // Se responde al momento (204) y se escribe después. Sin base de datos configurada, no hace nada.
 
@@ -21,6 +22,7 @@ export async function POST(request: Request) {
   // Las visitas de quien administra no cuentan
   if (await autorizado()) return vacia();
   const validos = r.pares;
+  const llegada = r.llegada;
 
   after(async () => {
     try {
@@ -30,7 +32,11 @@ export async function POST(request: Request) {
         const evento = porSlug.get(slug);
         return evento ? [{ tipo, evento }] : [];
       });
-      await metricas.registrar(filasDeHits(hits, fechaHoraGalicia().slice(0, 10)));
+      const dia = fechaHoraGalicia().slice(0, 10);
+      const filas = filasDeHits(hits, dia);
+      // La llegada a una ficha solo se apunta a ese evento si está publicado
+      if (llegada) filas.push(...filasDeLlegada(llegada.origen, llegada.slug && porSlug.has(llegada.slug) ? llegada.slug : null, dia));
+      await metricas.registrar(filas);
     } catch (err) {
       console.error("[metricas]", (err as Error).message);
     }
