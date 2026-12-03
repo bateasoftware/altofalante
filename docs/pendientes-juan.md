@@ -157,7 +157,8 @@ Cada mañana trae solos los eventos de Cultura de Galicia y de la agenda de Vigo
   - **Cuáles:** Cines da Ramallosa, Biblioteca de Baiona, Mancomunidade de Val Miñor (su web daba error), Turismo Rías Baixas, redes y prensa.
   - **Qué hacer:** corrige la URL en `data/fuentes.json` y pon `"estado": "verificada"`, o pásame la URL buena.
 - [ ] **Completar los lugares** en `/admin/lugares` (botón «Lugares» del panel). Arriba a la derecha salen los sitios que aparecen en eventos y aún no son habituales: «Situar», clic en el mapa donde está (o pega las coordenadas de Google Maps) y «Guardar». Los naranjas del mapa son aproximados: ábrelos y afínalos igual. La primera vez se cargan solos los de `data/lugares.json`.
-- [ ] **Escribir a concellos, asociaciones, ANPAs y clubes.** El guion está en `docs/fuentes.md`. Empieza por https://concellodegondomar.gal/asociacions/culturais/.
+- [ ] **Escribir a concellos, asociaciones, ANPAs y clubes.** El listado está en `privado/contactos-difusion.csv` (solo en tu ordenador, no va a GitHub): 307 contactos, 236 con email, ordenados por prioridad; apunta en `escrito_el` y `respuesta`. El guion y de dónde sale cada lista, en `docs/fuentes.md`. Empieza por los de prioridad alta: concellos y federaciones (pueden reenviarlo a todas sus asociaciones) y los organizadores que ya salen en altofalante.
+  - **Ojo:** manda los correos de uno en uno o en copia oculta (CCO), nunca con todas las direcciones a la vista.
   - **Por qué:** que te manden ellos los carteles es lo que más eventos trae.
   - **Devuélveme:** si alguno tiene un calendario de Google o un ICS: lo añado como fuente automática.
 - [ ] **Revisar las fuentes manuales cuando toque.** `npm run revisar-fuentes` te dice cuáles tocan hoy. Al terminar, márcalas con `npm run revisar-fuentes -- --marcar id1 id2`.

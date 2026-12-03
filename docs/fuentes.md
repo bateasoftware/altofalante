@@ -48,6 +48,18 @@ El objetivo es que cada organizador mande sus carteles sin que se lo pidamos. Pa
 - Página pública `/organizador/<slug>` con todos sus eventos, para que la compartan.
 - Widget "Agenda de la zona" (`/widget`) para webs de concellos, hoteles y asociaciones.
 
+**Listado para escribirles:** `privado/contactos-difusion.csv` (se abre con Numbers o Excel). Está **solo en local**: lleva correos y teléfonos y el repositorio es público, así que `privado/` está en `.gitignore`. Columnas: prioridad, concello, tipo, nombre, email, teléfono, enlace, fuente, si ya sale en altofalante, y dos para ir apuntando (`escrito_el`, `respuesta`).
+
+De dónde sale (diciembre de 2026; repetir cada año):
+
+| Concello | Fuente | Qué trae |
+|---|---|---|
+| Gondomar | [Directorio de asociacións](https://concellodegondomar.gal/asociacions/) (culturais, deportivas, de mulleres) | Nombre, teléfono y email |
+| Pontevedra | [Rexistro de asociacións](https://sede.pontevedra.gal/public/asociacions/asociacions-index.xhtml) de la sede (305; la tabla solo carga en el navegador) | Nombre, tipo y email. Guardadas solo las de Pontevedra con email y que organizan cosas (culturais, veciñais, ANPAs, deportivas, mulleres, xuvenís, recreativas y comercio); fuera asistenciais, ONG, sindicatos y federaciones de fuera |
+| Vigo | [Asociacións en Rede](https://asociacions.vigo.org/listassociations.php) (solo las que crearon su espacio) | Nombre y página, sin email. El registro completo no es público: pedir difusión a Participación Cidadá, FAVEC y FOANPAS |
+| Baiona, Nigrán | No publican directorio | Escribir o llamar al concello (asociacionismo, cultura) para que lo reenvíen |
+| Todos | Organizadores que ya tienen página en altofalante | Enlace a su página; su contacto hay que buscarlo |
+
 Guion de contacto (email o WhatsApp a asociaciones y ANPAs):
 
 > Hola, somos altofalante, una agenda gratuita de eventos de Val Miñor, Vigo y Pontevedra. Si nos reenviáis el cartel de vuestras actividades a [email / WhatsApp], lo publicamos gratis en la agenda, en el mapa y en el calendario, con enlace a vuestra página. Así es como queda: [enlace a /organizador/…].

@@ -45,3 +45,6 @@ next-env.d.ts
 
 # contacto de quien envía un cartel (privado, nunca a git)
 data/pendientes/.privado/
+
+# listados con contactos (correos y teléfonos): solo en local, nunca a git
+privado/
