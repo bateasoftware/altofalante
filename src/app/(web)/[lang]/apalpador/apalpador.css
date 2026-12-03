@@ -1,0 +1,439 @@
+/* «Onde está o Apalpador?» (prototipo en docs/apalpador-prototipo.html)
+   VOICE: tenro e máxico, para nenos, como un conto de inverno
+   COLOUR and TYPE: noite azul-pizarra, terra musgo, brasa de castaña como acento; Fredoka + Nunito.
+   Siempre en oscuro (es de noche), con el tema de la web en claro o en oscuro. */
+.apal-raiz {
+  color-scheme: dark;
+  --bg: #0e2233;
+  --edge: #9cc7a3;
+  --ink: #f3efe6;
+  --soft: #b9c7d2;
+  --ember: #e8673c;
+  --ember2: #ffb26b;
+  --card: #173a57;
+  --fredoka: "Fredoka Variable", "Nunito Variable", sans-serif;
+  background: radial-gradient(120% 80% at 50% 0%, #1d4466 0%, var(--bg) 60%);
+  color: var(--ink);
+  font: 16px/1.55 "Nunito Variable", system-ui, sans-serif;
+  border-radius: 28px;
+  overflow: clip;
+  margin: -8px -16px 0;
+}
+@media (min-width: 640px) {
+  .apal-raiz {
+    margin: 0;
+  }
+}
+.apal-raiz * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.apal-raiz h1,
+.apal-raiz h2,
+.apal-raiz h3 {
+  font-family: var(--fredoka);
+  font-weight: 700;
+  line-height: 1.05;
+  margin: 0;
+  text-wrap: balance;
+}
+.apal-raiz a {
+  color: var(--ember2);
+}
+.apal-band {
+  padding: clamp(20px, 3.5vw, 40px) clamp(16px, 3.5vw, 36px);
+}
+.apal-sinArriba {
+  padding-top: 0;
+}
+.apal-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  align-items: end;
+  justify-content: space-between;
+}
+.apal-raiz h1 {
+  font-size: clamp(34px, 6vw, 52px);
+  font-weight: 700;
+}
+.apal-lede {
+  color: var(--soft);
+  max-width: 60ch;
+  margin: 0.5em 0 0;
+}
+.apal-brand {
+  font-size: 14px;
+  color: var(--soft);
+  margin-bottom: 8px;
+}
+.apal-brand b {
+  color: var(--ink);
+}
+.apal-count {
+  display: flex;
+  gap: 10px;
+  min-height: 62px;
+}
+.apal-count div {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 8px 12px;
+  text-align: center;
+  min-width: 64px;
+}
+.apal-count b {
+  display: block;
+  font: 600 28px/1.1 var(--fredoka);
+  font-variant-numeric: tabular-nums;
+}
+.apal-count span {
+  font-size: 13px;
+  color: var(--soft);
+}
+.apal-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 820px) {
+  .apal-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.apal-fig {
+  position: relative;
+  aspect-ratio: 600/560;
+  width: 100%;
+  border-radius: 24px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0b1c2b, #143651);
+}
+.apal-fig svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.apal-land path {
+  fill: url(#apal-landg);
+  stroke: #2b4f3b;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.apal-coast path {
+  fill: none;
+  stroke: var(--edge);
+  stroke-opacity: 0.35;
+  stroke-width: 6;
+  filter: blur(3px);
+}
+.apal-route {
+  fill: none;
+  stroke: #fff;
+  stroke-opacity: 0.18;
+  stroke-width: 2;
+  stroke-dasharray: 3 7;
+  stroke-linecap: round;
+}
+.apal-trail {
+  fill: none;
+  stroke: var(--ember2);
+  stroke-width: 3;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px var(--ember));
+}
+.apal-stop {
+  cursor: pointer;
+}
+.apal-ring {
+  fill: #0e2233;
+  fill-opacity: 0.55;
+  stroke: #fff;
+  stroke-opacity: 0.5;
+  stroke-width: 1.5;
+}
+.apal-stop.done .apal-ring {
+  stroke: var(--ember2);
+  stroke-opacity: 1;
+}
+.apal-stop.sel .apal-ring {
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-opacity: 1;
+}
+.apal-stop text {
+  font: 600 12px var(--fredoka);
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: #0e2233;
+  stroke-width: 4px;
+}
+.apal-stop:focus {
+  outline: none;
+}
+.apal-stop:focus-visible .apal-ring {
+  stroke: #fff;
+  stroke-width: 4;
+}
+.apal-bob {
+  animation: apal-bob 1.6s ease-in-out infinite;
+}
+@keyframes apal-bob {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.apal-tw {
+  animation: apal-tw 2.4s ease-in-out infinite;
+}
+@keyframes apal-tw {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .apal-bob,
+  .apal-tw {
+    animation: none !important;
+  }
+}
+.apal-card {
+  background: var(--card);
+  border-radius: 24px;
+  padding: 22px;
+  display: grid;
+  gap: 14px;
+}
+.apal-status {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ember2);
+  min-height: 1.5em;
+}
+.apal-card h2 {
+  font-size: clamp(28px, 4vw, 36px);
+}
+.apal-fact {
+  font-size: 17px;
+  margin: 0;
+}
+.apal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  color: var(--soft);
+  font-size: 14px;
+}
+.apal-meta b {
+  color: var(--ink);
+  white-space: nowrap;
+}
+.apal-raiz a.cta {
+  display: block;
+  background: #0f2a40;
+  border-radius: 16px;
+  padding: 12px 14px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.apal-cta small {
+  display: block;
+  color: var(--soft);
+  font-size: 14px;
+}
+.apal-cta strong {
+  color: var(--ember2);
+}
+.apal-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.apal-raiz button {
+  font: 700 16px "Nunito Variable", sans-serif;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 0;
+  cursor: pointer;
+  background: var(--ember);
+  color: #fff;
+}
+.apal-raiz button.ghost {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px #ffffff40;
+}
+.apal-raiz button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.apal-raiz button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.apal-quen {
+  margin-top: 14px;
+}
+.apal-stripTitulo {
+  font-size: 22px;
+  margin-bottom: 10px !important;
+}
+.apal-strip {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 4px 2px 12px;
+}
+.apal-raiz .apal-strip button {
+  flex: none;
+  scroll-snap-align: start;
+  display: grid;
+  text-align: left;
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 16px;
+  padding: 10px 14px;
+  min-width: 150px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.apal-strip button time {
+  color: var(--soft);
+  font-weight: 400;
+  font-size: 14px;
+}
+.apal-raiz .apal-strip button.done {
+  box-shadow: inset 0 0 0 2px var(--ember2);
+}
+.apal-mapcol {
+  display: grid;
+  gap: 12px;
+}
+.apal-ceo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+.apal-ceo h3 {
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.apal-ceo h3 svg {
+  width: 22px;
+  height: 22px;
+}
+.apal-ceo .apal-btns {
+  align-items: center;
+}
+.apal-desc {
+  margin: 0;
+  color: var(--soft);
+  font-size: 15px;
+  max-width: 70ch;
+}
+.apal-desc b {
+  color: var(--ink);
+}
+.apal-ls {
+  cursor: pointer;
+}
+.apal-ls:focus {
+  outline: none;
+}
+.apal-ls:focus-visible .apal-hit {
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.apal-tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  gap: 2px;
+  max-width: calc(100% - 12px);
+  background: #0b1c2bf2;
+  color: var(--soft);
+  font: 400 13px "Nunito Variable", sans-serif;
+  padding: 7px 11px;
+  border-radius: 12px;
+  pointer-events: none;
+  box-shadow: 0 4px 16px #0007;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.apal-tip.on {
+  opacity: 1;
+}
+.apal-tip b {
+  color: #ffe7a3;
+  font: 600 16px var(--fredoka);
+}
+.apal-shoot text {
+  font: italic 600 17px var(--fredoka);
+  fill: #ffe7a3;
+  paint-order: stroke;
+  stroke: #0b1c2b;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.apal-small {
+  font-size: 13px;
+  color: var(--soft);
+}
+.apal-pe {
+  color: var(--soft);
+  font-size: 14px;
+  margin: 0;
+}
+.apal-dialogo {
+  background: #173a57;
+  color: #f3efe6;
+  border: 0;
+  border-radius: 24px;
+  padding: 24px;
+  max-width: min(520px, 92vw);
+  max-height: 90vh;
+  margin: auto; /* la base de Tailwind quita el margen que centra los <dialog> */
+  font: 16px/1.55 "Nunito Variable", system-ui, sans-serif;
+}
+.apal-dialogo::backdrop {
+  background: #0008;
+}
+.apal-dialogo h2 {
+  font: 700 30px/1.05 "Fredoka Variable", sans-serif;
+  margin: 0 0 12px;
+}
+.apal-dialogo p {
+  font-size: 17px;
+  margin: 0 0 12px;
+}
+.apal-dialogo p.small {
+  font-size: 13px;
+  color: #b9c7d2;
+}
+.apal-dialogo button {
+  font: 700 16px "Nunito Variable", sans-serif;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 0;
+  cursor: pointer;
+  background: #e8673c;
+  color: #fff;
+}
+@media (max-width: 600px) {
+  .apal-count div {
+    min-width: 56px;
+  }
+  .apal-shoot text {
+    font-size: 22px;
+  }
+}

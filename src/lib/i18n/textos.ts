@@ -4,6 +4,78 @@ import type { Idioma } from "./idiomas";
 
 const plural = (n: number, uno: string, varios: string) => (n === 1 ? uno : varios);
 
+// «Onde está o Apalpador?» (/apalpador): de momento en gallego en los dos idiomas
+const APALPADOR = {
+  titulo: "Onde está o Apalpador? A viaxe da noite de Nadal por Galicia",
+  descripcion:
+    "Segue en directo a viaxe do Apalpador a noite do 24 de decembro: do Courel ás Cíes, Baiona, Santiago ou Lugo, cos plans de Nadal de cada sitio.",
+  marca: (ano: number) => `Nadal ${ano}`,
+  h1: "Onde está o Apalpador?",
+  intro: "A noite do 24 de decembro o Apalpador baixa do Courel coa súa bolsa de castañas e percorre Galicia. Segue a súa viaxe!",
+  quen: "Quen é o Apalpador?",
+  conta: { dias: "días", horas: "horas", min: "min", directo: "en directo", proba: "proba", feita: "viaxe feita" },
+  mapa: "Mapa de Galicia coa ruta do Apalpador",
+  ceo: "O ceo das enfermidades raras",
+  acender: "Acender unha estrela",
+  acendidas: (n: number, total: number) => `${n} de ${total} acendidas`,
+  ceoTexto: [
+    "En Galicia hai rexistradas ",
+    "430 enfermidades raras",
+    " distintas e cada estrela do ceo do mapa é unha delas. Son pouco frecuentes unha a unha, pero entre todas afectan a unhas ",
+    "200.000 persoas galegas",
+    ". Acende unha e toca ou pasa o rato por enriba para ver a quen representa.",
+  ],
+  fonte: "Datos do Servizo Galego de Saúde",
+  ficticios: "Os nomes dos nenos e nenas son ficticios, só como representación.",
+  estado: {
+    aqui: "Agora mesmo está aquí, asando castañas",
+    prevista: "Parada prevista",
+    rematou: "Xa rematou a viaxe",
+    pasou: "Xa pasou por aquí",
+    voando: "Voando cara a…",
+    agora: "Agora mesmo está en…",
+    aindaNon: "Aínda non chegou",
+  },
+  saida: "Saída",
+  volta: "Volta",
+  chegada: "Chegada",
+  chega: "Chega",
+  seguinte: "Seguinte:",
+  plansAqui: "Plans de Nadal por aquí",
+  plans: (n: number, sitio: string) => `${n} ${n === 1 ? "plan" : "plans"} en ${sitio} →`,
+  semPlans: "Aínda non temos plans de Nadal por aquí",
+  envianolo: "Coñeces algún? Envíanolo →",
+  demo: "Ver a viaxe en 1 minuto",
+  directo: "Volver ao directo",
+  paradas: "As paradas da noite do 24 de decembro",
+  paradasHoxe: "As paradas desta noite",
+  historia: [
+    "Hai moitos, moitos anos, nas montañas do Courel e dos Ancares, vivía un carboeiro grandote, de barba branca e boina, que pasaba o ano entre soutos de castiñeiros.",
+    "Cada Nadal, cando todos dormen, baixa das montañas cunha bolsa chea de castañas. Entra nas casas sen facer ruído e apalpa a barriga dos nenos e nenas para ver se comeron ben durante o ano.",
+    "Se a barriga está cheíña, sorrí. E sempre deixa un puñado de castañas e, ás veces, algún agasallo pequeno.",
+    "É o veciño galego de Papá Noel: cada un ten a súa terra, e esta noite o Apalpador percorre a nosa.",
+  ],
+  historiaNota: "É unha tradición das montañas orientais de Galicia que moitas vilas e escolas recuperaron nos últimos anos.",
+  seguir: "Seguir a viaxe",
+  pe: "Unha viaxe de altofalante. Queres que o Apalpador pase pola túa vila?",
+  peEnviar: "Envíanos o teu evento de Nadal.",
+  /** Nome, dato curioso e zona (a zona sae no botón dos plans) */
+  info: {
+    courel: ["Serra do Courel", "Aquí vive o Apalpador, entre soutos de castiñeiros. Enche a bolsa de castañas e prepárase para a noite.", "Courel"],
+    sil: ["Canón do Sil", "O río Sil escavou un canón altísimo. Nas ladeiras hai viñas que semellan escaleiras para xigantes.", "Ribeira Sacra"],
+    ourense: ["Ourense", "Na cidade das Burgas a auga sae quentiña da terra. Perfecta para quentar as mans nunha noite fría!", "Ourense"],
+    cies: ["Illas Cíes", "Dende o ceo parecen barcos de pedra no medio do mar. Alí dormen milleiros de gaivotas.", "Vigo"],
+    baiona: ["Baiona", "En 1493 chegou aquí a carabela Pinta coa noticia de América. O Apalpador saúda dende a fortaleza de Monterreal.", "Baiona"],
+    ponte: ["Pontevedra", "Rúas de pedra, prazas pequeniñas e un loro famoso, Ravachol, que tiña a súa propia estatua.", "Pontevedra"],
+    santiago: ["Santiago", "Peregrinos de todo o mundo camiñan ata a súa catedral. Esta noite o Apalpador fai o seu propio Camiño!", "Santiago"],
+    fisterra: ["Fisterra", "Os romanos crían que aquí remataba o mundo. O faro alumea o mar toda a noite.", "Costa da Morte"],
+    coruna: ["A Coruña", "A Torre de Hércules é un faro romano que segue a funcionar. Leva máis de 1.900 anos alumeando!", "A Coruña"],
+    catedrais: ["Praia das Catedrais", "Coa marea baixa aparecen arcos de pedra xigantes, coma unha catedral feita polo mar.", "A Mariña"],
+    lugo: ["Lugo", "Unha muralla romana rodea toda a cidade, e pódese pasear por enriba dela!", "Lugo"],
+    home: ["De volta ao Courel", "A bolsa xa está baleira. Agora toca durmir ata o próximo Nadal.", "Courel"],
+  } as Record<string, readonly [string, string, string]>,
+};
+
 const es = {
   lema: "Qué hacer en Val Miñor, Vigo y Pontevedra",
   descripcion: "Agenda de eventos de Baiona, Nigrán, Gondomar, Vigo y Pontevedra: fiestas, cine, deporte, actividades infantiles y más, en mapa y calendario.",
@@ -12,6 +84,7 @@ const es = {
     exposiciones: "Exposiciones",
     concellos: "Concellos",
     inscripciones: "Inscripciones",
+    apalpador: "Apalpador",
     menu: "Más secciones",
     tema: "Apariencia",
     temas: { sistema: "Automático", claro: "Claro", oscuro: "Oscuro" },
@@ -261,6 +334,7 @@ const es = {
     },
   },
 
+  apalpador: APALPADOR,
   categorias: {
     navidad: "Navidad",
     fiestas: "Fiestas",
@@ -287,6 +361,7 @@ const gl: Textos = {
     exposiciones: "Exposicións",
     concellos: "Concellos",
     inscripciones: "Inscricións",
+    apalpador: "Apalpador",
     menu: "Máis seccións",
     tema: "Aparencia",
     temas: { sistema: "Automático", claro: "Claro", oscuro: "Escuro" },
@@ -535,6 +610,7 @@ const gl: Textos = {
     },
   },
 
+  apalpador: APALPADOR,
   categorias: {
     navidad: "Nadal",
     fiestas: "Festas",

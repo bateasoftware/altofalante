@@ -20,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...enAmbosIdiomas("/concellos", { changeFrequency: "weekly", priority: 0.7 }),
     ...enAmbosIdiomas("/exposiciones", { changeFrequency: "daily", priority: 0.7 }),
     ...enAmbosIdiomas("/inscripciones", { changeFrequency: "daily", priority: 0.7 }),
+    ...enAmbosIdiomas("/apalpador", { changeFrequency: "daily", priority: 0.6 }),
     ...enAmbosIdiomas("/enviar", { changeFrequency: "monthly", priority: 0.5 }),
     { url: `${SITIO.url}/widget`, changeFrequency: "monthly", priority: 0.4 },
     { url: `${SITIO.url}/anunciate`, changeFrequency: "weekly", priority: 0.4 },

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="gl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Onde está o Apalpador?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tenro e máxico, para nenos, como un conto de inverno
+   IDEA: o mapa dun conto ilustrado que se ve dende o ceo da noite de Nadal
+   PICTURE: Galicia ilustrada con lugares recoñecibles e o Apalpador viaxando sobre ela
+   COLOUR and TYPE: noite azul-pizarra, terra musgo, brasa de castaña como acento; Fredoka + Nunito
+   LAYOUT: título e conta atrás arriba, mapa grande con tarxeta da parada, paradas, estrela especial */
+:root{color-scheme:dark;--bg:#0e2233;--bg2:#13304a;--land:#3f6b4f;--land2:#4f8060;--edge:#9cc7a3;--ink:#f3efe6;--soft:#b9c7d2;--ember:#e8673c;--ember2:#ffb26b;--card:#173a57}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#1d4466 0%,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+a{color:var(--ember2)}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(34px,6vw,52px);font-weight:700}
+.lede{color:var(--soft);max-width:60ch;margin:.5em 0 0}
+.brand{font-size:14px;color:var(--soft);margin-bottom:8px}.brand b{color:var(--ink)}
+.count{display:flex;gap:10px}
+.count div{background:var(--card);border-radius:14px;padding:8px 12px;text-align:center;min-width:64px}
+.count b{display:block;font:600 28px/1.1 Fredoka,sans-serif;font-variant-numeric:tabular-nums}
+.count span{font-size:13px;color:var(--soft)}
+.main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;aspect-ratio:600/560;width:100%;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#0b1c2b,#143651)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.land path{fill:url(#landg);stroke:#2b4f3b;stroke-width:1.2;stroke-linejoin:round}
+.coast path{fill:none;stroke:var(--edge);stroke-opacity:.35;stroke-width:6;filter:blur(3px)}
+.route{fill:none;stroke:#fff;stroke-opacity:.18;stroke-width:2;stroke-dasharray:3 7;stroke-linecap:round}
+.trail{fill:none;stroke:var(--ember2);stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 4px var(--ember))}
+.stop{cursor:pointer}.stop .ring{fill:#0e2233;fill-opacity:.55;stroke:#fff;stroke-opacity:.5;stroke-width:1.5}
+.stop.done .ring{stroke:var(--ember2);stroke-opacity:1}.stop.sel .ring{stroke:#fff;stroke-width:3;stroke-opacity:1}
+.stop text{font:600 12px Fredoka,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#0e2233;stroke-width:4px}
+.stop:focus{outline:none}.stop:focus-visible .ring{stroke:#fff;stroke-width:4}
+.snow circle{fill:#fff}
+#apal{transition:none}
+.bob{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.tw{animation:tw 2.4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.bob,.tw,.snow{animation:none!important}}
+.card{background:var(--card);border-radius:24px;padding:22px;display:grid;gap:14px}
+.status{font:700 14px Nunito,sans-serif;color:var(--ember2)}
+.card h2{font-size:clamp(28px,4vw,36px)}
+.fact{font-size:17px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--soft);font-size:14px}
+.meta b{color:var(--ink);white-space:nowrap}
+.cta{display:block;background:#0f2a40;border-radius:16px;padding:12px 14px;text-decoration:none;color:var(--ink)}
+.cta small{display:block;color:var(--soft)}
+.cta strong{color:var(--ember2)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+button{font:700 16px Nunito,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:0;cursor:pointer;background:var(--ember);color:#fff}
+button.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px #ffffff40}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px}
+.strip button{flex:none;scroll-snap-align:start;display:grid;text-align:left;background:var(--card);color:var(--ink);border-radius:16px;padding:10px 14px;min-width:150px;font-weight:600;line-height:1.3}
+.strip button time{color:var(--soft);font-weight:400;font-size:14px}
+.strip button.done{box-shadow:inset 0 0 0 2px var(--ember2)}
+.mapcol{display:grid;gap:12px}
+.ceo{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.ceo h3{font-size:20px;display:flex;align-items:center;gap:8px}
+.ceo h3 svg{width:22px;height:22px}
+.ceo .btns{align-items:center}
+.desc{margin:0;color:var(--soft);font-size:15px;max-width:70ch}.desc b{color:var(--ink)}
+.ls{cursor:pointer}.ls:focus{outline:none}.ls:focus-visible .hit{stroke:#fff;stroke-width:1.5}
+.tip{position:absolute;left:0;top:0;display:grid;gap:2px;max-width:calc(100% - 12px);background:#0b1c2bf2;color:var(--soft);font:400 13px Nunito,sans-serif;padding:7px 11px;border-radius:12px;pointer-events:none;box-shadow:0 4px 16px #0007;opacity:0;transition:opacity .2s}
+.tip.on{opacity:1}.tip b{color:#ffe7a3;font:600 16px Fredoka,sans-serif}
+.shoot text{font:italic 600 17px Fredoka,sans-serif;fill:#ffe7a3;paint-order:stroke;stroke:#0b1c2b;stroke-width:5px;stroke-linejoin:round}
+.small{font-size:13px;color:var(--soft)}
+footer{color:var(--soft);font-size:14px}
+dialog{background:#173a57;color:var(--ink);border:0;border-radius:24px;padding:24px;max-width:min(520px,92vw)}dialog::backdrop{background:#0008}dialog p{font-size:17px}
+@media(max-width:600px){.count div{min-width:56px}.shoot text{font-size:22px}}
+</style></head><body>
+<header class="band"><div class="wrap">
+ <div><div class="brand"><b>altofalante.es</b> · Nadal 2026</div>
+ <h1>Onde está o Apalpador?</h1>
+ <p class="lede">A noite do 24 de decembro o Apalpador baixa do Courel coa súa bolsa de castañas e percorre Galicia. Segue a súa viaxe!</p>
+ <button class="ghost" id="story" style="margin-top:14px">Quen é o Apalpador?</button></div>
+ <div class="count" id="count" aria-live="polite"></div>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap main">
+ <div class="mapcol">
+ <div class="ceo"><h3><svg viewBox="-10 -10 20 20" aria-hidden="true"><circle r="9" fill="url(#glow)"/><use href="#s-star"/></svg>O ceo das enfermidades raras</h3>
+  <div class="btns"><button id="light">Acender unha estrela</button><span id="nstars" class="small"></span></div></div>
+ <div class="fig" id="fig">
+ <svg viewBox="0 0 600 560" role="img" aria-label="Mapa de Galicia coa ruta do Apalpador">
+  <defs>
+   <linearGradient id="landg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55876a"/><stop offset="1" stop-color="#3a6249"/></linearGradient>
+   <radialGradient id="glow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+   <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+   <g id="s-star"><path d="M0-6 1.6-1.8 6-1.8 2.4 1 3.7 5.4 0 2.8-3.7 5.4-2.4 1-6-1.8-1.6-1.8Z" fill="#ffe7a3"/></g>
+  </defs>
+  <g id="sky"></g>
+  <g class="coast"><path class="prov" d="M360.6,34.2L361.9,39.4L359.3,41.1L360.2,47.5L357.1,47.1L362.3,54.8L361.9,57.4L357.6,57.9L354.5,66L356.3,68.2L357.1,74.6L351.5,76.3L352.4,78L349.8,84L352.4,90.1L351.5,94.8L347.6,100.3L345.4,110.6L340.3,113.6L340.3,116.2L336.8,123L325.5,121.3L322.5,126L325.1,129.9L324.7,140.1L313,153.4L318.2,158.1L316,164.9L310.4,179L312.6,185.8L315.1,199.5L318.6,204.6L313.9,211.4L321.2,232.6L320.8,242L319,246.7L313.9,250.9L315.6,254.3L310,260.7L307.4,261.1L303,268.7L297.8,269.2L294.4,273L290.9,272.1L289.2,267.9L285.7,267.5L280.5,270.8L279.7,268.3L276.2,270L267.5,265.8L264.1,269.6L260.6,269.6L262.3,275.5L254.1,272.1L249.8,275.9L250.2,278.1L245.5,276.4L242,269.6L236.4,273L239,273.8L239,282.7L234.6,287L227.7,284.4L223,290.8L224.7,292.9L219.9,295.8L212.1,296.3L207.8,292.9L203.5,294.2L195.3,293.3L193.1,296.7L187.5,296.3L186.6,303.5L183.1,303.5L177.9,300.9L172.3,304.7L165,306L163.2,310.7L162.8,313.6L157.6,321.7L154.6,320L150.2,324.2L144.6,321.7L146.3,318.3L140.7,312.4L139,317L138.6,325.9L137.3,332.2L132.5,330.1L134.7,325.5L129.5,323.3L122.5,332.2L125.6,337.7L119.1,338.1L117.8,341.9L112.6,342.8L113,350L107,355.4L102.6,355.4L104.8,346.6L101.8,341.5L98.7,339.8L93.5,341.9L95.3,334.3L97.4,334.3L98.7,329.3L101.8,326.3L103.5,321.2L105.7,305.6L108.7,304.7L108.7,300.5L112.1,297.1L119.5,295L121.7,288.2L125.6,284L129.9,282.3L128.6,276.8L128.2,282.3L121.7,281L119.5,286.5L114.7,284L113.9,287.4L107.4,285.7L108.3,281.9L97.9,285.3L101.3,289.5L96.1,292.9L94.8,298L90.9,293.3L88.8,294.2L84.4,284.4L81.4,281.9L88.3,278.9L90.1,275.5L88.8,270.4L85.7,270L81.9,261.9L83.6,256.4L86.2,253.9L79.7,252.2L77.1,243.7L73.2,243.3L75.4,250.9L70.2,250.9L68.4,244.5L65.4,244.5L65.4,248.4L60.6,249.2L58.5,260.7L56.3,256.9L57.6,253.9L53.3,249.6L55.9,241.1L58.9,238.2L61.1,228.4L57.6,226.7L55,217.3L60.2,216.1L62.4,211L61.1,205L63.7,206.7L68.9,201.6L72.3,201.6L73.2,205L78,201.6L80.1,195.6L78,190.1L75.4,196.5L71,194.8L69.7,187.1L72.3,188.4L75.8,185L77.1,178.6L78.4,180.7L81.4,178.1L88.3,177.7L94.8,181.1L99.2,180.3L110,168.8L112.1,171.7L114.3,168.8L122.1,169.2L119.5,160.7L114.7,159.4L112.1,156.8L118.6,151.7L122.5,152.5L128.6,151.3L127.7,144L134.7,144L137.7,145.3L139.9,140.1L142.9,138L144.2,142.3L147.6,142.7L148.5,146.1L154.6,150L165.8,152.5L179.2,148.3L183.6,145.3L188.8,144.4L196.6,147L200.9,145.3L206.9,137.2L203,135.4L209.5,133.7L212.1,135.4L217.8,128.6L225.1,130.3L224.7,126.5L228.6,131.6L225.1,132.9L229,135.9L229,138.9L235.9,137.6L237.7,128.2L234.6,128.6L235.5,124.3L244.2,122.2L245.9,127.3L251.5,127.3L254.6,133.3L254.6,136.7L262.8,142.3L260.6,127.3L263.2,120.9L268.8,120.5L269.3,117.9L264.9,116.2L261.5,118.8L257.1,115.8L253.3,118.3L249.4,113.6L242,111.5L242.9,109.3L254.1,105.9L258.4,108.9L264.1,107.6L269.7,102.9L274,93.1L271,93.5L266.2,101.6L255,103.3L255.4,98.6L251.5,105.5L245.5,107.2L242,104.6L237.2,108.1L236.8,105.1L239.8,101.6L241.1,96.1L239.4,94.8L240.7,90.1L244.6,90.1L245.9,87.5L240.3,81L242,78.5L245,81.9L252.8,81.5L261.5,74.6L261.5,72.5L265.8,69.5L266.7,64.7L271,66.9L275.8,61.7L284.9,56.1L292.6,57.4L292.2,54.4L288.3,54.4L288.3,48.4L290.9,42.4L295.2,40.2L301.7,42.4L310,38.1L312.6,32.5L316.4,33.3L321.6,25.6L324.2,26.9L328.1,23.9L329.9,26.9L328.1,35.5L331.6,38.9L331.2,41.5L326.4,38.1L327.7,51.4L321.2,51.4L325.1,53.6L332.5,52.3L328.6,44.1L335.9,43.7L336.8,39.8L345,35.1L355.8,30.3L357.1,26.9L363.2,23.4L362.8,20L368,23L362.8,28.6ZM108.3,369.4L107.4,363.9L110.9,368.1Z"/><path class="prov" d="M316.4,339.4L319.9,336L323.8,326.3L324.7,317.8L323.8,313.6L329.4,306L327.3,302.6L321.6,298.8L317.3,298.4L312.1,293.7L306.5,284.8L306.9,278.5L311.3,271.3L309.1,268.7L306.1,270.4L303,268.7L307.4,261.1L310,260.7L315.6,254.3L313.9,250.9L319,246.7L320.8,242L321.2,232.6L313.9,211.4L318.6,204.6L315.1,199.5L312.6,185.8L310.4,179L316,164.9L318.2,158.1L313,153.4L324.7,140.1L325.1,129.9L322.5,126L325.5,121.3L336.8,123L340.3,116.2L340.3,113.6L345.4,110.6L347.6,100.3L351.5,94.8L352.4,90.1L349.8,84L352.4,78L351.5,76.3L357.1,74.6L356.3,68.2L354.5,66L357.6,57.9L361.9,57.4L362.3,54.8L357.1,47.1L360.2,47.5L359.3,41.1L361.9,39.4L360.6,34.2L364.1,35.9L365.8,31.2L370.1,32.1L372.7,29.5L374,37.6L378.3,38.5L377,43.2L377.5,50.6L380.5,50.6L384.4,45.8L382.7,41.5L387.9,40.7L388.3,35.9L394.4,33.8L396.5,37.6L400.4,36.4L405.6,37.6L403.4,40.2L405.2,42.8L416.9,46.7L417.7,48.4L426.8,51.4L426.8,54.4L431.6,63.4L433.3,63L438.9,72L448,77.2L445,81.5L448.5,83.2L449.8,78.5L461,80.6L463.2,82.3L473.1,80.6L478.3,82.3L483.1,81.5L489.1,84.9L486.6,94.8L486.6,102.9L477.9,108.9L476.6,114.5L471,117L467.9,115.3L462.3,115.3L462.7,121.3L461.4,128.2L464.9,130.3L468.8,127.7L471,130.7L470.1,141.9L473.1,142.7L475.7,148.7L483.1,149.5L481.8,158.5L483.5,164.5L491.7,172.6L493.5,170L495.2,174.3L500.8,175.2L502.1,179L499.1,185L503.4,193.5L507.3,193.9L514.3,188L517.3,187.5L519.4,179.9L526.4,185.4L529.8,191.4L528.5,196.5L521.2,202.4L520.3,205L515.6,205L511.7,209.7L510.4,207.5L504.7,209.2L501.3,213.9L500.8,221.2L498.7,218.2L496.1,223.7L502.6,231.4L502.1,222L505.6,220.3L506.9,225.8L513,231.8L518.1,231.4L526.8,240.3L525.9,247.9L529.4,251.3L527.2,254.3L529.8,263.6L525.9,261.1L520.3,262.4L525.9,275.5L521.2,280.6L520.7,284.8L516.4,287.4L514.3,291.6L507.8,297.1L503.9,293.3L498.7,303L497.4,300.9L492.6,301.8L486.6,309L492.6,317L492.2,322.1L486.6,325.5L485.7,334.3L489.1,338.1L484.4,343.2L481.8,350L484,352.1L480.5,358L476.2,371L473.6,371.5L467.1,376.5L467.1,380.3L463.6,384.9L462.3,391.7L459.7,393.8L456.3,405.6L451.1,396.7L452.8,389.6L447.6,388.7L443.7,382.4L439.4,382.4L436.3,378.6L429,378.2L424.2,380.7L420.8,377.4L406.5,384.1L399.1,388.7L392.2,390.4L384.4,384.9L376.6,390.4L373.6,384.1L368,380.3L364.1,380.3L360.6,377.8L358.4,372.7L353.2,371.5L350.6,372.7L345.9,370.2L345,367.2L351.5,365.1L346.7,361.3L341.6,365.1L326.8,357.1L319.5,358L322.1,354.6L317.7,353.3L324.2,350L324.2,347L319.9,345.3Z"/><path class="prov" d="M264.9,450.1L268,449.2L271.9,442.9L269.3,442.1L269.3,437.1L266.2,435L271,432.9L271,426.2L263.6,426.6L258,429.5L252,424.5L250.7,417.3L252.4,408.1L248.1,407.2L242.9,400.9L240.7,394.2L242.4,391.3L237.7,377.4L237.2,368.9L235.1,365.1L237.2,362.2L244.6,362.6L250.7,354.6L257.1,350L261,351.2L269.7,341.1L274.9,347.4L276.6,345.7L285.3,345.3L291.3,347.4L293.5,345.7L299.6,349.1L304.3,341.1L310.4,342.4L316.4,339.4L319.9,345.3L324.2,347L324.2,350L317.7,353.3L322.1,354.6L319.5,358L326.8,357.1L341.6,365.1L346.7,361.3L351.5,365.1L345,367.2L345.9,370.2L350.6,372.7L353.2,371.5L358.4,372.7L360.6,377.8L364.1,380.3L368,380.3L373.6,384.1L376.6,390.4L384.4,384.9L392.2,390.4L399.1,388.7L406.5,384.1L420.8,377.4L424.2,380.7L429,378.2L436.3,378.6L439.4,382.4L443.7,382.4L447.6,388.7L452.8,389.6L451.1,396.7L456.3,405.6L459.7,393.8L462.3,391.7L463.6,384.9L467.1,380.3L467.1,376.5L473.6,371.5L476.2,371L480.5,358L485.3,358L490,360.5L494.3,358.8L500.4,361.8L503,355.4L509.9,355L511.7,357.1L524.6,363.4L526.8,361.3L532.4,368.1L529.8,371.9L530.7,379L525.5,384.5L529.8,390L538.9,391.7L540.2,395L546.7,396.7L545.4,412.7L540.7,419.4L540.2,423.2L536.8,424.1L533.3,427.8L536.3,434.1L528.1,431.2L523.3,431.2L517.3,434.5L514.7,440.8L507.3,444.2L505.2,454.7L497.4,458.5L496.9,464.3L494.8,468.1L489.1,470.6L489.6,473.5L493.9,476.5L500.4,475.6L503,483.2L496.9,493.6L498.2,497.4L494.3,502.8L480.5,502.4L478.8,497L468.4,492.4L464.9,496.1L461,495.3L459.7,497.8L460.1,507.4L461.9,510.8L457.6,521.2L450.6,524.6L445.9,524.6L434.6,530.8L426.8,531.2L425.5,527.9L420.3,530.8L419,535L413,540L413.4,533.7L409.1,530L408.2,525L402.1,525.8L400.9,523.3L396.5,525.8L398.3,528.7L395.2,530.8L384.8,534.2L377,533.7L379.6,524.6L382.7,520.8L369.7,520.8L359.7,514.1L354.1,517.9L348.5,516.2L345.4,519.1L332.9,520.8L333.3,524.6L328.6,526.6L327.3,530L323.8,526.2L325.1,518.7L324.7,509.1L320.8,509.1L318.2,520.8L313,523.3L308.7,522.1L305.2,524.1L300.4,534.2L295.2,534.2L291.8,537.5L284.9,539.6L277.9,539.6L271,537.1L271.9,525.8L270.1,521.2L264.5,522.9L261,512.4L266.7,503.7L269.3,501.6L271.4,494.5L275.8,492.8L277.9,489L286.6,485.7L286.6,477.7L284.4,471.4L280.1,468.5L274,469.4L268,473.1Z"/><path class="prov" d="M122.1,397.6L121.2,391.3L124.7,388.7ZM126.9,435L129,427L129.9,433.7ZM163.2,310.7L165,306L172.3,304.7L177.9,300.9L183.1,303.5L186.6,303.5L187.5,296.3L193.1,296.7L195.3,293.3L203.5,294.2L207.8,292.9L212.1,296.3L219.9,295.8L224.7,292.9L223,290.8L227.7,284.4L234.6,287L239,282.7L239,273.8L236.4,273L242,269.6L245.5,276.4L250.2,278.1L249.8,275.9L254.1,272.1L262.3,275.5L260.6,269.6L264.1,269.6L267.5,265.8L276.2,270L279.7,268.3L280.5,270.8L285.7,267.5L289.2,267.9L290.9,272.1L294.4,273L297.8,269.2L303,268.7L306.1,270.4L309.1,268.7L311.3,271.3L306.9,278.5L306.5,284.8L312.1,293.7L317.3,298.4L321.6,298.8L327.3,302.6L329.4,306L323.8,313.6L324.7,317.8L323.8,326.3L319.9,336L316.4,339.4L310.4,342.4L304.3,341.1L299.6,349.1L293.5,345.7L291.3,347.4L285.3,345.3L276.6,345.7L274.9,347.4L269.7,341.1L261,351.2L257.1,350L250.7,354.6L244.6,362.6L237.2,362.2L235.1,365.1L237.2,368.9L237.7,377.4L242.4,391.3L240.7,394.2L242.9,400.9L248.1,407.2L252.4,408.1L250.7,417.3L252,424.5L258,429.5L263.6,426.6L271,426.2L271,432.9L266.2,435L269.3,437.1L269.3,442.1L271.9,442.9L268,449.2L264.9,450.1L259.7,455.5L255.9,453.8L253.3,458.5L250.2,458L244.6,463.1L240.7,463.9L239,468.5L231.6,467.3L229.4,470.2L225.1,469.4L219.9,471L217.8,468.5L202.2,469.8L202.2,473.5L197.9,476.1L188.8,475.2L181.8,476.9L176.2,482.3L175.8,489L172.7,492L165.4,495.3L159.8,499.1L157.6,507L152,511.6L145.5,514.1L138.1,522.5L135.1,523.7L133.4,520.4L134.7,516.2L132.5,511.6L132.1,495.7L133.4,489L132.1,486.1L132.5,476.9L130.3,472.7L131.2,468.5L129.5,461L133.4,461.4L136.8,458.5L142.4,461L144.6,459.7L144.6,453L139.4,451.3L145.5,448L145.9,441.3L152.8,437.1L155.9,430.4L160.6,431.2L163.2,427L165.8,427.4L167.6,422.8L172.7,421.5L174.5,417.7L178.4,414.8L181.8,416.1L184.9,412.7L183.1,409.8L185.3,404.7L185.3,400.1L182.3,398.8L178.8,402.6L180.5,405.1L175.3,409.3L177.5,412.7L170.1,417.3L165.8,417.7L164.5,414.8L155.4,422.8L152,422L151.1,425.7L145.9,422.8L144.2,424.9L136.8,420.3L137.7,411L144.6,418.6L145.5,410.2L142.4,401.4L148.9,402.2L150.7,405.1L158,400.5L160.6,392.9L167.1,386.6L168.4,387.5L176.6,379.5L171.9,380.7L170.1,376.1L165.8,380.3L160.2,382.4L154.6,388.7L145.9,386.2L141.6,390.4L136.4,383.3L133.4,382L135.1,377.4L132.9,371.9L121.7,369.4L123.4,365.6L127.3,366.4L131.6,364.7L133.4,360.1L136.8,360.5L138.1,367.2L135.1,370.2L136,373.6L142.9,371L145,372.7L142.9,364.7L145.5,359.7L146.3,352.5L143.3,355.4L143.7,349.5L142,346.6L143.3,340.2L147.2,340.2L155,332.2L153.3,330.1L162.8,316.6ZM135.1,353.3L133.4,351.2L135.5,345.3L132.1,342.4L134.2,340.7L137.7,344.9Z"/></g>
+  <g class="land"><path d="M360.6,34.2L361.9,39.4L359.3,41.1L360.2,47.5L357.1,47.1L362.3,54.8L361.9,57.4L357.6,57.9L354.5,66L356.3,68.2L357.1,74.6L351.5,76.3L352.4,78L349.8,84L352.4,90.1L351.5,94.8L347.6,100.3L345.4,110.6L340.3,113.6L340.3,116.2L336.8,123L325.5,121.3L322.5,126L325.1,129.9L324.7,140.1L313,153.4L318.2,158.1L316,164.9L310.4,179L312.6,185.8L315.1,199.5L318.6,204.6L313.9,211.4L321.2,232.6L320.8,242L319,246.7L313.9,250.9L315.6,254.3L310,260.7L307.4,261.1L303,268.7L297.8,269.2L294.4,273L290.9,272.1L289.2,267.9L285.7,267.5L280.5,270.8L279.7,268.3L276.2,270L267.5,265.8L264.1,269.6L260.6,269.6L262.3,275.5L254.1,272.1L249.8,275.9L250.2,278.1L245.5,276.4L242,269.6L236.4,273L239,273.8L239,282.7L234.6,287L227.7,284.4L223,290.8L224.7,292.9L219.9,295.8L212.1,296.3L207.8,292.9L203.5,294.2L195.3,293.3L193.1,296.7L187.5,296.3L186.6,303.5L183.1,303.5L177.9,300.9L172.3,304.7L165,306L163.2,310.7L162.8,313.6L157.6,321.7L154.6,320L150.2,324.2L144.6,321.7L146.3,318.3L140.7,312.4L139,317L138.6,325.9L137.3,332.2L132.5,330.1L134.7,325.5L129.5,323.3L122.5,332.2L125.6,337.7L119.1,338.1L117.8,341.9L112.6,342.8L113,350L107,355.4L102.6,355.4L104.8,346.6L101.8,341.5L98.7,339.8L93.5,341.9L95.3,334.3L97.4,334.3L98.7,329.3L101.8,326.3L103.5,321.2L105.7,305.6L108.7,304.7L108.7,300.5L112.1,297.1L119.5,295L121.7,288.2L125.6,284L129.9,282.3L128.6,276.8L128.2,282.3L121.7,281L119.5,286.5L114.7,284L113.9,287.4L107.4,285.7L108.3,281.9L97.9,285.3L101.3,289.5L96.1,292.9L94.8,298L90.9,293.3L88.8,294.2L84.4,284.4L81.4,281.9L88.3,278.9L90.1,275.5L88.8,270.4L85.7,270L81.9,261.9L83.6,256.4L86.2,253.9L79.7,252.2L77.1,243.7L73.2,243.3L75.4,250.9L70.2,250.9L68.4,244.5L65.4,244.5L65.4,248.4L60.6,249.2L58.5,260.7L56.3,256.9L57.6,253.9L53.3,249.6L55.9,241.1L58.9,238.2L61.1,228.4L57.6,226.7L55,217.3L60.2,216.1L62.4,211L61.1,205L63.7,206.7L68.9,201.6L72.3,201.6L73.2,205L78,201.6L80.1,195.6L78,190.1L75.4,196.5L71,194.8L69.7,187.1L72.3,188.4L75.8,185L77.1,178.6L78.4,180.7L81.4,178.1L88.3,177.7L94.8,181.1L99.2,180.3L110,168.8L112.1,171.7L114.3,168.8L122.1,169.2L119.5,160.7L114.7,159.4L112.1,156.8L118.6,151.7L122.5,152.5L128.6,151.3L127.7,144L134.7,144L137.7,145.3L139.9,140.1L142.9,138L144.2,142.3L147.6,142.7L148.5,146.1L154.6,150L165.8,152.5L179.2,148.3L183.6,145.3L188.8,144.4L196.6,147L200.9,145.3L206.9,137.2L203,135.4L209.5,133.7L212.1,135.4L217.8,128.6L225.1,130.3L224.7,126.5L228.6,131.6L225.1,132.9L229,135.9L229,138.9L235.9,137.6L237.7,128.2L234.6,128.6L235.5,124.3L244.2,122.2L245.9,127.3L251.5,127.3L254.6,133.3L254.6,136.7L262.8,142.3L260.6,127.3L263.2,120.9L268.8,120.5L269.3,117.9L264.9,116.2L261.5,118.8L257.1,115.8L253.3,118.3L249.4,113.6L242,111.5L242.9,109.3L254.1,105.9L258.4,108.9L264.1,107.6L269.7,102.9L274,93.1L271,93.5L266.2,101.6L255,103.3L255.4,98.6L251.5,105.5L245.5,107.2L242,104.6L237.2,108.1L236.8,105.1L239.8,101.6L241.1,96.1L239.4,94.8L240.7,90.1L244.6,90.1L245.9,87.5L240.3,81L242,78.5L245,81.9L252.8,81.5L261.5,74.6L261.5,72.5L265.8,69.5L266.7,64.7L271,66.9L275.8,61.7L284.9,56.1L292.6,57.4L292.2,54.4L288.3,54.4L288.3,48.4L290.9,42.4L295.2,40.2L301.7,42.4L310,38.1L312.6,32.5L316.4,33.3L321.6,25.6L324.2,26.9L328.1,23.9L329.9,26.9L328.1,35.5L331.6,38.9L331.2,41.5L326.4,38.1L327.7,51.4L321.2,51.4L325.1,53.6L332.5,52.3L328.6,44.1L335.9,43.7L336.8,39.8L345,35.1L355.8,30.3L357.1,26.9L363.2,23.4L362.8,20L368,23L362.8,28.6ZM108.3,369.4L107.4,363.9L110.9,368.1Z"/><path d="M316.4,339.4L319.9,336L323.8,326.3L324.7,317.8L323.8,313.6L329.4,306L327.3,302.6L321.6,298.8L317.3,298.4L312.1,293.7L306.5,284.8L306.9,278.5L311.3,271.3L309.1,268.7L306.1,270.4L303,268.7L307.4,261.1L310,260.7L315.6,254.3L313.9,250.9L319,246.7L320.8,242L321.2,232.6L313.9,211.4L318.6,204.6L315.1,199.5L312.6,185.8L310.4,179L316,164.9L318.2,158.1L313,153.4L324.7,140.1L325.1,129.9L322.5,126L325.5,121.3L336.8,123L340.3,116.2L340.3,113.6L345.4,110.6L347.6,100.3L351.5,94.8L352.4,90.1L349.8,84L352.4,78L351.5,76.3L357.1,74.6L356.3,68.2L354.5,66L357.6,57.9L361.9,57.4L362.3,54.8L357.1,47.1L360.2,47.5L359.3,41.1L361.9,39.4L360.6,34.2L364.1,35.9L365.8,31.2L370.1,32.1L372.7,29.5L374,37.6L378.3,38.5L377,43.2L377.5,50.6L380.5,50.6L384.4,45.8L382.7,41.5L387.9,40.7L388.3,35.9L394.4,33.8L396.5,37.6L400.4,36.4L405.6,37.6L403.4,40.2L405.2,42.8L416.9,46.7L417.7,48.4L426.8,51.4L426.8,54.4L431.6,63.4L433.3,63L438.9,72L448,77.2L445,81.5L448.5,83.2L449.8,78.5L461,80.6L463.2,82.3L473.1,80.6L478.3,82.3L483.1,81.5L489.1,84.9L486.6,94.8L486.6,102.9L477.9,108.9L476.6,114.5L471,117L467.9,115.3L462.3,115.3L462.7,121.3L461.4,128.2L464.9,130.3L468.8,127.7L471,130.7L470.1,141.9L473.1,142.7L475.7,148.7L483.1,149.5L481.8,158.5L483.5,164.5L491.7,172.6L493.5,170L495.2,174.3L500.8,175.2L502.1,179L499.1,185L503.4,193.5L507.3,193.9L514.3,188L517.3,187.5L519.4,179.9L526.4,185.4L529.8,191.4L528.5,196.5L521.2,202.4L520.3,205L515.6,205L511.7,209.7L510.4,207.5L504.7,209.2L501.3,213.9L500.8,221.2L498.7,218.2L496.1,223.7L502.6,231.4L502.1,222L505.6,220.3L506.9,225.8L513,231.8L518.1,231.4L526.8,240.3L525.9,247.9L529.4,251.3L527.2,254.3L529.8,263.6L525.9,261.1L520.3,262.4L525.9,275.5L521.2,280.6L520.7,284.8L516.4,287.4L514.3,291.6L507.8,297.1L503.9,293.3L498.7,303L497.4,300.9L492.6,301.8L486.6,309L492.6,317L492.2,322.1L486.6,325.5L485.7,334.3L489.1,338.1L484.4,343.2L481.8,350L484,352.1L480.5,358L476.2,371L473.6,371.5L467.1,376.5L467.1,380.3L463.6,384.9L462.3,391.7L459.7,393.8L456.3,405.6L451.1,396.7L452.8,389.6L447.6,388.7L443.7,382.4L439.4,382.4L436.3,378.6L429,378.2L424.2,380.7L420.8,377.4L406.5,384.1L399.1,388.7L392.2,390.4L384.4,384.9L376.6,390.4L373.6,384.1L368,380.3L364.1,380.3L360.6,377.8L358.4,372.7L353.2,371.5L350.6,372.7L345.9,370.2L345,367.2L351.5,365.1L346.7,361.3L341.6,365.1L326.8,357.1L319.5,358L322.1,354.6L317.7,353.3L324.2,350L324.2,347L319.9,345.3Z"/><path d="M264.9,450.1L268,449.2L271.9,442.9L269.3,442.1L269.3,437.1L266.2,435L271,432.9L271,426.2L263.6,426.6L258,429.5L252,424.5L250.7,417.3L252.4,408.1L248.1,407.2L242.9,400.9L240.7,394.2L242.4,391.3L237.7,377.4L237.2,368.9L235.1,365.1L237.2,362.2L244.6,362.6L250.7,354.6L257.1,350L261,351.2L269.7,341.1L274.9,347.4L276.6,345.7L285.3,345.3L291.3,347.4L293.5,345.7L299.6,349.1L304.3,341.1L310.4,342.4L316.4,339.4L319.9,345.3L324.2,347L324.2,350L317.7,353.3L322.1,354.6L319.5,358L326.8,357.1L341.6,365.1L346.7,361.3L351.5,365.1L345,367.2L345.9,370.2L350.6,372.7L353.2,371.5L358.4,372.7L360.6,377.8L364.1,380.3L368,380.3L373.6,384.1L376.6,390.4L384.4,384.9L392.2,390.4L399.1,388.7L406.5,384.1L420.8,377.4L424.2,380.7L429,378.2L436.3,378.6L439.4,382.4L443.7,382.4L447.6,388.7L452.8,389.6L451.1,396.7L456.3,405.6L459.7,393.8L462.3,391.7L463.6,384.9L467.1,380.3L467.1,376.5L473.6,371.5L476.2,371L480.5,358L485.3,358L490,360.5L494.3,358.8L500.4,361.8L503,355.4L509.9,355L511.7,357.1L524.6,363.4L526.8,361.3L532.4,368.1L529.8,371.9L530.7,379L525.5,384.5L529.8,390L538.9,391.7L540.2,395L546.7,396.7L545.4,412.7L540.7,419.4L540.2,423.2L536.8,424.1L533.3,427.8L536.3,434.1L528.1,431.2L523.3,431.2L517.3,434.5L514.7,440.8L507.3,444.2L505.2,454.7L497.4,458.5L496.9,464.3L494.8,468.1L489.1,470.6L489.6,473.5L493.9,476.5L500.4,475.6L503,483.2L496.9,493.6L498.2,497.4L494.3,502.8L480.5,502.4L478.8,497L468.4,492.4L464.9,496.1L461,495.3L459.7,497.8L460.1,507.4L461.9,510.8L457.6,521.2L450.6,524.6L445.9,524.6L434.6,530.8L426.8,531.2L425.5,527.9L420.3,530.8L419,535L413,540L413.4,533.7L409.1,530L408.2,525L402.1,525.8L400.9,523.3L396.5,525.8L398.3,528.7L395.2,530.8L384.8,534.2L377,533.7L379.6,524.6L382.7,520.8L369.7,520.8L359.7,514.1L354.1,517.9L348.5,516.2L345.4,519.1L332.9,520.8L333.3,524.6L328.6,526.6L327.3,530L323.8,526.2L325.1,518.7L324.7,509.1L320.8,509.1L318.2,520.8L313,523.3L308.7,522.1L305.2,524.1L300.4,534.2L295.2,534.2L291.8,537.5L284.9,539.6L277.9,539.6L271,537.1L271.9,525.8L270.1,521.2L264.5,522.9L261,512.4L266.7,503.7L269.3,501.6L271.4,494.5L275.8,492.8L277.9,489L286.6,485.7L286.6,477.7L284.4,471.4L280.1,468.5L274,469.4L268,473.1Z"/><path d="M122.1,397.6L121.2,391.3L124.7,388.7ZM126.9,435L129,427L129.9,433.7ZM163.2,310.7L165,306L172.3,304.7L177.9,300.9L183.1,303.5L186.6,303.5L187.5,296.3L193.1,296.7L195.3,293.3L203.5,294.2L207.8,292.9L212.1,296.3L219.9,295.8L224.7,292.9L223,290.8L227.7,284.4L234.6,287L239,282.7L239,273.8L236.4,273L242,269.6L245.5,276.4L250.2,278.1L249.8,275.9L254.1,272.1L262.3,275.5L260.6,269.6L264.1,269.6L267.5,265.8L276.2,270L279.7,268.3L280.5,270.8L285.7,267.5L289.2,267.9L290.9,272.1L294.4,273L297.8,269.2L303,268.7L306.1,270.4L309.1,268.7L311.3,271.3L306.9,278.5L306.5,284.8L312.1,293.7L317.3,298.4L321.6,298.8L327.3,302.6L329.4,306L323.8,313.6L324.7,317.8L323.8,326.3L319.9,336L316.4,339.4L310.4,342.4L304.3,341.1L299.6,349.1L293.5,345.7L291.3,347.4L285.3,345.3L276.6,345.7L274.9,347.4L269.7,341.1L261,351.2L257.1,350L250.7,354.6L244.6,362.6L237.2,362.2L235.1,365.1L237.2,368.9L237.7,377.4L242.4,391.3L240.7,394.2L242.9,400.9L248.1,407.2L252.4,408.1L250.7,417.3L252,424.5L258,429.5L263.6,426.6L271,426.2L271,432.9L266.2,435L269.3,437.1L269.3,442.1L271.9,442.9L268,449.2L264.9,450.1L259.7,455.5L255.9,453.8L253.3,458.5L250.2,458L244.6,463.1L240.7,463.9L239,468.5L231.6,467.3L229.4,470.2L225.1,469.4L219.9,471L217.8,468.5L202.2,469.8L202.2,473.5L197.9,476.1L188.8,475.2L181.8,476.9L176.2,482.3L175.8,489L172.7,492L165.4,495.3L159.8,499.1L157.6,507L152,511.6L145.5,514.1L138.1,522.5L135.1,523.7L133.4,520.4L134.7,516.2L132.5,511.6L132.1,495.7L133.4,489L132.1,486.1L132.5,476.9L130.3,472.7L131.2,468.5L129.5,461L133.4,461.4L136.8,458.5L142.4,461L144.6,459.7L144.6,453L139.4,451.3L145.5,448L145.9,441.3L152.8,437.1L155.9,430.4L160.6,431.2L163.2,427L165.8,427.4L167.6,422.8L172.7,421.5L174.5,417.7L178.4,414.8L181.8,416.1L184.9,412.7L183.1,409.8L185.3,404.7L185.3,400.1L182.3,398.8L178.8,402.6L180.5,405.1L175.3,409.3L177.5,412.7L170.1,417.3L165.8,417.7L164.5,414.8L155.4,422.8L152,422L151.1,425.7L145.9,422.8L144.2,424.9L136.8,420.3L137.7,411L144.6,418.6L145.5,410.2L142.4,401.4L148.9,402.2L150.7,405.1L158,400.5L160.6,392.9L167.1,386.6L168.4,387.5L176.6,379.5L171.9,380.7L170.1,376.1L165.8,380.3L160.2,382.4L154.6,388.7L145.9,386.2L141.6,390.4L136.4,383.3L133.4,382L135.1,377.4L132.9,371.9L121.7,369.4L123.4,365.6L127.3,366.4L131.6,364.7L133.4,360.1L136.8,360.5L138.1,367.2L135.1,370.2L136,373.6L142.9,371L145,372.7L142.9,364.7L145.5,359.7L146.3,352.5L143.3,355.4L143.7,349.5L142,346.6L143.3,340.2L147.2,340.2L155,332.2L153.3,330.1L162.8,316.6ZM135.1,353.3L133.4,351.2L135.5,345.3L132.1,342.4L134.2,340.7L137.7,344.9Z"/></g>
+  <path id="route" class="route"/>
+  <path id="trail" class="trail"/>
+  <g id="stopsG"></g>
+  <g id="apal">
+   <circle r="34" fill="url(#glow)"/>
+   <g class="bob">
+    <ellipse cx="0" cy="22" rx="16" ry="4" fill="#000" opacity=".3"/>
+    <path d="M9 2c10-2 16 4 15 12-1 6-7 8-13 7z" fill="#8a6a46" stroke="#5a4127" stroke-width="1.5"/>
+    <circle cx="16" cy="6" r="4" fill="#ffe7a3"/><circle cx="16" cy="6" r="7" fill="url(#glow)"/>
+    <path d="M-11 20 -9 0Q0-5 9 0L11 20Z" fill="#4a5a6a"/>
+    <path d="M-9 0Q0-5 9 0L8 6Q0 3-8 6Z" fill="#3a4856"/>
+    <circle cx="0" cy="-8" r="8" fill="#f1c9a5"/>
+    <path d="M-8-6Q-9 6 0 8 9 6 8-6Q4 0 0-1-4 0-8-6Z" fill="#e9e4dc"/>
+    <circle cx="-3" cy="-9" r="1.2" fill="#2a2a2a"/><circle cx="3" cy="-9" r="1.2" fill="#2a2a2a"/>
+    <ellipse cx="0" cy="-15" rx="10" ry="4" fill="#232b33"/><circle cx="0" cy="-19" r="1.6" fill="#232b33"/>
+    <circle cx="0" cy="-5" r="1.6" fill="#d98b6a"/>
+   </g>
+  </g>
+  <g id="litG"></g>
+  <g class="snow" id="snow"></g>
+  <g class="shoot" id="shoot"></g>
+ </svg><div class="tip" id="tip"></div></div>
+ <p class="desc">En Galicia hai rexistradas <b>430 enfermidades raras</b> distintas e cada estrela do ceo do mapa é unha delas. Son pouco frecuentes unha a unha, pero entre todas afectan a unhas <b>200.000 persoas galegas</b>. Acende unha e toca ou pasa o rato por enriba para ver a quen representa. <span class="small">Datos do Servizo Galego de Saúde · <a href="https://www.enfermedades-raras.org">FEDER</a></span><br><span class="small">Os nomes dos nenos e nenas son ficticios, só como representación.</span></p>
+ </div>
+
+ <aside class="card" aria-live="polite">
+  <div class="status" id="status"></div>
+  <h2 id="where"></h2>
+  <p class="fact" id="fact"></p>
+  <div class="meta" id="meta"></div>
+  <a class="cta" id="cta" href="https://altofalante.es"><small>Plans de Nadal por aquí</small><strong id="ctaT"></strong></a>
+    <div class="btns"><button id="demo">Ver a viaxe en 1 minuto</button><button class="ghost" id="live">Volver ao directo</button></div>
+ </aside>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h3 style="font-size:22px;margin-bottom:10px" id="stripT">As paradas da noite do 24 de decembro</h3>
+ <div class="strip" id="strip"></div>
+</div></section>
+
+
+
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Quen é o Apalpador?</h2>
+<p>Hai moitos, moitos anos, nas montañas do Courel e dos Ancares, vivía un carboeiro grandote, de barba branca e boina, que pasaba o ano entre soutos de castiñeiros.</p>
+<p>Cada Nadal, cando todos dormen, baixa das montañas cunha bolsa chea de castañas. Entra nas casas sen facer ruído e apalpa a barriga dos nenos e nenas para ver se comeron ben durante o ano.</p>
+<p>Se a barriga está cheíña, sorrí. E sempre deixa un puñado de castañas e, ás veces, algún agasallo pequeno.</p>
+<p>É o veciño galego de Papá Noel: cada un ten a súa terra, e esta noite o Apalpador percorre a nosa.</p>
+<p class="small">É unha tradición das montañas orientais de Galicia que moitas vilas e escolas recuperaron nos últimos anos.</p>
+<button id="close">Seguir a viaxe</button></dialog>
+<footer class="band" style="padding-top:0"><div class="wrap">Unha viaxe de <a href="https://altofalante.es">altofalante.es</a>, a axenda de Galicia. Queres que o Apalpador pase pola túa vila? Envíanos o teu evento de Nadal.</div></footer>
+
+<script>
+{
+const P=[{"id":"courel","x":460.8,"y":339.1},{"id":"sil","x":383.8,"y":384.8},{"id":"ourense","x":329.1,"y":402.8},{"id":"cies","x":128.8,"y":433},{"id":"baiona","x":139.4,"y":459.5},{"id":"ponte","x":178.8,"y":378},{"id":"santiago","x":198,"y":260.4},{"id":"fisterra","x":58.2,"y":260},{"id":"coruna","x":224.8,"y":127.2},{"id":"catedrais","x":465.2,"y":82.6},{"id":"lugo","x":388.4,"y":226.6}];
+const INFO={
+courel:['Serra do Courel','Aquí vive o Apalpador, entre soutos de castiñeiros. Enche a bolsa de castañas e prepárase para a noite.','Courel'],
+sil:['Canón do Sil','O río Sil escavou un canón altísimo. Nas ladeiras hai viñas que semellan escaleiras para xigantes.','Ribeira Sacra'],
+ourense:['Ourense','Na cidade das Burgas a auga sae quentiña da terra. Perfecta para quentar as mans nunha noite fría!','Ourense'],
+cies:['Illas Cíes','Dende o ceo parecen barcos de pedra no medio do mar. Alí dormen milleiros de gaivotas.','Vigo'],
+baiona:['Baiona','En 1493 chegou aquí a carabela Pinta coa noticia de América. O Apalpador saúda dende a fortaleza de Monterreal.','Baiona'],
+ponte:['Pontevedra','Rúas de pedra, prazas pequeniñas e un loro famoso, Ravachol, que tiña a súa propia estatua.','Pontevedra'],
+santiago:['Santiago','Peregrinos de todo o mundo camiñan ata a súa catedral. Esta noite o Apalpador fai o seu propio Camiño!','Santiago'],
+fisterra:['Fisterra','Os romanos crían que aquí remataba o mundo. O faro alumea o mar toda a noite.','Costa da Morte'],
+coruna:['A Coruña','A Torre de Hércules é un faro romano que segue a funcionar. Leva máis de 1.900 anos alumeando!','A Coruña'],
+catedrais:['Praia das Catedrais','Coa marea baixa aparecen arcos de pedra xigantes, coma unha catedral feita polo mar.','A Mariña'],
+lugo:['Lugo','Unha muralla romana rodea toda a cidade, e pódese pasear por enriba dela!','Lugo'],
+home:['De volta ao Courel','A bolsa xa está baleira. Agora toca durmir ata o próximo Nadal.','Courel']};
+// Número de plans de Nadal en altofalante por zona (exemplo: na versión real chegan da axenda)
+const EV={Baiona:4};
+const pts=[...P,{...P[0],id:'home'}];
+const START=Date.UTC(2026,11,24,19,0), END=Date.UTC(2026,11,25,5,0);
+const SEG=pts.length-1, TRAV=.55;
+const $=id=>document.getElementById(id);
+const ns='http://www.w3.org/2000/svg';
+const hhmm=ms=>new Date(ms).toLocaleTimeString('gl-ES',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Europe/Madrid'});
+const arr=i=>START+(i===0?0:(i-1+TRAV)/SEG*(END-START));
+$('route').setAttribute('d','M'+pts.map(p=>p.x+' '+p.y).join('L'));
+// stops
+$('stopsG').innerHTML=P.map((p,i)=>{const lx=p.x>480?-10:10,anc=p.x>480?'end':'start';
+ return `<g class="stop" tabindex="0" role="button" data-i="${i}" transform="translate(${p.x} ${p.y})"><circle class="ring" r="7"/><circle r="2.5" fill="#fff"/><text x="${lx}" y="${p.id==='ourense'||p.id==='baiona'?20:-10}" text-anchor="${anc}">${INFO[p.id][0]}</text></g>`}).join('');
+$('strip').innerHTML=pts.map((p,i)=>`<button data-i="${i}"><span>${INFO[p.id][0]}</span><time>${i===0?'Saída '+hhmm(START):'Chega '+hhmm(arr(i))}</time></button>`).join('');
+// sky + snow
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+const flakes=[...Array(45)].map(()=>({x:rnd(0,600),y:rnd(0,560),r:rnd(.8,2.2),v:rnd(.2,.6)}));
+$('snow').innerHTML=flakes.map(f=>`<circle r="${f.r.toFixed(1)}" opacity=".7"/>`).join('');
+const fl=[...$('snow').children];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ceo das EERR
+const NAMES=["Síndrome CTNNB1", "Fibrose quística", "Distrofia muscular de Duchenne", "Distrofia muscular de Becker", "Atrofia muscular espinal", "Esclerose lateral amiotrófica", "Enfermidade de Huntington", "Ataxia de Friedreich", "Síndrome de Rett", "Síndrome de Dravet", "Síndrome de Angelman", "Síndrome de Prader-Willi", "Síndrome de Williams", "Síndrome X frágil", "Síndrome de Marfan", "Síndrome de Ehlers-Danlos", "Osteoxénese imperfecta", "Acondroplasia", "Hemofilia A", "Hemofilia B", "Enfermidade de von Willebrand", "Talasemia beta", "Anemia de Fanconi", "Anemia de Diamond-Blackfan", "Drepanocitose", "Fenilcetonuria", "Enfermidade de Gaucher", "Enfermidade de Fabry", "Enfermidade de Pompe", "Enfermidade de Niemann-Pick", "Enfermidade de Tay-Sachs", "Enfermidade de Krabbe", "Leucodistrofia metacromática", "Adrenoleucodistrofia", "Mucopolisacaridose tipo I", "Síndrome de Hunter", "Síndrome de Sanfilippo", "Síndrome de Morquio", "Síndrome de Maroteaux-Lamy", "Enfermidade de Wilson", "Hemocromatose xuvenil", "Porfiria aguda intermitente", "Porfiria eritropoética conxénita", "Enfermidade de Charcot-Marie-Tooth", "Miastenia grave", "Síndrome de Guillain-Barré", "Enfermidade de Pelizaeus-Merzbacher", "Síndrome de West", "Síndrome de Lennox-Gastaut", "Esclerose tuberosa", "Neurofibromatose tipo 1", "Neurofibromatose tipo 2", "Síndrome de Sturge-Weber", "Síndrome de Von Hippel-Lindau", "Retinose pigmentaria", "Amaurose conxénita de Leber", "Enfermidade de Stargardt", "Coroideremia", "Síndrome de Usher", "Aniridia", "Retinoblastoma", "Albinismo oculocutáneo", "Síndrome de Alport", "Cistinose", "Síndrome hemolítico-urémica atípica", "Poliquistose renal autosómica recesiva", "Síndrome de Bartter", "Síndrome de Gitelman", "Síndrome de Cornelia de Lange", "Síndrome de Noonan", "Síndrome de Costello", "Síndrome cardiofaciocutánea", "Síndrome de Kabuki", "Síndrome de Sotos", "Síndrome de Beckwith-Wiedemann", "Síndrome de Silver-Russell", "Síndrome de Smith-Magenis", "Síndrome de Smith-Lemli-Opitz", "Síndrome de Rubinstein-Taybi", "Síndrome de DiGeorge", "Síndrome de Wolf-Hirschhorn", "Síndrome do maullido de gato", "Síndrome de Phelan-McDermid", "Síndrome de Pitt-Hopkins", "Síndrome de Mowat-Wilson", "Síndrome de CHARGE", "Síndrome de Treacher Collins", "Síndrome de Apert", "Síndrome de Crouzon", "Síndrome de Pfeiffer", "Síndrome de Goldenhar", "Síndrome de Pierre Robin", "Síndrome de Moebius", "Síndrome de Turner", "Síndrome de Klinefelter", "Síndrome de Kallmann", "Síndrome de Edwards", "Síndrome de Patau", "Síndrome de Joubert", "Síndrome de Aicardi", "Síndrome de Aicardi-Goutières", "Síndrome de Bardet-Biedl", "Síndrome de Alström", "Síndrome de Wolfram", "Síndrome de Cockayne", "Síndrome de Bloom", "Síndrome de Werner", "Proxeria de Hutchinson-Gilford", "Xerodermia pigmentosa", "Epidermólise bullosa", "Ictiose arlequín", "Ictiose laminar", "Displasia ectodérmica hipohidrótica", "Incontinentia pigmenti", "Síndrome de Gorlin", "Síndrome de Peutz-Jeghers", "Poliposis adenomatosa familiar", "Síndrome de Lynch", "Síndrome de Li-Fraumeni", "Neoplasia endócrina múltiple tipo 1", "Neoplasia endócrina múltiple tipo 2", "Feocromocitoma", "Neuroblastoma", "Meduloblastoma", "Tumor de Wilms", "Sarcoma de Ewing", "Osteosarcoma", "Rabdomiosarcoma", "Mesotelioma", "Histiocitose de células de Langerhans", "Linfohistiocitose hemofagocítica", "Mastocitose sistémica", "Macroglobulinemia de Waldenström", "Mieloma múltiple", "Leucemia mieloide crónica", "Leucemia linfoblástica aguda", "Leucemia mieloide aguda", "Policitemia vera", "Trombocitemia esencial", "Mielofibrose primaria", "Hemoglobinuria paroxística nocturna", "Púrpura trombocitopénica trombótica", "Trombastenia de Glanzmann", "Síndrome de Bernard-Soulier", "Deficiencia de factor VII", "Deficiencia de factor XIII", "Afibrinoxenemia conxénita", "Anxioedema hereditario", "Inmunodeficiencia combinada grave", "Agammaglobulinemia ligada ao X", "Síndrome de Wiskott-Aldrich", "Enfermidade granulomatosa crónica", "Síndrome de hiper-IgE", "Ataxia-telanxiectasia", "Síndrome de Nijmegen", "Neutropenia conxénita grave", "Síndrome de Shwachman-Diamond", "Disqueratose conxénita", "Febre mediterránea familiar", "Síndrome TRAPS", "Síndrome CAPS", "Síndrome PFAPA", "Enfermidade de Still", "Enfermidade de Behçet", "Enfermidade de Kawasaki", "Arterite de Takayasu", "Granulomatose con poliangeíte", "Poliangeíte microscópica", "Granulomatose eosinofílica con poliangeíte", "Esclerose sistémica", "Dermatomiosite xuvenil", "Polimiosite", "Síndrome antifosfolípido", "Policondrite recidivante", "Sarcoidose", "Amiloidose por transtirretina", "Amiloidose AL", "Enfermidade de Castleman", "Fibrose pulmonar idiopática", "Hipertensión arterial pulmonar", "Proteinose alveolar pulmonar", "Linfanxioleiomiomatose", "Discinesia ciliar primaria", "Deficiencia de alfa-1 antitripsina", "Colanxite biliar primaria", "Colanxite esclerosante primaria", "Hepatite autoinmune", "Atresia biliar", "Síndrome de Alagille", "Colestase intrahepática familiar progresiva", "Síndrome de Crigler-Najjar", "Enfermidade de Hirschsprung", "Acalasia", "Síndrome do intestino curto", "Enfermidade de Whipple", "Pancreatite hereditaria", "Glucoxenose tipo I", "Glucoxenose tipo III", "Enfermidade de McArdle", "Galactosemia", "Intolerancia hereditaria á frutosa", "Enfermidade da urina con cheiro a xarope de arce", "Homocistinuria", "Tirosinemia tipo 1", "Alcaptonuria", "Acidemia propiónica", "Acidemia metilmalónica", "Acidemia isovalérica", "Aciduria glutárica tipo 1", "Deficiencia de ornitina transcarbamilase", "Citrulinemia", "Arxininemia", "Deficiencia de MCAD", "Deficiencia de LCHAD", "Deficiencia de carnitina primaria", "Deficiencia de biotinidase", "Hiperglicinemia non cetósica", "Deficiencia de GLUT1", "Síndrome de Zellweger", "Enfermidade de Refsum", "Enfermidade de Canavan", "Enfermidade de Alexander", "Leucoencefalopatía con substancia branca evanescente", "Enfermidade de Batten", "Lipofuscinose neuronal ceroide tipo 2", "Gangliosidose GM1", "Enfermidade de Sandhoff", "Alfa-manosidose", "Fucosidose", "Sialidose", "Mucolipidose tipo II", "Enfermidade de Wolman", "Xantomatose cerebrotendinosa", "Hipercolesterolemia familiar homocigota", "Abetalipoproteinemia", "Deficiencia de lipoproteína lipase", "Lipodistrofia conxénita xeneralizada", "Síndrome de Leigh", "Síndrome MELAS", "Síndrome MERRF", "Síndrome de Kearns-Sayre", "Neuropatía óptica hereditaria de Leber", "Atrofia óptica autosómica dominante", "Ataxia espinocerebelosa tipo 3", "Ataxia espinocerebelosa tipo 2", "Ataxia con apraxia oculomotora", "Paraplexía espástica hereditaria", "Distonía DYT1", "Enfermidade de Segawa", "Neurodexeneración asociada a pantotenato quinase", "Corea-acantocitose", "Enfermidade de Kennedy", "Distrofia miotónica tipo 1", "Distrofia muscular facioescapulohumeral", "Distrofia muscular de cinturas", "Distrofia muscular de Emery-Dreifuss", "Distrofia muscular conxénita", "Miopatía nemalínica", "Miopatía miotubular", "Miopatía de núcleo central", "Hipertermia maligna", "Parálise periódica hipocalémica", "Miotonía conxénita", "Síndrome miasténica conxénita", "Síndrome de Lambert-Eaton", "Polineuropatía amiloide familiar", "Neuropatía sensitiva e autonómica hereditaria", "Disautonomía familiar", "Síndrome de Ondine", "Narcolepsia con cataplexía", "Síndrome de Kleine-Levin", "Síndrome de Tourette", "Síndrome de Landau-Kleffner", "Encefalite de Rasmussen", "Síndrome de Ohtahara", "Epilepsia mioclónica de Lafora", "Enfermidade de Unverricht-Lundborg", "Síndrome de Doose", "Síndrome de Jeavons", "Esclerose múltiple pediátrica", "Neuromielite óptica", "Encefalomielite aguda diseminada", "Enfermidade de Creutzfeldt-Jakob", "Insomnio familiar fatal", "Hidrocefalia conxénita", "Holoprosencefalia", "Lisencefalia", "Polimicroxiria", "Esquizencefalia", "Agenesia do corpo caloso", "Malformación de Dandy-Walker", "Malformación de Chiari", "Mielomeningocele", "Siringomielia", "Anencefalia", "Microcefalia primaria", "Síndrome de Seckel", "Síndrome de Dubowitz", "Síndrome de Bohring-Opitz", "Síndrome de Coffin-Siris", "Síndrome de Coffin-Lowry", "Síndrome de Kleefstra", "Síndrome de Koolen-de Vries", "Síndrome de Potocki-Lupski", "Síndrome de Jacobsen", "Síndrome de Emanuel", "Síndrome de Pallister-Killian", "Síndrome de Bainbridge-Ropers", "Síndrome de Schinzel-Giedion", "Síndrome de Sanjad-Sakati", "Síndrome de Wiedemann-Steiner", "Síndrome de Weaver", "Síndrome de Tatton-Brown-Rahman", "Síndrome de Malan", "Síndrome de Proteus", "Síndrome CLOVES", "Síndrome de Klippel-Trenaunay", "Síndrome de Parkes Weber", "Síndrome de Gorham-Stout", "Telanxiectasia hemorráxica hereditaria", "Malformación cavernosa cerebral", "Enfermidade de Moyamoya", "Síndrome de Loeys-Dietz", "Síndrome de Ehlers-Danlos vascular", "Pseudoxantoma elástico", "Cutis laxa", "Síndrome de Stickler", "Displasia espondiloepifisaria conxénita", "Displasia diastrófica", "Hipocondroplasia", "Displasia tanatofórica", "Pseudoacondroplasia", "Displasia cleidocraneal", "Fibrodisplasia osificante progresiva", "Enfermidade de Ollier", "Síndrome de Maffucci", "Exostose múltiple hereditaria", "Displasia fibrosa poliostótica", "Síndrome de McCune-Albright", "Hipofosfatasia", "Raquitismo hipofosfatémico ligado ao X", "Osteopetrose", "Picnodisostose", "Enfermidade de Camurati-Engelmann", "Artroxirpose múltiple conxénita", "Síndrome de Freeman-Sheldon", "Síndrome de Larsen", "Síndrome de Poland", "Síndrome de Holt-Oram", "Trombocitopenia con ausencia de radio", "Síndrome de Adams-Oliver", "Síndrome de Ellis-van Creveld", "Síndrome de Jeune", "Síndrome de Kniest", "Displasia campomélica", "Síndrome de Saethre-Chotzen", "Síndrome de Muenke", "Síndrome de Carpenter", "Craniosinostose sindrómica", "Síndrome de Van der Woude", "Síndrome de Waardenburg", "Síndrome de Pendred", "Síndrome de Jervell e Lange-Nielsen", "Síndrome do QT longo", "Síndrome de Brugada", "Taquicardia ventricular polimórfica catecolaminérxica", "Miocardiopatía arritmoxénica", "Miocardiopatía hipertrófica familiar", "Miocardiopatía restritiva", "Non compactación ventricular", "Síndrome de Barth", "Síndrome de Danon", "Hipoplasia do corazón esquerdo", "Tetraloxía de Fallot", "Transposición das grandes arterias", "Anomalía de Ebstein", "Tronco arterioso común", "Atresia tricúspide", "Síndrome de Eisenmenger", "Síndrome de Shone", "Coartación aórtica", "Síndrome de heterotaxia", "Isomerismo atrial", "Hernia diafragmática conxénita", "Atresia esofáxica", "Gastrosquise", "Onfalocele", "Extrofia vesical", "Síndrome de prune belly", "Síndrome de Potter", "Displasia renal multiquística", "Nefronoptise", "Síndrome nefrótico conxénito", "Glomeruloesclerose segmentaria e focal", "Enfermidade de Dent", "Síndrome de Lowe", "Hiperoxaluria primaria", "Cistinuria", "Acidose tubular renal distal", "Diabetes insípida nefroxénica", "Pseudohipoaldosteronismo", "Hiperplasia suprarrenal conxénita", "Enfermidade de Addison", "Síndrome de Cushing", "Acromegalia", "Craniofarinxioma", "Hipopituitarismo conxénito", "Diabetes MODY", "Diabetes neonatal", "Hiperinsulinismo conxénito", "Síndrome de Donohue", "Pseudohipoparatiroidismo", "Hipoparatiroidismo", "Síndrome poliglandular autoinmune tipo 1", "Puberdade precoz central", "Síndrome de insensibilidade aos andróxenos", "Síndrome de Mayer-Rokitansky", "Síndrome de Swyer", "Disxenesia gonadal", "Síndrome de Peters plus", "Anomalía de Axenfeld-Rieger", "Glaucoma conxénito", "Catarata conxénita", "Microftalmia", "Coloboma ocular", "Queratocono", "Distrofia corneal de Fuchs", "Acromatopsia", "Ceguera nocturna estacionaria conxénita", "Retinosquise ligada ao X"];
+const N=NAMES.length;
+const KN=['Uxía','Breixo','Antía','Iago','Noa','Brais','Xiana','Martiño','Sabela','Anxo','Iria','Roi','Lúa','Xoán','Carme','Lois','Aldara','Xabier','Olalla','Bieito','Icía','Fiz','Ledicia','Uxío','Mariña','Antón','Rosalía','Telmo','Nerea','Daniel','Alba','Hugo','Paula','Manuel','Sara','Mateo','Candela','Pablo','Lía','Nicolás','Ainhoa','Xurxo','Catuxa','Rubén','Maruxa','Paio','Navia','Eloi','Sila','Tareixa'];
+const SN='ABCDFGLMNOPRSTVX';
+let seed=24122026;const rng=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const land=[...document.querySelectorAll('.land path')];
+const lc=document.createElement('canvas').getContext('2d'),lp=land.map(l=>new Path2D(l.getAttribute('d')));
+const onLand=(x,y)=>lp.some(q=>lc.isPointInPath(q,x,y))||lp.some(q=>{lc.lineWidth=10;return lc.isPointInStroke(q,x,y)});
+const stars=[];let guard=0;
+while(stars.length<N&&guard++<40000){const x=6+rng()*588,y=6+rng()*548;if(onLand(x,y))continue;
+ if(stars.some(s=>(s.x-x)**2+(s.y-y)**2<64))continue;stars.push({x,y,r:.5+rng()*.9})}
+const order=[...stars.keys()];for(let i=order.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+const nm=[...NAMES.keys()];for(let i=nm.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[nm[i],nm[j]]=[nm[j],nm[i]]}
+const KIDS=[...Array(N)].map(()=>{const r=rng(),n=KN[Math.floor(rng()*KN.length)],a=SN[Math.floor(rng()*SN.length)],b=SN[Math.floor(rng()*SN.length)];return r<.2?a+'. '+b+'.':r<.6?n+' '+a+'.':n});
+$('sky').innerHTML=stars.map((s,i)=>`<circle id="st${i}" class="tw" style="animation-delay:${(i%17)/7}s" cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="${s.r.toFixed(2)}" fill="#fff" opacity=".55"/>`).join('');
+let lit=0;try{lit=Math.min(stars.length,+localStorage.getItem('apal-eerr')||0)}catch(e){}
+const tip=$('tip');
+function showTip(k){const s=stars[order[k]],f=$('fig');tip.innerHTML='';const b=document.createElement('b'),d=document.createElement('span');b.textContent=KIDS[k];d.textContent=NAMES[nm[k]];tip.append(b,d);
+ const W=f.clientWidth,H=f.clientHeight,x=s.x/600*W,y=s.y/560*H,w=tip.offsetWidth,th=tip.offsetHeight;
+ tip.style.left=Math.max(6,Math.min(W-w-6,x-w/2))+'px';tip.style.top=(y-th-14<6?y+14:y-th-14)+'px';tip.classList.add('on')}
+const hideTip=()=>tip.classList.remove('on');
+function setLit(k){const i=order[k],s=stars[i];$('st'+i).style.display='none';
+ const g=document.createElementNS(ns,'g');g.setAttribute('class','ls');g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',KIDS[k]+': '+NAMES[nm[k]]);
+ g.setAttribute('transform',`translate(${s.x.toFixed(1)} ${s.y.toFixed(1)})`);
+ g.innerHTML='<circle class="hit" r="9" fill="transparent"/><circle r="7" fill="url(#glow)"/><circle r="2.2" fill="#ffe7a3"/>';
+ g.onpointerenter=()=>showTip(k);g.onpointerleave=hideTip;g.onfocus=()=>showTip(k);g.onblur=hideTip;
+ g.onclick=e=>{e.stopPropagation();showTip(k)};$('litG').appendChild(g)}
+for(let k=0;k<lit;k++)setLit(k);
+$('fig').addEventListener('click',hideTip);
+const showN=()=>$('nstars').textContent=lit?`${lit} de ${stars.length} acendidas`:'';showN();
+let busy=0;
+function light(){
+ if(lit>=stars.length||busy>2)return;
+ const k=lit++;showN();try{localStorage.setItem('apal-eerr',lit)}catch(e){}
+ const s=stars[order[k]],fromL=s.x>300,x0=fromL?-20:620,y0=10+rng()*60;
+ const G=$('shoot'),g=document.createElementNS(ns,'g');G.appendChild(g);busy++;
+ g.innerHTML=`<path stroke="#ffe7a3" stroke-width="2.5" stroke-linecap="round" fill="none" filter="url(#soft)"/><circle r="3" fill="#fff" filter="url(#soft)"/><text></text>`;
+ const [pa,hd,tx]=g.children;tx.textContent=KIDS[k];let tw=0;try{tw=tx.getComputedTextLength()}catch(e){tw=KIDS[k].length*9}
+ const D=reduce?600:2800,t0=performance.now();
+ const step=now=>{const e=Math.min(1,(now-t0)/D),q=1-(1-e)**2.2,q2=Math.max(0,q-.22);
+  const X=a=>x0+(s.x-x0)*a,Y=a=>y0+(s.y-y0)*a-Math.sin(Math.PI*a)*30;
+  pa.setAttribute('d',`M${X(q2).toFixed(1)} ${Y(q2).toFixed(1)}Q${X((q+q2)/2).toFixed(1)} ${Y((q+q2)/2).toFixed(1)} ${X(q).toFixed(1)} ${Y(q).toFixed(1)}`);
+  hd.setAttribute('cx',X(q));hd.setAttribute('cy',Y(q));
+  const hx=X(q),want=fromL?hx-14-tw:hx+14;tx.setAttribute('x',Math.max(10,Math.min(590-tw,want)));tx.setAttribute('y',Math.max(24,Math.min(548,Y(q)-12)));
+  tx.setAttribute('opacity',e<.12?e/.12:e>.85?(1-e)/.15:1);pa.setAttribute('opacity',e>.9?(1-e)/.1:1);
+  if(e<1)requestAnimationFrame(step);else{g.remove();busy--;setLit(k)}};
+ requestAnimationFrame(step);
+}
+$('light').onclick=light;
+// título das paradas
+{const d=new Date(),md=d.toLocaleDateString('en-CA',{timeZone:'Europe/Madrid'});if(md==='2026-12-24')$('stripT').textContent='As paradas desta noite'}
+// state
+let demo=null, sel=null;
+function stateAt(t){
+ if(t<START)return{phase:'before',i:0,x:P[0].x,y:P[0].y,prog:0};
+ if(t>=END)return{phase:'after',i:SEG,x:P[0].x,y:P[0].y,prog:SEG};
+ const f=(t-START)/(END-START)*SEG,k=Math.floor(f),r=f-k;
+ const a=pts[k],b=pts[k+1];
+ if(r<TRAV){const e=r/TRAV,s=e*e*(3-2*e);return{phase:'fly',i:k+1,x:a.x+(b.x-a.x)*s,y:a.y+(b.y-a.y)*s-Math.sin(Math.PI*s)*18,prog:k+s}}
+ return{phase:'at',i:k+1,x:b.x,y:b.y,prog:k+1};
+}
+function card(i,st){
+ const p=pts[i],inf=INFO[p.id];
+ $('where').textContent=inf[0];$('fact').textContent=inf[1];
+ const n=EV[inf[2]]||0,c=$('cta');
+ if(n){c.href='https://altofalante.es';c.querySelector('small').textContent='Plans de Nadal por aquí';$('ctaT').textContent=n+' plans en '+inf[2]+' →'}
+ else{c.href='https://altofalante.es';c.querySelector('small').textContent='Aínda non temos plans de Nadal por aquí';$('ctaT').textContent='Coñeces algún? Envíanolo →'}
+ let s='';
+ if(st.phase==='before')s=i===0?'Agora mesmo está aquí, asando castañas':'Parada prevista';
+ else if(st.phase==='after')s=i===SEG||i===0?'Xa rematou a viaxe':'Xa pasou por aquí';
+ else if(sel===null)s=st.phase==='fly'?'Voando cara a…':'Agora mesmo está en…';
+ else s=i<st.i||(i===st.i&&st.phase==='at')?'Xa pasou por aquí':'Aínda non chegou';
+ $('status').textContent=s;
+ $('meta').innerHTML=i===0?`<span>Saída <b>${hhmm(START)}</b></span><span>Volta <b>${hhmm(END)}</b></span>`:`<span>Chegada <b>${hhmm(arr(i))}</b></span>`+(i<SEG?`<span>Seguinte: <b>${INFO[pts[i+1].id][0]}</b></span>`:'');
+}
+function now(){return demo?START+Math.min(1,(performance.now()-demo)/60000)*(END-START):Date.now()}
+function count(t){
+ const c=$('count');
+ if(t<START&&!demo){let d=START-t;const D=Math.floor(d/864e5),H=Math.floor(d/36e5)%24,M=Math.floor(d/6e4)%60;
+  c.innerHTML=`<div><b>${D}</b><span>días</span></div><div><b>${H}</b><span>horas</span></div><div><b>${M}</b><span>min</span></div>`}
+ else if(t<END)c.innerHTML=`<div><b>${hhmm(t)}</b><span>${demo?'proba':'en directo'}</span></div>`;
+ else c.innerHTML=`<div><b>✓</b><span>viaxe feita</span></div>`;
+}
+let last='';
+function frame(){
+ const t=now(),st=stateAt(t);
+ $('apal').setAttribute('transform',`translate(${st.x.toFixed(1)} ${st.y.toFixed(1)})`);
+ const k=Math.floor(st.prog),r=st.prog-k,tr=pts.slice(0,k+1).map(p=>p.x+' '+p.y);
+ if(r>0&&k<SEG)tr.push(st.x.toFixed(1)+' '+st.y.toFixed(1));
+ $('trail').setAttribute('d',tr.length>1?'M'+tr.join('L'):'');
+ const done=i=>st.phase==='after'||i<st.i||(i===st.i&&st.phase==='at');
+ document.querySelectorAll('.stop').forEach(g=>{const i=+g.dataset.i;g.classList.toggle('done',i>0&&done(i));g.classList.toggle('sel',sel===i)});
+ document.querySelectorAll('#strip button').forEach(b=>b.classList.toggle('done',done(+b.dataset.i)));
+ const ci=sel??(st.phase==='before'?0:st.i),key=ci+st.phase+(sel??'')+(st.phase==='after');
+ if(key!==last){card(ci,st);last=key}
+ count(t);
+ if(!reduce)flakes.forEach((f,j)=>{f.y+=f.v;f.x+=Math.sin((f.y+j)/30)*.2;if(f.y>565){f.y=-5;f.x=rnd(0,600)}fl[j].setAttribute('cx',f.x.toFixed(1));fl[j].setAttribute('cy',f.y.toFixed(1))});
+ if(demo&&performance.now()-demo>61000)demo=null;
+ requestAnimationFrame(frame);
+}
+const pick=i=>{sel=i;last=''};
+document.querySelectorAll('.stop').forEach(g=>{g.onclick=()=>pick(+g.dataset.i);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(+g.dataset.i)}}});
+document.querySelectorAll('#strip button').forEach(b=>b.onclick=()=>pick(+b.dataset.i===SEG?SEG:+b.dataset.i));
+$('demo').onclick=()=>{demo=performance.now();sel=null;last=''};
+$('live').onclick=()=>{demo=null;sel=null;last=''};
+$('story').onclick=()=>{try{$('dlg').showModal()}catch(e){$('dlg').setAttribute('open','')}};
+$('close').onclick=()=>$('dlg').close();
+requestAnimationFrame(frame);
+}
+</script>
+</body></html>

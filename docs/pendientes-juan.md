@@ -170,6 +170,7 @@ Cada mañana trae solos los eventos de Cultura de Galicia y de la agenda de Vigo
 - [ ] **Política de privacidad y aviso legal.** Hacen falta por el RGPD: guardamos el email de quien manda un evento, solo para avisarle, y se borra al publicar. También los pide Meta si algún día activas WhatsApp.
   - **Devuélveme:** quién es el responsable (nombre o razón social, NIF y email de contacto). Con eso redacto `/privacidad` y `/aviso-legal`.
 - [ ] **¿Importamos las exposiciones y programas largos de Vigo?** Su agenda abierta solo da lo de hoy y sin hora. **Devuélveme:** "sí" o "no". Si es no, los filtro.
+- [ ] **«Onde está o Apalpador?» (`/apalpador`): ¿contador de estrellas para todos?** Ahora cada persona ve solo las estrellas que encendió ella (se guardan en su navegador, `localStorage`). Opción global: un contador compartido en la base de datos (una fila en Turso que suma 1 por cada estrella; sin cookies ni datos personales, como las métricas), para que el cielo se vaya llenando con las de toda la gente («1.234 estrellas acendidas entre todos»). Cuesta poco y es gratis en Turso; habría que limitar los clics repetidos (máximo por visita). **Devuélveme:** "global" o "así está bien". Y repasa los textos: van en gallego también en castellano, y los datos de enfermedades raras (430, 200.000 persoas) tienen que tener fuente; ahora citamos al Sergas y a FEDER.
 - [ ] **Umbral de duplicados.** Ahora: 85 % para no crear otro y 50 % para marcarlo. Avísame si ves falsos positivos.
 
 ## Estadísticas y publicidad
