@@ -27,6 +27,10 @@ const APALPADOR = {
   ],
   fonte: "Datos do Servizo Galego de Saúde",
   ficticios: "Os nomes dos nenos e nenas son ficticios, só como representación.",
+  listado: (n: number) => `Ver as ${n} enfermidades raras`,
+  listadoNota: ["Máis información sobre calquera delas en ", " e ", ". As que xa acendiches neste dispositivo levan unha ★."],
+  buscar: "Buscar unha enfermidade",
+  semResultados: "Non hai ningunha con ese nome.",
   estado: {
     aqui: "Agora mesmo está aquí, asando castañas",
     prevista: "Parada prevista",

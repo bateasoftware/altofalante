@@ -154,11 +154,11 @@
   stroke-opacity: 0.5;
   stroke-width: 1.5;
 }
-.apal-stop.done .apal-ring {
+.apal-stop.apal-done .apal-ring {
   stroke: var(--ember2);
   stroke-opacity: 1;
 }
-.apal-stop.sel .apal-ring {
+.apal-stop.apal-sel .apal-ring {
   stroke: #fff;
   stroke-width: 3;
   stroke-opacity: 1;
@@ -230,7 +230,7 @@
   color: var(--ink);
   white-space: nowrap;
 }
-.apal-raiz a.cta {
+.apal-raiz a.apal-cta {
   display: block;
   background: #0f2a40;
   border-radius: 16px;
@@ -261,7 +261,7 @@
   background: var(--ember);
   color: #fff;
 }
-.apal-raiz button.ghost {
+.apal-raiz button.apal-ghost {
   background: transparent;
   color: var(--ink);
   box-shadow: inset 0 0 0 2px #ffffff40;
@@ -306,7 +306,7 @@
   font-weight: 400;
   font-size: 14px;
 }
-.apal-raiz .apal-strip button.done {
+.apal-raiz .apal-strip button.apal-done {
   box-shadow: inset 0 0 0 2px var(--ember2);
 }
 .apal-mapcol {
@@ -369,8 +369,57 @@
   opacity: 0;
   transition: opacity 0.2s;
 }
-.apal-tip.on {
+.apal-tip.apal-on {
   opacity: 1;
+}
+.apal-listado {
+  max-width: 70ch;
+}
+.apal-listado a {
+  color: var(--ember2);
+}
+.apal-listado summary {
+  cursor: pointer;
+  font: 600 17px var(--fredoka);
+  color: var(--ember2);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.apal-listado input {
+  width: 100%;
+  min-height: 44px;
+  margin: 8px 0;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid #ffffff33;
+  background: #0b1c2b;
+  color: var(--ink);
+  font: 16px "Nunito Variable", sans-serif;
+}
+.apal-listado ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 420px;
+  overflow-y: auto;
+  columns: 2 240px;
+  column-gap: 24px;
+  font-size: 15px;
+  color: var(--soft);
+}
+.apal-listado li {
+  break-inside: avoid;
+  padding: 3px 0;
+}
+.apal-listado li a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: #ffffff55;
+  text-underline-offset: 3px;
+}
+.apal-listado li span {
+  color: #ffe7a3;
 }
 .apal-tip b {
   color: #ffe7a3;
@@ -415,7 +464,7 @@
   font-size: 17px;
   margin: 0 0 12px;
 }
-.apal-dialogo p.small {
+.apal-dialogo p.apal-small {
   font-size: 13px;
   color: #b9c7d2;
 }

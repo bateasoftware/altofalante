@@ -3,7 +3,7 @@
 import "@fontsource-variable/fredoka";
 import "@fontsource-variable/nunito";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useIdioma } from "@/components/Idioma";
 import { ENFERMIDADES, NOMES_NENOS, PARADAS, PROVINCIAS } from "@/lib/apalpador";
 import { fechaHoraGalicia, haTerminado, hoyGalicia } from "@/lib/fechas";
@@ -91,14 +91,7 @@ function crearCeo(): Ceo {
   };
   const order = barallar(stars.length);
   const nm = barallar(N);
-  const SN = "ABCDFGLMNOPRSTVX";
-  const kids = [...Array(N)].map(() => {
-    const r = rng();
-    const n = NOMES_NENOS[Math.floor(rng() * NOMES_NENOS.length)];
-    const a = SN[Math.floor(rng() * SN.length)];
-    const b = SN[Math.floor(rng() * SN.length)];
-    return r < 0.2 ? `${a}. ${b}.` : r < 0.6 ? `${n} ${a}.` : n;
-  });
+  const kids = [...Array(N)].map(() => NOMES_NENOS[Math.floor(rng() * NOMES_NENOS.length)]);
   return { stars, order, nm, kids };
 }
 
@@ -130,6 +123,8 @@ export default function MapaApalpador({ planes }: { planes: PlanesParadas }) {
   const litRef = useRef(0);
   const busyRef = useRef(0);
   const ceoRef = useRef<Ceo | null>(null);
+  const fixoRef = useRef(false); // globo abierto con un toque: no se cierra al salir el puntero
+  const [filtro, setFiltro] = useState("");
 
   // Lo que depende de la hora y del navegador: año, cielo y estrellas encendidas en este dispositivo
   useEffect(() => {
@@ -242,7 +237,7 @@ export default function MapaApalpador({ planes }: { planes: PlanesParadas }) {
   const pick = (i: number) => setSel(i);
 
   // Globo con el nombre (ficticio) y la enfermedad de una estrella encendida
-  function showTip(k: number) {
+  function showTip(k: number, fixo = false) {
     const c = ceo;
     const tip = tipRef.current;
     const f = figRef.current;
@@ -253,6 +248,8 @@ export default function MapaApalpador({ planes }: { planes: PlanesParadas }) {
     b.textContent = c.kids[k];
     d.textContent = ENFERMIDADES[c.nm[k]];
     tip.replaceChildren(b, d);
+    fixoRef.current = fixo;
+    tip.classList.toggle("apal-fixo", fixo);
     const W = f.clientWidth;
     const H = f.clientHeight;
     const x = (s.x / 600) * W;
@@ -264,8 +261,17 @@ export default function MapaApalpador({ planes }: { planes: PlanesParadas }) {
     tip.classList.add("apal-on");
   }
   // El índice va en data-k: así los manejadores son los mismos para todas las estrellas
-  const verTip = (e: { currentTarget: SVGGElement }) => showTip(Number(e.currentTarget.dataset.k));
-  const hideTip = () => tipRef.current?.classList.remove("apal-on");
+  const verTip = (e: { currentTarget: SVGGElement }) => {
+    if (!fixoRef.current) showTip(Number(e.currentTarget.dataset.k));
+  };
+  const fixarTip = (e: { currentTarget: SVGGElement }) => showTip(Number(e.currentTarget.dataset.k), true);
+  const soltarTip = () => {
+    if (!fixoRef.current) tipRef.current?.classList.remove("apal-on");
+  };
+  const hideTip = () => {
+    fixoRef.current = false;
+    tipRef.current?.classList.remove("apal-on", "apal-fixo");
+  };
 
   // Estrella fugaz con el nombre hasta su sitio; al llegar, queda encendida
   function light() {
@@ -333,6 +339,16 @@ export default function MapaApalpador({ planes }: { planes: PlanesParadas }) {
     };
     requestAnimationFrame(step);
   }
+
+  // Listado de todas, en orden alfabético, con las ya encendidas en este dispositivo marcadas
+  const todas = useMemo(
+    () => [...ENFERMIDADES].sort((a, b) => a.localeCompare(b, "gl")).map((nome) => ({ nome })),
+    [],
+  );
+  const acesas = new Set(ceo ? [...visibles].map((k) => ENFERMIDADES[ceo.nm[k]]) : []);
+  const sinTil = (x: string) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const busca = sinTil(filtro.trim());
+  const lista = todas.filter((e) => !busca || sinTil(e.nome).includes(busca)).map((e) => ({ ...e, acesa: acesas.has(e.nome) }));
 
   const ocultas = new Set(ceo ? [...visibles].map((k) => ceo.order[k]) : []);
 
@@ -511,12 +527,12 @@ export default function MapaApalpador({ planes }: { planes: PlanesParadas }) {
                           transform={`translate(${s.x.toFixed(1)} ${s.y.toFixed(1)})`}
                           data-k={k}
                           onPointerEnter={verTip}
-                          onPointerLeave={hideTip}
+                          onPointerLeave={soltarTip}
                           onFocus={verTip}
-                          onBlur={hideTip}
+                          onBlur={soltarTip}
                           onClick={(e) => {
                             e.stopPropagation();
-                            verTip(e);
+                            fixarTip(e);
                           }}
                         >
                           <circle className="apal-hit" r="9" fill="transparent" />
@@ -529,7 +545,7 @@ export default function MapaApalpador({ planes }: { planes: PlanesParadas }) {
                 <g ref={snowRef} />
                 <g ref={shootRef} className="apal-shoot" />
               </svg>
-              <div className="apal-tip" ref={tipRef} />
+              <div className="apal-tip" ref={tipRef} onClick={(e) => e.stopPropagation()} />
             </div>
             <p className="apal-desc">
               {t.ceoTexto[0]}
@@ -540,8 +556,6 @@ export default function MapaApalpador({ planes }: { planes: PlanesParadas }) {
               <span className="apal-small">
                 {t.fonte} · <a href="https://www.enfermedades-raras.org" target="_blank" rel="noopener">FEDER</a>
               </span>
-              <br />
-              <span className="apal-small">{t.ficticios}</span>
             </p>
           </div>
 
@@ -621,6 +635,43 @@ export default function MapaApalpador({ planes }: { planes: PlanesParadas }) {
             </button>
           ))}
         </div>
+      </section>
+
+      <section className={`apal-band apal-sinArriba`}>
+        <details className="apal-listado">
+          <summary>{t.listado(ENFERMIDADES.length)}</summary>
+          <p className="apal-small">
+            {t.listadoNota[0]}
+            <a href="https://www.orpha.net/es" target="_blank" rel="noopener">
+              Orphanet
+            </a>
+            {t.listadoNota[1]}
+            <a href="https://www.enfermedades-raras.org" target="_blank" rel="noopener">
+              FEDER
+            </a>
+            {t.listadoNota[2]}
+          </p>
+          <input
+            type="search"
+            value={filtro}
+            onChange={(e) => setFiltro(e.target.value)}
+            placeholder={t.buscar}
+            aria-label={t.buscar}
+          />
+          {lista.length > 0 ? (
+            <ul>
+              {lista.map(({ nome: en, acesa }) => (
+                <li key={en}>
+                  {en}
+                  {acesa && <span aria-hidden="true"> ★</span>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="apal-small">{t.semResultados}</p>
+          )}
+        </details>
+        <p className="apal-small">{t.ficticios}</p>
       </section>
 
       <footer className={`apal-band apal-sinArriba`}>

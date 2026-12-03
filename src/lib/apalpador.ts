@@ -463,4 +463,5 @@ export const ENFERMIDADES: string[] = [
 ];
 
 /** Nomes ficticios dos nenos e nenas, só como representación */
-export const NOMES_NENOS: string[] = ["Uxía","Breixo","Antía","Iago","Noa","Brais","Xiana","Martiño","Sabela","Anxo","Iria","Roi","Lúa","Xoán","Carme","Lois","Aldara","Xabier","Olalla","Bieito","Icía","Fiz","Ledicia","Uxío","Mariña","Antón","Rosalía","Telmo","Nerea","Daniel","Alba","Hugo","Paula","Manuel","Sara","Mateo","Candela","Pablo","Lía","Nicolás","Ainhoa","Xurxo","Catuxa","Rubén","Maruxa","Paio","Navia","Eloi","Sila","Tareixa"];
+export const NOMES_NENOS: string[] = ["Uxía","Breixo","Antía","Iago","Noa","Brais","Xiana","Martiño","Sabela","Anxo","Iria","Roi","Lúa","Xoán","Carme","Lois","Aldara","Xabier","Xabi","Olalla","Bieito","Icía","Ledicia","Uxío","Mariña","Antón","Rosalía","Telmo","Nerea","Daniel","Dani","Alba","Hugo","Paula","Manuel","Manu","Sara","Mateo","Candela","Pablo","Lía","Nicolás","Nico","Ainhoa","Xurxo","Catuxa","Rubén","Maruxa","Paio","Navia","Eloi","Sila","Tareixa","Martín","Lucía","Leo","Vera","Álex","Carmiña","Pepe","Moncho","Maruxiña","Andrea","Álvaro","Chema","Mar","Rodrigo","Xulia","Óscar","Iván","Elena","Bea","Fran","Inés","Diego","Valeria","Marcos","Laura","Adrián","Irene"];
+
