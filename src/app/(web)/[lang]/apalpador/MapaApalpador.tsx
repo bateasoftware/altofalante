@@ -17,9 +17,11 @@ const NS = "http://www.w3.org/2000/svg";
 const PTS = [...PARADAS, { ...PARADAS[0], id: "home" as const, concellos: PARADAS[0].concellos }];
 const SEG = PTS.length - 1;
 const TRAV = 0.55; // parte de cada tramo que pasa volando (el resto, en la parada)
-// Sale a las 20:00 del 24 y vuelve a las 6:00 del 25 (hora de Galicia; en diciembre, UTC+1)
-const salida = (ano: number) => Date.UTC(ano, 11, 24, 19, 0);
-const volta = (ano: number) => Date.UTC(ano, 11, 25, 5, 0);
+// Reparte mientras los niños duermen: sale a medianoche y vuelve a las 7:00 del 25 (hora de Galicia; en diciembre, UTC+1).
+// Desde las 20:00 del 24 se le ve preparándose en el Courel.
+const preparacion = (ano: number) => Date.UTC(ano, 11, 24, 19, 0);
+const salida = (ano: number) => Date.UTC(ano, 11, 24, 23, 0);
+const volta = (ano: number) => Date.UTC(ano, 11, 25, 6, 0);
 const hhmm = (ms: number) =>
   new Date(ms).toLocaleTimeString("gl-ES", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Madrid" });
 const chegada = (i: number, ano: number) => {
@@ -104,7 +106,7 @@ export default function MapaApalpador({ planes }: { planes: PlanesParadas }) {
   const [ano, setAno] = useState<number | null>(null);
   const [agora, setAgora] = useState("");
   const [esNoiteBoa, setEsNoiteBoa] = useState(false);
-  const [estado, setEstado] = useState<{ phase: Fase; i: number }>({ phase: "before", i: 0 });
+  const [estado, setEstado] = useState<{ phase: Fase; i: number; prep: boolean }>({ phase: "before", i: 0, prep: false });
   const [cuenta, setCuenta] = useState<Cuenta | null>(null);
   const [sel, setSel] = useState<number | null>(null);
   const [demo, setDemo] = useState<number | null>(null);
@@ -139,7 +141,7 @@ export default function MapaApalpador({ planes }: { planes: PlanesParadas }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- valores que solo existen en el navegador
     setAno(Number(hoy.slice(0, 4)));
     setAgora(fechaHoraGalicia());
-    setEsNoiteBoa(hoy.slice(5) === "12-24");
+    setEsNoiteBoa(hoy.slice(5) === "12-24" || (hoy.slice(5) === "12-25" && fechaHoraGalicia().slice(11) < "07:00"));
     setCeo(c);
     setLit(n);
     setVisibles(new Set(Array.from({ length: n }, (_, k) => k)));
@@ -179,10 +181,11 @@ export default function MapaApalpador({ planes }: { planes: PlanesParadas }) {
       const tr = PTS.slice(0, k + 1).map((p) => `${p.x} ${p.y}`);
       if (r > 0 && k < SEG) tr.push(`${st.x.toFixed(1)} ${st.y.toFixed(1)}`);
       trailRef.current?.setAttribute("d", tr.length > 1 ? "M" + tr.join("L") : "");
-      const fase = st.phase + st.i;
+      const prep = st.phase === "before" && d === null && tm >= preparacion(ano);
+      const fase = st.phase + st.i + prep;
       if (fase !== ultimaFase) {
         ultimaFase = fase;
-        setEstado({ phase: st.phase, i: st.i });
+        setEstado({ phase: st.phase, i: st.i, prep });
       }
       let c: Cuenta;
       if (tm < S && d === null) {
@@ -226,7 +229,7 @@ export default function MapaApalpador({ planes }: { planes: PlanesParadas }) {
   const [nome, dato, zona] = t.info[parada.id];
   let status = "";
   if (ano !== null) {
-    if (estado.phase === "before") status = ci === 0 ? t.estado.aqui : t.estado.prevista;
+    if (estado.phase === "before") status = ci === 0 ? (estado.prep ? t.estado.preparando : t.estado.aqui) : t.estado.prevista;
     else if (estado.phase === "after") status = ci === SEG || ci === 0 ? t.estado.rematou : t.estado.pasou;
     else if (sel === null) status = estado.phase === "fly" ? t.estado.voando : t.estado.agora;
     else status = ci < estado.i || (ci === estado.i && estado.phase === "at") ? t.estado.pasou : t.estado.aindaNon;

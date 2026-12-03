@@ -11,7 +11,7 @@ const APALPADOR = {
     "Segue en directo a viaxe do Apalpador a noite do 24 de decembro: do Courel ás Cíes, Baiona, Santiago ou Lugo, cos plans de Nadal de cada sitio.",
   marca: (ano: number) => `Nadal ${ano}`,
   h1: "Onde está o Apalpador?",
-  intro: "A noite do 24 de decembro o Apalpador baixa do Courel coa súa bolsa de castañas e percorre Galicia. Segue a súa viaxe!",
+  intro: "A noite do 24 de decembro, cando todos dormen, o Apalpador baixa do Courel coa súa bolsa de castañas e percorre Galicia. Segue a súa viaxe!",
   quen: "Quen é o Apalpador?",
   conta: { dias: "días", horas: "horas", min: "min", directo: "en directo", proba: "proba", feita: "viaxe feita" },
   mapa: "Mapa de Galicia coa ruta do Apalpador",
@@ -33,6 +33,7 @@ const APALPADOR = {
   semResultados: "Non hai ningunha con ese nome.",
   estado: {
     aqui: "Agora mesmo está aquí, asando castañas",
+    preparando: "Enchendo a bolsa de castañas: sae á medianoite",
     prevista: "Parada prevista",
     rematou: "Xa rematou a viaxe",
     pasou: "Xa pasou por aquí",
