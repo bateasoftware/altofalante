@@ -414,7 +414,10 @@ export default function MapaApalpador({ planes }: { planes: PlanesParadas }) {
                 <button type="button" onClick={light} disabled={!ceo}>
                   {t.acender}
                 </button>
-                {lit > 0 && ceo && <span className="apal-small">{t.acendidas(lit, ceo.stars.length)}</span>}
+                {/* Siempre en el sitio (invisible hasta la primera) para que el botón no salte */}
+                <span className="apal-small" style={{ visibility: lit > 0 ? "visible" : "hidden" }} aria-hidden={lit === 0}>
+                  {t.acendidas(lit, ceo?.stars.length ?? 430)}
+                </span>
               </div>
             </div>
             <div className="apal-fig" ref={figRef} onClick={hideTip}>

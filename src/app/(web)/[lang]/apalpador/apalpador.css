@@ -318,7 +318,7 @@
   flex-wrap: wrap;
   gap: 10px 16px;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start; /* el botón no se mueve cuando aparece o crece el contador */
 }
 .apal-ceo h3 {
   font-size: 20px;
