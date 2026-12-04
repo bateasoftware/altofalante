@@ -124,8 +124,8 @@ export default function Publicar({ imagenes, texto: inicial, historia = false }:
       </div>
       {historia ? (
         <p className="mt-2 text-xs text-[var(--gris)]">
-          Guárdalas en Fotos. En Instagram, nueva historia con la primera; en cada una pulsa el icono de stickers → «Enlace» y pega su dirección (botón «Copiar
-          enlace» de la lista de abajo). Pon el sticker en el hueco que queda bajo «Toca el enlace».
+          Guárdalas en Fotos. En Instagram, nueva historia con la primera; en cada una: stickers → «Enlace», pega la dirección («Copiar enlace» en la lista de abajo,
+          con el mismo número que la historia) y en «Personalizar texto del sticker» pega el texto («Copiar texto»). Pon el sticker en el hueco bajo «Toca el enlace».
         </p>
       ) : puedeCompartir && (
         <p className="mt-2 text-xs text-[var(--gris)]">

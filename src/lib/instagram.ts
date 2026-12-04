@@ -178,6 +178,21 @@ export function textoHistorias(o: { lang: Idioma; dentro: Plan[] }): string {
   return [`1. Portada\n   ${enlaceConOrigen("/", "ig-historia", o.lang)}`, ...lineas].join("\n\n");
 }
 
+/** Máximo de letras que dejamos en el texto del sticker «Enlace» (Instagram corta los largos) */
+export const MAX_TEXTO_STICKER = 30;
+
+/** Texto propio del sticker «Enlace» de cada historia: el título, cortado por una palabra si no cabe */
+export function textoSticker(titulo: string): string {
+  const t = titulo.replace(/\s+/g, " ").trim();
+  if (t.length <= MAX_TEXTO_STICKER) return t;
+  const corte = t.slice(0, MAX_TEXTO_STICKER - 1);
+  const espacio = corte.lastIndexOf(" ");
+  return `${(espacio > 12 ? corte.slice(0, espacio) : corte).replace(/[\s,.;:·–-]+$/, "")}…`;
+}
+
+/** Sticker de la portada de las historias: lleva a la web */
+export const TEXTO_STICKER_PORTADA: Record<Idioma, string> = { es: "Todos los planes", gl: "Todos os plans" };
+
 /** Etiquetas: la zona, los concellos que salen y algún tema; no más de 12 */
 export function etiquetas(planes: Plan[], tipo: TipoPublicacion, lang: Idioma, filtro: Filtro = ""): string {
   const t = TEXTOS[lang].etiquetas;

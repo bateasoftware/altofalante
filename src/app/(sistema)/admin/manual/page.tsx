@@ -174,7 +174,7 @@ async function Contenido() {
             ["Temas", "«Con niños», «Gratis» (solo si el precio lo dice), «Navidad» o un concello (con el número de planes de cada uno). Cambian el título de la portada, el texto y las etiquetas."],
             [
               "Historias del día",
-              "Portada y una historia por plan (hasta 8). Cada historia es una imagen: súbelas todas a la vez (Instagram las pone seguidas). En cada una, sticker «Enlace» con su dirección: botón «Copiar enlace» de cada plan (enlace a su ficha). En la portada, altofalante.es/?de=ig-historia. Colócalo en el hueco bajo «Toca el enlace».",
+              "Portada y una historia por plan (hasta 8). Cada historia es una imagen: súbelas todas a la vez (Instagram las pone seguidas). En cada una, sticker «Enlace»: la lista de abajo va numerada como las historias y cada fila tiene «Copiar enlace» (la dirección de su ficha) y «Copiar texto» (el título corto, para «Personalizar texto del sticker»); se quedan marcados con ✓ para saber por cuál vas. La portada lleva a la web con el texto «Todos los planes». Colócalo en el hueco bajo «Toca el enlace».",
             ],
             [
               "Programar",

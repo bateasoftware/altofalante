@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { candidatos, enlaceConOrigen, esGratis, leerFiltro, paginaWeb, rangoPublicacion, textoHistorias, textoPublicacion, tituloPublicacion } from "../src/lib/instagram";
+import { candidatos, enlaceConOrigen, esGratis, leerFiltro, paginaWeb, rangoPublicacion, textoHistorias, textoPublicacion, textoSticker, tituloPublicacion, MAX_TEXTO_STICKER } from "../src/lib/instagram";
 import { evento } from "./ayudas";
 
 // 2026-12-03 es jueves
@@ -56,5 +56,19 @@ describe("Instagram: temas e historias", () => {
     assert.match(t, /1\. Portada\n {3}https:\/\/[^\s]+\/gl\/\?de=ig-historia/);
     assert.match(t, /2\. .+\n {3}https:\/\/[^\s]+\/gl\/evento\/hoy\?de=ig-historia/);
     assert.match(enlaceConOrigen("/finde", "ig-bio"), /\/finde\?de=ig-bio$/);
+  });
+});
+
+describe("textoSticker", () => {
+  test("deja igual un título corto", () => {
+    assert.equal(textoSticker("Concierto en Baiona"), "Concierto en Baiona");
+  });
+  test("corta un título largo por una palabra y añade …", () => {
+    const t = textoSticker("Festival de panxoliñas e vilancicos tradicionais de Nigrán");
+    assert.ok(t.length <= MAX_TEXTO_STICKER, t);
+    assert.equal(t, "Festival de panxoliñas e…");
+  });
+  test("no deja comas ni guiones antes de los puntos suspensivos", () => {
+    assert.equal(textoSticker("Obradoiro infantil, contacontos e merenda"), "Obradoiro infantil…");
   });
 });

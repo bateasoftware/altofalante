@@ -19,6 +19,8 @@ import {
   pasaFiltro,
   rangoPublicacion,
   textoHistorias,
+  textoSticker,
+  TEXTO_STICKER_PORTADA,
   textoPublicacion,
   textoRango,
   TIPOS_PUBLICACION,
@@ -29,7 +31,7 @@ import {
   type TipoPublicacion,
 } from "@/lib/instagram";
 import { slugConcello } from "@/lib/slug";
-import CopiarEnlace from "../estadisticas/CopiarEnlace";
+import CopiarSticker from "./CopiarSticker";
 import { realce } from "@/lib/realce";
 import Publicar from "./Publicar";
 
@@ -145,7 +147,7 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/instagram">, "
         {lista.length > max && ` (caben ${max}: entran primero los promocionados y los destacados)`}.
         {hoy !== hoyReal && ` Preparado para el ${diaCorto(hoy, "es")}: prográmalo para ese día.`}
         {historia
-          ? " Una historia por imagen. En cada una, añade el sticker «Enlace» con su dirección (abajo, «Copiar enlace»; en la portada, el de la web)."
+          ? " Una historia por imagen. En cada una, sticker «Enlace»: abajo, con el mismo número, «Copiar enlace» y «Copiar texto» (para «Personalizar texto del sticker»)."
           : ` Enlace de la bio (siempre el mismo): ${enlaceConOrigen("/", "ig-bio")}`}
       </p>
 
@@ -198,12 +200,23 @@ function Lista({
 }) {
   return (
     <ul className="mt-3 divide-y divide-[var(--linea)] rounded-2xl border border-[var(--linea)] bg-white">
-      {planes.map((p) => {
+      {enlaceHistoria && (
+        <li className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
+          <span className="w-6 shrink-0 text-right font-display text-lg text-[var(--gris)]">1</span>
+          <div className="min-w-0 flex-1 basis-56">
+            <p className="truncate font-medium">Portada</p>
+            <p className="truncate text-[var(--gris)]">Sticker: «{TEXTO_STICKER_PORTADA[lang]}» → la web</p>
+          </div>
+          <CopiarSticker texto={TEXTO_STICKER_PORTADA[lang]} url={enlaceConOrigen("/", "ig-historia", lang)} />
+        </li>
+      )}
+      {planes.map((p, i) => {
         const r = realce(p.e, hoy);
         const a = accion(p);
         return (
-          <li key={p.e.slug} className="flex items-center gap-3 px-4 py-3 text-sm">
-            <div className="min-w-0 flex-1">
+          <li key={p.e.slug} className={`flex items-center gap-3 px-4 py-3 text-sm ${enlaceHistoria ? "flex-wrap" : ""}`}>
+            {enlaceHistoria && <span className="w-6 shrink-0 text-right font-display text-lg text-[var(--gris)]">{i + 2}</span>}
+            <div className={`min-w-0 flex-1 ${enlaceHistoria ? "basis-56" : ""}`}>
               <p className="truncate font-medium">
                 {tituloEn(p.e, lang)}
                 {r && <span className="ml-2 rounded-full bg-[var(--arena)] px-2 py-0.5 text-[11px]">{r === "promocionado" ? "Promocionado" : "★ Destacado"}</span>}
@@ -216,7 +229,7 @@ function Lista({
             <Link href={`/evento/${p.e.slug}`} target="_blank" className="shrink-0 text-[var(--gris)] underline">
               Ver
             </Link>
-            {enlaceHistoria && <CopiarEnlace url={enlaceConOrigen(`/evento/${p.e.slug}`, "ig-historia", lang)} />}
+            {enlaceHistoria && <CopiarSticker texto={textoSticker(tituloEn(p.e, lang))} url={enlaceConOrigen(`/evento/${p.e.slug}`, "ig-historia", lang)} />}
             {a && (
               <Link href={a.href} scroll={false} className="shrink-0 font-medium text-[var(--mar)] underline">
                 {a.texto}
