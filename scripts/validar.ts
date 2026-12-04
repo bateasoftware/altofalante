@@ -6,7 +6,9 @@
  * Sale con código 1 si algo de data/eventos o lugares.json no es válido
  * (los pendientes solo se informan: todavía están en revisión).
  */
+import { readFileSync } from "node:fs";
 import path from "node:path";
+import { FichaOrganizador } from "../src/lib/organizadores";
 import { ReglasSchema } from "../src/lib/admin/reglas";
 import { LISTA_CANALES } from "../src/lib/tipos";
 import { leerFuentes } from "../src/lib/fuentes";
@@ -40,6 +42,16 @@ try {
 } catch (err) {
   fallos++;
   console.log(`✗ data/reglas.json\n    - ${(err as Error).message.replaceAll("\n", "\n    ")}`);
+}
+
+try {
+  const json = JSON.parse(readFileSync(path.join(RAIZ, "data", "organizadores.json"), "utf8")) as Record<string, unknown>;
+  const malas = Object.entries(json).filter(([slug, v]) => !slug.startsWith("_") && (!/^[a-z0-9-]{1,90}$/.test(slug) || !FichaOrganizador.safeParse(v).success));
+  if (malas.length) throw new Error(`fichas no válidas (slug en minúsculas con guiones; web y facebook http(s); logo https:// o /ruta): ${malas.map(([s]) => s).join(", ")}`);
+  console.log(`✓ data/organizadores.json (${Object.keys(json).filter((k) => !k.startsWith("_")).length} fichas)`);
+} catch (err) {
+  fallos++;
+  console.log(`✗ data/organizadores.json\n    - ${(err as Error).message}`);
 }
 
 for (const carpeta of ["eventos", "pendientes"] as const) {

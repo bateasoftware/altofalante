@@ -8,6 +8,7 @@ import { COLORES, svgMarcador } from "@/lib/marca";
 import { ruta, type Idioma } from "@/lib/i18n/idiomas";
 import { tituloEn } from "@/lib/i18n/contenido";
 import { useIdioma } from "./Idioma";
+import { medir } from "@/lib/metricas/cliente";
 
 // Leaflet directo (sin react-leaflet): el mapa se crea y se destruye en un solo efecto. Con react-leaflet, al volver atrás a una
 // página con mapa (React vuelve a montar lo que estaba oculto) se lanzaba «Map container is being reused by another instance»
@@ -56,6 +57,7 @@ function burbuja(p: Punto, lang: Idioma): HTMLElement {
     enlace.href = ruta(lang, `/evento/${e.slug}`);
     enlace.style.cssText = `font-weight:600;color:${COLORES.tinta}`;
     enlace.textContent = e.titulo;
+    enlace.addEventListener("click", () => medir("clic", e.slug, "mapa"));
     fila.append(cuando, enlace);
     raiz.append(fila);
   }

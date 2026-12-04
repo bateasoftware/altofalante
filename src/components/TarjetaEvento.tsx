@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { medir } from "@/lib/metricas/cliente";
+import type { Via } from "@/lib/metricas/modelo";
 import Image from "next/image";
 import CartelGenerico from "./CartelGenerico";
 import type { Evento } from "@/lib/tipos";
@@ -62,6 +63,7 @@ export function TarjetaEvento({
   etiqueta,
   dia: diaLista,
   sinConcello = false,
+  via = "lista",
 }: {
   e: Evento;
   pasado?: boolean;
@@ -70,6 +72,8 @@ export function TarjetaEvento({
   dia?: string;
   /** En la página de un concello sobra repetirlo en cada tarjeta */
   sinConcello?: boolean;
+  /** Para las estadísticas: desde dónde se abre la ficha */
+  via?: Via;
 }) {
   const { lang, t, ruta } = useIdioma();
   const ini = primerInicio(e);
@@ -90,7 +94,7 @@ export function TarjetaEvento({
     <Link
       ref={ref}
       href={ruta(`/evento/${e.slug}`)}
-      onClick={() => medir("clic", e.slug)}
+      onClick={() => medir("clic", e.slug, via)}
       className={`group relative flex min-w-0 gap-3 rounded-2xl sm:gap-4 border bg-white p-3 transition hover:-translate-y-0.5 hover:shadow-md ${marco} ${pasado ? "opacity-60" : ""}`}
     >
       {r === "destacado" && (

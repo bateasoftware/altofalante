@@ -148,9 +148,10 @@ describe("llegadas desde redes", () => {
     assert.equal(origenDe("ig-bio", "https://l.instagram.com/"), "ig-bio");
     assert.equal(origenDe(null, "https://l.instagram.com/?u=x"), "instagram");
     assert.equal(origenDe("cualquiera", "https://m.facebook.com/"), "facebook");
-    assert.equal(origenDe(null, "https://www.google.com/"), null);
+    assert.equal(origenDe(null, "https://www.google.com/"), "buscador");
     assert.equal(origenDe(null, ""), null);
-    assert.equal(origenDe(null, "https://instagram.com.malo.example/"), null);
+    // Una web que se hace pasar por Instagram es «otra web», no Instagram
+    assert.equal(origenDe(null, "https://instagram.com.malo.example/"), "otra-web");
   });
 
   test("filas: la llegada y, si fue a una ficha, también para ese evento", () => {

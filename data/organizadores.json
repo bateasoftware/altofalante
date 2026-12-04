@@ -1,0 +1,3 @@
+{
+  "_ayuda": "Datos opcionales de cada organizador para su página pública (/organizador/<slug>): nombre, web, instagram (sin @), facebook y logo (dirección https o ruta de /public). Si un organizador está aquí, su página existe aunque aún no tenga eventos. Ejemplo de entrada: \"concello-de-gondomar\": { \"web\": \"https://…\", \"instagram\": \"…\" }"
+}

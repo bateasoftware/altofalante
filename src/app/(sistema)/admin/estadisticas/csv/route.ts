@@ -5,7 +5,7 @@ import { concellos, organizadores, todosLosEventos } from "@/lib/eventos";
 import { fechaHoraGalicia, primerInicio } from "@/lib/fechas";
 import { almacenMetricas } from "@/lib/metricas/almacen";
 import { ctr, desdeHace, ranking } from "@/lib/metricas/informes";
-import { ORIGENES, esOrigen, NOMBRE_TIPO, type Fila } from "@/lib/metricas/modelo";
+import { ORIGENES, esOrigen, esVia, NOMBRE_TIPO, NOMBRE_VIA, type Fila } from "@/lib/metricas/modelo";
 import { realce } from "@/lib/realce";
 import type { Categoria } from "@/lib/tipos";
 
@@ -31,7 +31,9 @@ export async function GET(req: Request) {
     organizador: new Map((await organizadores()).map((o) => [o.slug, o.nombre])),
     categoria: new Map(Object.entries(CATEGORIAS).map(([k, c]) => [k, c.nombre])),
     origen: new Map(Object.entries(ORIGENES)),
+    via: new Map(Object.entries(NOMBRE_VIA)),
   };
+  nombre["pagina-organizador"] = nombre.organizador;
   const archivo = `altofalante-${formato}-${desde}-a-${hoy}.csv`;
 
   if (formato === "diario") {
@@ -39,6 +41,10 @@ export async function GET(req: Request) {
       if (f.ambito === "origen-evento") {
         const [o, slug] = f.clave.split("/");
         return `${esOrigen(o) ? ORIGENES[o] : o} → ${eventos.get(slug)?.titulo ?? slug}`;
+      }
+      if (f.ambito === "via-evento") {
+        const [v, slug] = f.clave.split("/");
+        return `${esVia(v) ? NOMBRE_VIA[v] : v} → ${eventos.get(slug)?.titulo ?? slug}`;
       }
       return nombre[f.ambito]?.get(f.clave) ?? f.clave;
     };
@@ -48,15 +54,25 @@ export async function GET(req: Request) {
     return respuestaCsv(csv([["Día", "Ámbito", "Clave", "Nombre", "Qué", "Cantidad"], ...filasCsv]), archivo);
   }
 
-  // Llegadas directas a cada ficha desde Instagram / Facebook
-  const llegadas = new Map<string, { ig: number; fb: number }>();
-  for (const f of filas) {
-    if (f.ambito !== "origen-evento") continue;
-    const [o, slug] = f.clave.split("/");
-    const x = llegadas.get(slug) ?? { ig: 0, fb: 0 };
-    if (o === "facebook") x.fb += f.n;
-    else x.ig += f.n;
+  // Llegadas directas a cada ficha desde fuera, y desde dónde se abrió dentro de la web (mapa, calendario)
+  const llegadas = new Map<string, { ig: number; fb: number; buscador: number; otras: number; mapa: number; calendario: number }>();
+  const de = (slug: string) => {
+    const x = llegadas.get(slug) ?? { ig: 0, fb: 0, buscador: 0, otras: 0, mapa: 0, calendario: 0 };
     llegadas.set(slug, x);
+    return x;
+  };
+  for (const f of filas) {
+    if (f.ambito === "origen-evento") {
+      const [o, slug] = f.clave.split("/");
+      const x = de(slug);
+      if (o === "facebook") x.fb += f.n;
+      else if (o.startsWith("ig") || o === "instagram") x.ig += f.n;
+      else if (o === "buscador") x.buscador += f.n;
+      else x.otras += f.n;
+    } else if (f.ambito === "via-evento") {
+      const [v, slug] = f.clave.split("/");
+      if (v === "mapa" || v === "calendario") de(slug)[v] += f.n;
+    }
   }
   const porEvento = ranking(filas, "evento");
   const filasCsv = porEvento.map(({ clave, t }) => {
@@ -82,6 +98,10 @@ export async function GET(req: Request) {
       t.compartir,
       llegadas.get(clave)?.ig ?? 0,
       llegadas.get(clave)?.fb ?? 0,
+      llegadas.get(clave)?.buscador ?? 0,
+      llegadas.get(clave)?.otras ?? 0,
+      llegadas.get(clave)?.mapa ?? 0,
+      llegadas.get(clave)?.calendario ?? 0,
     ];
   });
   const cabecera = [
@@ -103,6 +123,10 @@ export async function GET(req: Request) {
     "Compartido",
     "Llegadas desde Instagram",
     "Llegadas desde Facebook",
+    "Llegadas desde buscadores",
+    "Llegadas desde correo u otras webs",
+    "Abiertos desde el mapa",
+    "Abiertos desde el calendario",
   ];
   return respuestaCsv(csv([cabecera, ...filasCsv]), archivo);
 }

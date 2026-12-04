@@ -8,7 +8,7 @@ import { concellos, organizadores, todosLosEventos } from "@/lib/eventos";
 import { fechaCorta, fechaHoraGalicia } from "@/lib/fechas";
 import { almacenMetricas } from "@/lib/metricas/almacen";
 import { comparativaDestacados, ctr, desdeHace, evolucion, ranking, tokenInforme, totales, type Totales } from "@/lib/metricas/informes";
-import { NOMBRE_TIPO, ORIGENES, esOrigen, type Fila } from "@/lib/metricas/modelo";
+import { NOMBRE_TIPO, NOMBRE_VIA, ORIGENES, esOrigen, esVia, type Fila } from "@/lib/metricas/modelo";
 import type { Categoria } from "@/lib/tipos";
 import ControlNoContar from "./ControlNoContar";
 import CopiarEnlace from "./CopiarEnlace";
@@ -69,7 +69,11 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/estadisticas">
   const mejor = conDatos.reduce<(typeof evo.puntos)[number] | null>((m, p) => (!m || p.valor > m.valor ? p : m), null);
   const media = evo.puntos.length ? Math.round((t.vista / evo.puntos.length) * 10) / 10 : 0;
   const { promocionado, destacado, normal } = comparativaDestacados(periodo);
-  // Llegadas desde redes: por origen, y las fichas a las que más gente llegó directamente
+  // Campañas (utm_*), desde dónde se abren las fichas y páginas de organizador
+  const porCampana = ranking(periodo, "campana-pagina");
+  const porVia = ranking(periodo, "via", "clic");
+  const porPaginaOrg = ranking(periodo, "pagina-organizador");
+  // Llegadas desde fuera: por origen, y las fichas a las que más gente llegó directamente
   const porOrigen = ranking(periodo, "origen");
   const llegadasRedes = porOrigen.reduce((n, r) => n + r.t.vista, 0);
   const fichasDesdeRedes = [
@@ -151,10 +155,11 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/estadisticas">
       </section>
 
       <section className="mt-8" id="redes">
-        <h2 className="font-display text-xl">Llegadas desde Instagram y Facebook</h2>
+        <h2 className="font-display text-xl">De dónde llegan</h2>
         <p className="mt-1 text-sm text-[var(--gris)]">
-          Personas que entraron en la web desde un enlace de Instagram o Facebook. Las historias y el enlace de la bio se distinguen por la marca que pone el
-          panel de Instagram (<code>?de=ig-historia</code>, <code>?de=ig-bio</code>); «otros enlaces» son los que llegan sin marca.
+          Personas que entraron en la web desde fuera: Instagram, Facebook, buscadores, correos de campaña u otras webs. Las historias y el enlace de la bio se
+          distinguen por la marca que pone el panel de Instagram (<code>?de=ig-historia</code>, <code>?de=ig-bio</code>); los correos, por{" "}
+          <code>utm_source=email</code>. Quien escribe la dirección o llega desde WhatsApp no deja rastro y no sale aquí.
         </p>
         {!llegadasRedes ? (
           <p className="mt-2 text-sm text-[var(--gris)]">Sin llegadas todavía en este periodo.</p>
@@ -189,6 +194,27 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/estadisticas">
             </div>
           </div>
         )}
+      </section>
+
+      <section className="mt-8 grid gap-3 sm:grid-cols-3">
+        <Cuenta
+          titulo="Campañas (utm)"
+          ayuda="Llegadas con enlaces marcados con utm_*, por campaña y página."
+          filas={porCampana.map((r) => {
+            const [campana, pagina] = r.clave.split("|");
+            return { clave: r.clave, nombre: `${campana.split("/").filter(Boolean).at(-1) ?? campana} → ${pagina}`, n: r.t.vista };
+          })}
+        />
+        <Cuenta
+          titulo="Desde dónde abren las fichas"
+          ayuda="Clics que abrieron una ficha desde la lista, el mapa o el calendario."
+          filas={porVia.map((r) => ({ clave: r.clave, nombre: esVia(r.clave) ? NOMBRE_VIA[r.clave] : r.clave, n: r.t.clic }))}
+        />
+        <Cuenta
+          titulo="Páginas de organizador"
+          ayuda="Visitas a cada página de organizador (entre paréntesis, clics en su web o redes)."
+          filas={porPaginaOrg.map((r) => ({ clave: r.clave, nombre: `${nombresOrg.get(r.clave) ?? r.clave}${r.t.clic ? ` (${formato(r.t.clic)} a su web)` : ""}`, n: r.t.vista }))}
+        />
       </section>
 
       <section className="mt-8">
@@ -251,7 +277,9 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/estadisticas">
       <section className="mt-8">
         <h2 className="font-display text-xl">Informes para organizadores</h2>
         <p className="mt-1 text-sm text-[var(--gris)]">
-          Cada organizador tiene un enlace secreto con las cifras de sus eventos (sin contraseña, no aparece en buscadores). Cópialo y envíaselo.
+          Cada organizador tiene un enlace secreto (sin contraseña, no aparece en buscadores). De momento solo ve el total de visitas del mes a sus
+          eventos y «Informe completo próximamente»; el informe completo y el CSV solo los ves tú, con la sesión del panel abierta. No lo uses como ejemplo
+          público ni lo pongas en correos de captación.
         </p>
         <ul className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2">
           {orgs
@@ -279,6 +307,27 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/estadisticas">
         </ul>
       </section>
     </>
+  );
+}
+
+function Cuenta({ titulo, ayuda, filas }: { titulo: string; ayuda: string; filas: { clave: string; nombre: string; n: number }[] }) {
+  return (
+    <div className="rounded-2xl border border-[var(--linea)] bg-white text-sm">
+      <p className="px-3 pt-2 font-medium">{titulo}</p>
+      <p className="px-3 text-xs text-[var(--gris)]">{ayuda}</p>
+      <ul className="mt-1 divide-y divide-[var(--linea)]">
+        {filas.length ? (
+          filas.slice(0, 10).map((f) => (
+            <li key={f.clave} className="flex justify-between gap-3 px-3 py-2">
+              <span className="truncate">{f.nombre}</span>
+              <span className="font-medium tabular-nums">{formato(f.n)}</span>
+            </li>
+          ))
+        ) : (
+          <li className="px-3 py-2 text-[var(--gris)]">Sin datos en este periodo.</li>
+        )}
+      </ul>
+    </div>
   );
 }
 

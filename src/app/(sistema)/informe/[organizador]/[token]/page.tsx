@@ -7,10 +7,13 @@ import { Cifra, formato } from "@/components/Cifras";
 import { capitalizar, fechaLarga, fechaHoraGalicia, primerInicio } from "@/lib/fechas";
 import { fraseInforme, tokenValido } from "@/lib/metricas/informes";
 import { informeOrganizador } from "@/lib/metricas/organizador";
+import { autorizado } from "@/lib/admin/sesion";
 import { SITIO } from "@/lib/sitio";
 import Acciones from "./Acciones";
 
 // Informe privado de un organizador: se llega con un enlace secreto (firma del organizador), sin contraseña.
+// Versión gratuita: solo el total de visitas del mes a sus eventos. El informe completo (que será de pago) solo lo ve
+// quien tiene sesión del panel. No enseñar más al organizador hasta tener la versión de pago (docs/vision.md).
 export const metadata: Metadata = { title: "Informe de tus eventos", robots: { index: false, follow: false } };
 
 export default function Informe({ params }: PageProps<"/informe/[organizador]/[token]">) {
@@ -25,22 +28,49 @@ async function Contenido({ params }: Pick<PageProps<"/informe/[organizador]/[tok
   await connection();
   const { organizador, token } = await params;
   if (!tokenValido(organizador, token)) notFound();
-  const inf = await informeOrganizador(organizador);
-  if (!inf) notFound();
-  const t = inf.total;
-  const redes = inf.eventos.reduce((n, x) => n + x.redes, 0);
   const hoy = fechaHoraGalicia().slice(0, 10);
-  const frases = inf.eventos.filter((x) => x.t.vista || x.t.impresion).map((x) => fraseInforme(x.evento.titulo, x.t));
+  const inf = await informeOrganizador(organizador, hoy);
+  if (!inf) notFound();
+  const admin = await autorizado();
+  const mes = new Date(`${hoy}T12:00:00`).toLocaleDateString("es-ES", { month: "long" });
 
   return (
     <article className="mx-auto max-w-3xl">
       <p className="text-sm text-[var(--gris)]">Informe de {SITIO.nombre} · {capitalizar(fechaLarga(hoy))}</p>
       <h1 className="mt-1 font-display text-3xl sm:text-4xl">{inf.nombre}</h1>
-      <p className="mt-2 text-[var(--gris)]">
-        Así les ha ido a tus eventos en la agenda {SITIO.nombre}, desde que se publicaron. Contamos visitas reales a la ficha, sin buscadores ni robots.
-      </p>
 
       {!inf.conDatos && <p className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm">Las estadísticas aún no están activadas.</p>}
+
+      <div className="mt-6 rounded-2xl border border-[var(--linea)] bg-white p-6 text-center">
+        <p className="text-sm text-[var(--gris)]">Visitas a vuestros eventos en {mes}</p>
+        <p className="mt-1 font-display text-5xl tabular-nums">{formato(inf.vistasMes)}</p>
+        <p className="mt-2 text-xs text-[var(--gris)]">Personas que abrieron la ficha de alguno de vuestros eventos este mes. Sin contar buscadores ni robots.</p>
+      </div>
+      <p className="mt-4 rounded-2xl bg-[var(--arena)] p-4 text-center text-[15px]">Informe completo próximamente.</p>
+
+      <p className="mt-8 text-sm text-[var(--gris)]">
+        ¿Tenéis más actividades? Mandadnos los carteles y los publicamos gratis:{" "}
+        <Link href="/organizadores" className="underline">
+          {SITIO.url.replace(/^https?:\/\//, "")}/organizadores
+        </Link>
+        .
+      </p>
+
+      {admin && <Completo inf={inf} organizador={organizador} token={token} />}
+    </article>
+  );
+}
+
+/** El informe completo: solo con sesión del panel, hasta que exista la versión de pago */
+function Completo({ inf, organizador, token }: { inf: NonNullable<Awaited<ReturnType<typeof informeOrganizador>>>; organizador: string; token: string }) {
+  const t = inf.total;
+  const redes = inf.eventos.reduce((n, x) => n + x.redes, 0);
+  const frases = inf.eventos.filter((x) => x.t.vista || x.t.impresion).map((x) => fraseInforme(x.evento.titulo, x.t));
+  return (
+    <section className="mt-10 rounded-2xl border-2 border-dashed border-[var(--linea)] p-4">
+      <p className="rounded-xl bg-amber-50 p-3 text-sm">
+        🔒 Solo lo ves tú, porque tienes abierta la sesión del panel. El organizador solo ve lo de arriba. Es el informe completo, desde que se publicaron sus eventos.
+      </p>
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Cifra titulo="Eventos publicados" valor={formato(inf.eventos.length)} />
@@ -101,14 +131,6 @@ async function Contenido({ params }: Pick<PageProps<"/informe/[organizador]/[tok
       </section>
 
       <Acciones csv={`/informe/${organizador}/${token}/csv`} titulo={`Informe de ${inf.nombre} en ${SITIO.nombre}`} />
-
-      <p className="mt-8 text-sm text-[var(--gris)]">
-        ¿Quieres que tus eventos lleguen a más gente? Mándanos tus carteles en{" "}
-        <Link href="/enviar" className="underline">
-          {SITIO.url.replace(/^https?:\/\//, "")}/enviar
-        </Link>{" "}
-        o mira cómo <Link href="/anunciate" className="underline">destacarlos</Link>.
-      </p>
-    </article>
+    </section>
   );
 }
