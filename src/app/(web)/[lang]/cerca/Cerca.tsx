@@ -33,6 +33,15 @@ function guardar(p: Punto | null) {
 const sinSuscripcion = () => () => {};
 
 type Estado = "nada" | "buscando" | "permiso" | "error" | "sin-geo";
+type Plataforma = "iosChrome" | "iosSafari" | "android" | "otro";
+
+/** Para explicar dónde se activa la ubicación: en el iPhone, Chrome necesita el permiso del sistema además del de la web */
+function plataforma(): Plataforma {
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (ios) return /CriOS/.test(ua) ? "iosChrome" : "iosSafari";
+  return /Android/.test(ua) ? "android" : "otro";
+}
 
 /** Filtros en la URL: ?km=10&cuando=hoy&desde=vigo (el concello, nunca las coordenadas) */
 export default function Cerca({ eventos, concellos }: { eventos: Evento[]; concellos: Concello[] }) {
@@ -43,6 +52,7 @@ export default function Cerca({ eventos, concellos }: { eventos: Evento[]; conce
   const ahora = useSyncExternalStore(sinSuscripcion, fechaHoraGalicia, () => null);
   const guardada = useSyncExternalStore(suscribir, leerGuardada, () => null);
   const [estado, setEstado] = useState<Estado>("nada");
+  const [como, setComo] = useState<Plataforma>("otro");
 
   const km = esRadio(params.get("km")) ? Number(params.get("km")) : RADIO_INICIAL;
   const cuando: Periodo = esPeriodo(params.get("cuando")) ? (params.get("cuando") as Periodo) : "hoy";
@@ -76,7 +86,10 @@ export default function Cerca({ eventos, concellos }: { eventos: Evento[]; conce
         setEstado("nada");
         if (desde) router.replace(enlace({ desde: null }), { scroll: false });
       },
-      (err) => setEstado(err.code === err.PERMISSION_DENIED ? "permiso" : "error"),
+      (err) => {
+        setComo(plataforma());
+        setEstado(err.code === err.PERMISSION_DENIED ? "permiso" : "error");
+      },
       { enableHighAccuracy: false, timeout: 15000, maximumAge: 5 * 60 * 1000 },
     );
   };
@@ -110,6 +123,7 @@ export default function Cerca({ eventos, concellos }: { eventos: Evento[]; conce
             {avisos[estado]}
           </p>
         )}
+        {(estado === "permiso" || estado === "error") && <p className="mt-1 text-sm text-[var(--tinta)]">{t.comoActivar[como]}</p>}
         <p className="mt-3 text-xs text-[var(--gris)]">{t.privacidad}</p>
       </div>
 
