@@ -53,11 +53,12 @@ function cambiarUrl(cambios: Record<string, string | null>) {
 
 const sinSuscripcion = () => () => {};
 
-export default function Explorador({ eventos, concelloFijo }: { eventos: Evento[]; concelloFijo?: string }) {
+export default function Explorador({ eventos, concelloFijo, hoyServidor = null }: { eventos: Evento[]; concelloFijo?: string; hoyServidor?: string | null }) {
   const { lang, t } = useIdioma();
   const x = t.explorador;
-  // "Hoy" y la URL solo existen en el navegador; en el HTML estático se muestra un esqueleto
-  const hoy = useSyncExternalStore(sinSuscripcion, hoyGalicia, () => null);
+  // "Hoy" y la URL existen en el navegador; en el HTML estático se muestra un esqueleto.
+  // Con `hoyServidor` (ExploradorAlDia, en cada visita) el HTML ya trae la lista con los filtros por defecto.
+  const hoy = useSyncExternalStore(sinSuscripcion, hoyGalicia, () => hoyServidor);
   const busqueda = useSyncExternalStore(suscribirUrl, () => window.location.search, () => "");
   const listo = hoy !== null;
 

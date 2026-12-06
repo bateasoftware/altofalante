@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { todosLosEventos } from "@/lib/eventos";
 import { alternativas, esIdioma, ruta } from "@/lib/i18n/idiomas";
 import { TEXTOS } from "@/lib/i18n/textos";
+import { SITIO } from "@/lib/sitio";
+import Atajos from "@/components/Atajos";
 import Explorador from "@/components/Explorador";
+import ExploradorAlDia from "@/components/ExploradorAlDia";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
@@ -15,29 +18,45 @@ export default async function Inicio({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!esIdioma(lang)) notFound();
   const t = TEXTOS[lang];
+  const a = t.inicio.accesos;
+  const zona = t.planes.zona;
   const eventos = await todosLosEventos();
+  // Nombre del sitio y logo para Google (el nombre que sale encima del resultado y el icono)
+  const datos = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebSite", "@id": `${SITIO.url}/#web`, name: SITIO.nombre, alternateName: "altofalante.es", url: SITIO.url, inLanguage: ["es", "gl"], description: SITIO.descripcion },
+      {
+        "@type": "Organization",
+        "@id": `${SITIO.url}/#org`,
+        name: SITIO.nombre,
+        url: SITIO.url,
+        logo: `${SITIO.url}/icon-512.png`,
+        sameAs: [`https://www.instagram.com/${SITIO.instagram}/`],
+      },
+    ],
+  };
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datos).replace(/</g, "\\u003c") }} />
       <div className="mb-6">
         <h1 className="font-display text-3xl leading-tight sm:text-4xl">{t.lema}</h1>
         <p className="mt-2 max-w-2xl text-[var(--gris)]">{t.inicio.intro}</p>
-        {/* Enlaces rastreables a las páginas de «este fin de semana» y «con niños» */}
-        <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm" aria-label={t.inicio.atajos}>
-          <Link href={ruta(lang, "/cerca")} className="font-medium text-[var(--mar)] underline">
-            🧭 {t.nav.cerca}
-          </Link>
-          <Link href={ruta(lang, "/finde")} className="font-medium text-[var(--mar)] underline">
-            {t.planes.finde.titulo(t.planes.zona)}
-          </Link>
-          <Link href={ruta(lang, "/ninos")} className="font-medium text-[var(--mar)] underline">
-            {t.planes.ninos.titulo(t.planes.zona)}
-          </Link>
-          <Link href={ruta(lang, "/inscripciones")} className="font-medium text-[var(--mar)] underline">
-            {t.inscripciones.h1}
-          </Link>
-        </p>
       </div>
-      <Explorador eventos={eventos} />
+      <div className="mb-8">
+        <Atajos
+          etiqueta={t.inicio.atajos}
+          items={[
+            { href: ruta(lang, "/cerca"), icono: "🧭", titulo: a.cerca.titulo, sub: a.cerca.sub },
+            { href: ruta(lang, "/finde"), icono: "🎉", titulo: a.finde.titulo, sub: a.finde.sub(zona) },
+            { href: ruta(lang, "/ninos"), icono: "🧒", titulo: a.ninos.titulo, sub: a.ninos.sub(zona) },
+            { href: ruta(lang, "/inscripciones"), icono: "✍️", titulo: a.inscripciones.titulo, sub: a.inscripciones.sub },
+          ]}
+        />
+      </div>
+      <Suspense fallback={<Explorador eventos={eventos} />}>
+        <ExploradorAlDia eventos={eventos} />
+      </Suspense>
     </>
   );
 }

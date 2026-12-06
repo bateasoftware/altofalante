@@ -2,7 +2,16 @@
 
 Todo el código está hecho. Lo que queda depende de ti: crear cuentas, poner claves y decidir. **No me pases claves por el chat.**
 
-Última actualización: estadísticas (analítica, Search Console, métricas por evento, informes, destacados y /anunciate).
+Última actualización (2026-12-06): SEO, lo primero de la lista.
+
+## 🔝 Lo primero: que Google conozca la web (SEO)
+
+La web tiene menos de dos semanas y el dominio altofalante.es, una. Sin Search Console Google la descubre poco a poco y no sabemos qué ve. En producción no hay etiqueta de verificación (`GOOGLE_SITE_VERIFICATION` vacía), así que o no está dada de alta o se verificó por DNS.
+
+- [ ] **Search Console** (pasos más abajo, «Dar de alta la web en Google Search Console»): verificar `https://altofalante.es`, enviar `sitemap.xml` y, en *Inspección de URLs*, pedir indexar la portada, `/concello/vigo`, `/concello/baiona`, `/concello/nigran`, `/concello/gondomar`, `/finde` y `/ninos`.
+- [ ] **Perfil de Instagram y otras webs:** el enlace a altofalante.es en la bio y en cada publicación ayuda a que Google la encuentre y la asocie al nombre. Si alguna asociación o concello os enlaza desde su web (o pone el widget), mejor aún.
+- [ ] **En unos días, busca `site:altofalante.es`** en Google: salen las páginas que ya tiene. El icono nuevo y el nombre «altofalante» encima del resultado tardan días o semanas en cambiar; se acelera pidiendo indexar la portada.
+- **Ya hecho en el código:** la portada y las páginas de concello traen los eventos en el HTML (antes Google veía la agenda vacía), `favicon.ico` de 48 px e icono de 192 px (Google no usaba el de 256), datos `WebSite`/`Organization` con el nombre y el logo, sitemap con las dos lenguas.
 
 ## Qué cuesta dinero y qué no
 

@@ -4,7 +4,11 @@ import { notFound } from "next/navigation";
 import { concellos, todosLosEventos } from "@/lib/eventos";
 import { alternativas, esIdioma, IDIOMAS, ruta } from "@/lib/i18n/idiomas";
 import { TEXTOS } from "@/lib/i18n/textos";
+import { Suspense } from "react";
+import lugares from "../../../../../../data/lugares.json";
+import Atajos from "@/components/Atajos";
 import Explorador from "@/components/Explorador";
+import ExploradorAlDia from "@/components/ExploradorAlDia";
 
 export async function generateStaticParams() {
   const lista = await concellos();
@@ -26,21 +30,27 @@ export default async function PaginaConcello({ params }: PageProps<"/[lang]/conc
   const c = (await concellos()).find((x) => x.slug === concello);
   if (!c) notFound();
   const t = TEXTOS[lang].concello;
+  const acc = TEXTOS[lang].inicio.accesos;
   const eventos = (await todosLosEventos()).filter((e) => e.concello === c.nombre);
   return (
     <>
       <Link href={ruta(lang, "/concellos")} className="text-sm text-[var(--gris)] hover:underline">{t.volver}</Link>
-      <h1 className="mt-2 mb-3 font-display text-3xl sm:text-4xl">{t.h1(c.nombre)}</h1>
-      {/* Enlaces rastreables a las páginas de «este fin de semana» y «con niños» de este concello */}
-      <p className="mb-6 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        <Link href={ruta(lang, `/concello/${c.slug}/finde`)} className="font-medium text-[var(--mar)] underline">
-          {t.atajoFinde(c.nombre)}
-        </Link>
-        <Link href={ruta(lang, `/concello/${c.slug}/ninos`)} className="font-medium text-[var(--mar)] underline">
-          {t.atajoNinos(c.nombre)}
-        </Link>
-      </p>
-      <Explorador eventos={eventos} concelloFijo={c.nombre} />
+      <h1 className="mt-2 mb-5 font-display text-3xl sm:text-4xl">{t.h1(c.nombre)}</h1>
+      <div className="mb-8">
+        <Atajos
+          etiqueta={TEXTOS[lang].inicio.atajos}
+          items={[
+            { href: ruta(lang, `/concello/${c.slug}/finde`), icono: "🎉", titulo: acc.finde.titulo, sub: acc.finde.sub(c.nombre) },
+            { href: ruta(lang, `/concello/${c.slug}/ninos`), icono: "🧒", titulo: acc.ninos.titulo, sub: acc.ninos.sub(c.nombre) },
+            ...(lugares.concellos[c.nombre as keyof typeof lugares.concellos]
+              ? [{ href: ruta(lang, `/cerca?desde=${c.slug}`), icono: "🧭", titulo: acc.cerca.titulo, sub: acc.cerca.sub }]
+              : []),
+          ]}
+        />
+      </div>
+      <Suspense fallback={<Explorador eventos={eventos} concelloFijo={c.nombre} />}>
+        <ExploradorAlDia eventos={eventos} concelloFijo={c.nombre} />
+      </Suspense>
     </>
   );
 }

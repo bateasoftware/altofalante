@@ -116,6 +116,12 @@ const es = {
   inicio: {
     intro: "Fiestas, cine, deporte, mercadillos y planes con niños en Baiona, Nigrán, Gondomar, Vigo y Pontevedra. Todo en un sitio, en mapa y calendario.",
     atajos: "Atajos",
+    accesos: {
+      cerca: { titulo: "Cerca de ti", sub: "Lo que hay a pocos km, hoy o esta semana" },
+      finde: { titulo: "Este fin de semana", sub: (z: string) => `Qué hacer en ${z}` },
+      ninos: { titulo: "Con niños", sub: (z: string) => `Planes en familia en ${z}` },
+      inscripciones: { titulo: "Inscripciones", sub: "Plazos abiertos para apuntarse" },
+    },
   },
 
   explorador: {
@@ -207,8 +213,6 @@ const es = {
     h1: (c: string) => `Qué hacer en ${c}`,
     titulo: (c: string) => `Qué hacer en ${c}: agenda de eventos`,
     descripcion: (c: string) => `Fiestas, cine, deporte, mercadillos y actividades infantiles en ${c}. Agenda actualizada con mapa y calendario.`,
-    atajoFinde: (c: string) => `Este fin de semana en ${c}`,
-    atajoNinos: (c: string) => `Planes con niños en ${c}`,
   },
 
   // Páginas pensadas para el buscador: «qué hacer este fin de semana» y «planes con niños», por zona y por concello
@@ -452,6 +456,12 @@ const gl: Textos = {
   inicio: {
     intro: "Festas, cine, deporte, mercadiños e plans con nenos en Baiona, Nigrán, Gondomar, Vigo e Pontevedra. Todo nun sitio, en mapa e calendario.",
     atajos: "Atallos",
+    accesos: {
+      cerca: { titulo: "Preto de ti", sub: "O que hai a poucos km, hoxe ou esta semana" },
+      finde: { titulo: "Este fin de semana", sub: (z: string) => `Que facer en ${z}` },
+      ninos: { titulo: "Con nenos", sub: (z: string) => `Plans en familia en ${z}` },
+      inscripciones: { titulo: "Inscricións", sub: "Prazos abertos para apuntarse" },
+    },
   },
 
   explorador: {
@@ -543,8 +553,6 @@ const gl: Textos = {
     h1: (c: string) => `Que facer en ${c}`,
     titulo: (c: string) => `Que facer en ${c}: axenda de eventos`,
     descripcion: (c: string) => `Festas, cine, deporte, mercadiños e actividades infantís en ${c}. Axenda actualizada con mapa e calendario.`,
-    atajoFinde: (c: string) => `Este fin de semana en ${c}`,
-    atajoNinos: (c: string) => `Plans con nenos en ${c}`,
   },
 
   planes: {
