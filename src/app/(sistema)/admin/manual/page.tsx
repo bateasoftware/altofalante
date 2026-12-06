@@ -144,7 +144,7 @@ async function Contenido() {
             ["Promocionados y destacados", "Las mismas cifras separadas: para enseñar a un anunciante cuánto más se ve lo promocionado."],
             ["Informes para organizadores", "Un enlace privado por organizador (sin contraseña, pero no se puede adivinar). De momento el organizador solo ve el total de visitas del mes a sus eventos y «Informe completo próximamente»: el resto será de pago. Tú, con la sesión del panel abierta, ves debajo el informe completo y puedes descargar el CSV. No lo pongas en correos de captación ni lo uses de ejemplo público."],
             ["De dónde llegan", "Cuántas personas entraron desde fuera: Instagram (historias, enlace de la bio u otros enlaces), Facebook, buscadores, correos de campaña (utm_source=email) u otras webs. Y a qué fichas llegaron directamente. En el informe completo de cada organizador sale como «Llegaron desde Instagram o Facebook»."],
-            ["Campañas, mapa y calendario, páginas de organizador", "Tres listas pequeñas: llegadas por campaña (enlaces con utm_source, utm_medium y utm_campaign, por página de llegada), desde dónde abre la gente las fichas (lista, mapa o calendario) y visitas a cada página de organizador con los clics a su web o redes. Todo queda guardado día a día (CSV «Todo, día a día»)."],
+            ["Campañas, mapa y calendario, páginas de organizador", "Tres listas pequeñas: llegadas por campaña (enlaces con utm_source, utm_medium y utm_campaign, por página de llegada), desde dónde abre la gente las fichas (lista, mapa, calendario o «Cerca de ti») y visitas a cada página de organizador con los clics a su web o redes. Todo queda guardado día a día (CSV «Todo, día a día»)."],
             ["Descargar los datos", "Dos CSV del periodo elegido (se abren con Excel o Google Sheets): «Por evento», una fila por evento con todas sus cifras, y «Todo, día a día», cada contador de cada día. Puedes pasárselos a Claude para que los analice."],
           ]}
         />
@@ -198,9 +198,13 @@ async function Contenido() {
               "Inscripciones",
               "Con «Inscripción: desde / hasta» en la ficha, el evento sale en /inscripciones (abiertas ahora, la que cierra antes primero; las que abren pronto; y las que piden apuntarse sin fecha de cierre) y en el bloque plegable «Inscripciones abiertas» de la agenda. La extracción de carteles rellena el plazo si viene.",
             ],
+            [
+              "Cerca de ti",
+              "/cerca (y /gl/cerca): quien entra pulsa «Usar mi ubicación» o elige un concello (Baiona, Nigrán, Gondomar, Vigo, Pontevedra), y la distancia (2, 5, 10 o 25 km) y cuándo (hoy, hoy y mañana o 7 días). Salen los planes que aún no han terminado, por hora; lo que ya está pasando, primero y con «Ahora». Una sesión sin hora de fin se da por acabada a las 2 horas. Las exposiciones abiertas van al final. La ubicación no sale del navegador. En Estadísticas, los clics desde aquí salen como «Cerca de ti».",
+            ],
             ["Huecos de publicidad", "En la agenda, entre días, uno cada 6 tarjetas (como mucho 3), y otro en la ficha de cada evento. De momento anuncian altofalante (enviar cartel, widget, anúnciate, Instagram) para ver cómo quedaría la publicidad real. Se quitan poniendo NEXT_PUBLIC_AUTOPROMO=0 en Vercel y volviendo a desplegar."],
             ["Modo oscuro", "Sigue al del móvil o el ordenador. Se puede fijar en Claro u Oscuro: en el móvil, dentro del menú ☰ («Apariencia»); en pantallas anchas, con el botón de la luna o el sol de la cabecera. Se recuerda en ese navegador."],
-            ["Menú en el móvil", "En el móvil, Exposiciones, Concellos e Inscripciones van en el botón ☰ de la cabecera; «+ Enviar» está siempre a la vista."],
+            ["Menú en el móvil", "En el móvil, Cerca de ti, Exposiciones, Concellos e Inscripciones van en el botón ☰ de la cabecera; «+ Enviar» está siempre a la vista."],
             ["Categorías apagadas", "En la agenda, una categoría sale apagada si no hay eventos suyos con los filtros elegidos (fechas y concello)."],
             ["Actualizar", "En el móvil y en la app instalada, desliza hacia abajo desde arriba del todo. En el ordenador, recarga la página."],
             [

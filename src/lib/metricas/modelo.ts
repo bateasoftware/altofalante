@@ -40,10 +40,10 @@ export type Ambito =
   | "pagina-organizador";
 
 /** Desde dónde se abre la ficha de un evento */
-export const VIAS = ["lista", "mapa", "calendario"] as const;
+export const VIAS = ["lista", "mapa", "calendario", "cerca"] as const;
 export type Via = (typeof VIAS)[number];
 export const esVia = (v: unknown): v is Via => typeof v === "string" && (VIAS as readonly string[]).includes(v);
-export const NOMBRE_VIA: Record<Via, string> = { lista: "Lista de la agenda", mapa: "Mapa", calendario: "Calendario" };
+export const NOMBRE_VIA: Record<Via, string> = { lista: "Lista de la agenda", mapa: "Mapa", calendario: "Calendario", cerca: "Cerca de ti" };
 
 /**
  * De dónde llega una visita. `ig-historia` e `ig-bio` van en los enlaces que preparamos (`?de=…`);

@@ -19,6 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...enAmbosIdiomas("/ninos", { changeFrequency: "daily", priority: 0.8 }),
     ...enAmbosIdiomas("/concellos", { changeFrequency: "weekly", priority: 0.7 }),
     ...enAmbosIdiomas("/exposiciones", { changeFrequency: "daily", priority: 0.7 }),
+    ...enAmbosIdiomas("/cerca", { changeFrequency: "weekly", priority: 0.6 }),
     ...enAmbosIdiomas("/inscripciones", { changeFrequency: "daily", priority: 0.7 }),
     ...enAmbosIdiomas("/apalpador", { changeFrequency: "daily", priority: 0.6 }),
     ...enAmbosIdiomas("/enviar", { changeFrequency: "monthly", priority: 0.5 }),

@@ -23,6 +23,9 @@ export default async function Inicio({ params }: PageProps<"/[lang]">) {
         <p className="mt-2 max-w-2xl text-[var(--gris)]">{t.inicio.intro}</p>
         {/* Enlaces rastreables a las páginas de «este fin de semana» y «con niños» */}
         <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm" aria-label={t.inicio.atajos}>
+          <Link href={ruta(lang, "/cerca")} className="font-medium text-[var(--mar)] underline">
+            🧭 {t.nav.cerca}
+          </Link>
           <Link href={ruta(lang, "/finde")} className="font-medium text-[var(--mar)] underline">
             {t.planes.finde.titulo(t.planes.zona)}
           </Link>
