@@ -16,6 +16,7 @@ import { TarjetaEvento } from "./TarjetaEvento";
 import { Autopromo, AUTOPROMO } from "./Autopromo";
 import Calendario from "./Calendario";
 import { enZona } from "@/lib/zona";
+import { medirUso } from "@/lib/metricas/cliente";
 
 const Mapa = dynamic(() => import("./Mapa"), {
   ssr: false,
@@ -41,7 +42,11 @@ function suscribirUrl(cb: () => void) {
   };
 }
 
+/** Filtros que se cuentan (qué concellos, fechas y vistas se eligen); las categorías, al marcarlas en toggleCat */
+const FILTRO_MEDIDO: Record<string, string> = { concello: "concello", cuando: "cuando", vista: "vista" };
+
 function cambiarUrl(cambios: Record<string, string | null>) {
+  for (const [k, v] of Object.entries(cambios)) if (v && FILTRO_MEDIDO[k]) medirUso(`filtro:${FILTRO_MEDIDO[k]}:${v}`);
   const p = new URLSearchParams(window.location.search);
   for (const [k, v] of Object.entries(cambios)) {
     if (v) p.set(k, v);
@@ -129,6 +134,7 @@ export default function Explorador({ eventos, concelloFijo, hoyServidor = null }
 
   const toggleCat = (c: Categoria) => {
     const nuevas = cats.includes(c) ? cats.filter((x) => x !== c) : [...cats, c];
+    if (!cats.includes(c)) medirUso(`filtro:categoria:${c}`);
     cambiarUrl({ cat: nuevas.length ? nuevas.join(",") : null });
   };
 

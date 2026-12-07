@@ -81,7 +81,7 @@ export function BotonImagenHistoria({ slug }: { slug: string }) {
       disabled={estado === "preparando"}
       onClick={async () => {
         if (archivo) return entregar(archivo);
-        medir("compartir", slug);
+        medir("imagen", slug);
         setEstado("preparando");
         try {
           const r = await fetch(`/imagen/historia/${encodeURIComponent(slug)}?lang=${lang}`);

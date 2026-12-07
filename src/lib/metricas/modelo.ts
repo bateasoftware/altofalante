@@ -4,7 +4,7 @@ import { slugConcello } from "../slug";
 import type { Evento } from "../tipos";
 
 /** Qué se cuenta */
-export const TIPOS = ["vista", "clic", "impresion", "como-llegar", "calendario", "inscripcion", "compartir"] as const;
+export const TIPOS = ["vista", "clic", "impresion", "como-llegar", "calendario", "inscripcion", "compartir", "imagen"] as const;
 export type TipoMetrica = (typeof TIPOS)[number];
 
 export const NOMBRE_TIPO: Record<TipoMetrica, string> = {
@@ -15,7 +15,21 @@ export const NOMBRE_TIPO: Record<TipoMetrica, string> = {
   calendario: "Añadieron al calendario",
   inscripcion: "Fueron a inscribirse",
   compartir: "Compartieron",
+  imagen: "Bajaron la imagen para historias",
 };
+
+/**
+ * Nombre de cada cifra según el ámbito: en las llegadas, campañas, secciones e idioma el contador «vista» no es una
+ * visita a la ficha de un evento sino una llegada o una página vista; en `uso`, «clic» es una vez que se usó algo.
+ */
+export function nombreCifra(ambito: Ambito, tipo: TipoMetrica): string {
+  if (tipo === "vista" && (ambito === "origen" || ambito === "origen-evento" || ambito === "campana" || ambito === "campana-pagina")) return "Llegadas desde fuera";
+  if (tipo === "vista" && ambito === "pagina-organizador") return "Visitas a la página del organizador";
+  if (tipo === "clic" && ambito === "pagina-organizador") return "Clics en su web o redes";
+  if (tipo === "vista" && (ambito === "pagina" || ambito === "idioma")) return "Páginas vistas";
+  if (tipo === "clic" && ambito === "uso") return "Veces que se usó";
+  return NOMBRE_TIPO[tipo] ?? tipo;
+}
 
 /**
  * Por qué se agrega cada contador. `origen`: llegadas a la web desde fuera (clave = origen, tipo «vista»);
@@ -23,6 +37,8 @@ export const NOMBRE_TIPO: Record<TipoMetrica, string> = {
  * `campana`: llegadas con `utm_*` (clave = «source/medium/campaign»); `campana-pagina`: lo mismo con la página («campaña|/ruta»);
  * `via` y `via-evento`: desde dónde se abrió la ficha (lista, mapa o calendario; clave = vía o «vía/slug», tipo «clic»);
  * `pagina-organizador`: visitas a la página pública de un organizador («vista») y clics en su web o redes («clic»).
+ * `pagina`: páginas vistas por sección (clave de `seccionDe`, tipo «vista»); `idioma`: lo mismo por idioma («es» o «gl»);
+ * `uso`: cosas que se usan en la web (filtros de la agenda, botones del Apalpador; clave de `RE_USO`, tipo «clic»).
  */
 export type Ambito =
   | "total"
@@ -37,7 +53,61 @@ export type Ambito =
   | "campana-pagina"
   | "via"
   | "via-evento"
-  | "pagina-organizador";
+  | "pagina-organizador"
+  | "pagina"
+  | "idioma"
+  | "uso";
+
+/** Secciones públicas que se cuentan por su nombre (la primera parte de la dirección) */
+const SECCIONES = ["finde", "ninos", "cerca", "apalpador", "exposiciones", "inscripciones", "concellos", "organizadores", "enviar", "anunciate", "widget"];
+const RE_SLUG_SECCION = /^[a-z0-9-]{1,60}$/;
+
+/**
+ * Sección de una página de la web, para contar páginas vistas sin guardar la dirección exacta:
+ * «portada», «evento», «organizador», «concello/vigo», «concello/vigo/finde», «finde»… y el idioma (`/gl/…` es gallego).
+ * Lo que no es una página pública (panel, informes, imágenes) da null; lo desconocido, «otra».
+ */
+export function seccionDe(ruta: string): { seccion: string; idioma: "es" | "gl" } | null {
+  const partes = ruta.split(/[?#]/)[0].split("/").filter(Boolean);
+  const idioma = partes[0] === "gl" ? "gl" : "es";
+  if (partes[0] === "gl" || partes[0] === "es") partes.shift();
+  const [a, b, c] = partes;
+  if (!a) return { seccion: "portada", idioma };
+  if (["admin", "informe", "imagen", "api", "cartel", "carteles"].includes(a)) return null;
+  if (a === "evento" || a === "organizador") return { seccion: a, idioma };
+  if (a === "concello" && b && RE_SLUG_SECCION.test(b)) return { seccion: `concello/${b}${c === "finde" || c === "ninos" ? `/${c}` : ""}`, idioma };
+  return { seccion: SECCIONES.includes(a) ? a : "otra", idioma };
+}
+
+/** Filas de una página vista: por sección y por idioma */
+export function filasDePagina(ruta: string, dia: string): Fila[] {
+  const s = seccionDe(ruta);
+  if (!s) return [];
+  return [
+    { dia, ambito: "pagina", clave: s.seccion, tipo: "vista", n: 1 },
+    { dia, ambito: "idioma", clave: s.idioma, tipo: "vista", n: 1 },
+  ];
+}
+
+/**
+ * Usos que se cuentan: filtros de la agenda («filtro:concello:vigo», «filtro:categoria:musica», «filtro:cuando:finde»,
+ * «filtro:vista:mapa») y botones del Apalpador («apalpador:estrela», «apalpador:viaxe», «apalpador:historia», «apalpador:concello»)
+ */
+export const RE_USO = /^(filtro:(concello|categoria|cuando|vista):[a-z0-9-]{1,60}|apalpador:(estrela|viaxe|historia|concello|enviar))$/;
+export const NOMBRE_USO: Record<string, string> = {
+  "filtro:concello": "Filtro de concello",
+  "filtro:categoria": "Filtro de categoría",
+  "filtro:cuando": "Filtro de fechas",
+  "filtro:vista": "Cambio de vista",
+  "apalpador:estrela": "Apalpador · encendieron una estrella",
+  "apalpador:viaxe": "Apalpador · viaje en 1 minuto",
+  "apalpador:historia": "Apalpador · abrieron la historia",
+  "apalpador:concello": "Apalpador · fueron a los planes de un concello",
+  "apalpador:enviar": "Apalpador · fueron a enviar un plan",
+};
+export function filasDeUso(clave: string, dia: string): Fila[] {
+  return RE_USO.test(clave) ? [{ dia, ambito: "uso", clave, tipo: "clic", n: 1 }] : [];
+}
 
 /** Desde dónde se abre la ficha de un evento */
 export const VIAS = ["lista", "mapa", "calendario", "cerca"] as const;

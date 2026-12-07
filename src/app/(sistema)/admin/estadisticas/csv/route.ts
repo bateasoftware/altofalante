@@ -5,7 +5,7 @@ import { concellos, organizadores, todosLosEventos } from "@/lib/eventos";
 import { fechaHoraGalicia, primerInicio } from "@/lib/fechas";
 import { almacenMetricas } from "@/lib/metricas/almacen";
 import { ctr, desdeHace, ranking } from "@/lib/metricas/informes";
-import { ORIGENES, esOrigen, esVia, NOMBRE_TIPO, NOMBRE_VIA, type Fila } from "@/lib/metricas/modelo";
+import { ORIGENES, esOrigen, esVia, nombreCifra, NOMBRE_USO, NOMBRE_VIA, type Fila } from "@/lib/metricas/modelo";
 import { realce } from "@/lib/realce";
 import type { Categoria } from "@/lib/tipos";
 
@@ -46,11 +46,16 @@ export async function GET(req: Request) {
         const [v, slug] = f.clave.split("/");
         return `${esVia(v) ? NOMBRE_VIA[v] : v} → ${eventos.get(slug)?.titulo ?? slug}`;
       }
+      if (f.ambito === "uso") {
+        const [a, b, ...resto] = f.clave.split(":");
+        return [NOMBRE_USO[`${a}:${b}`] ?? `${a}:${b}`, ...resto].join(" → ");
+      }
+      if (f.ambito === "pagina" || f.ambito === "idioma") return { es: "Castellano", gl: "Gallego" }[f.clave] ?? f.clave;
       return nombre[f.ambito]?.get(f.clave) ?? f.clave;
     };
     const filasCsv = [...filas]
       .sort((a, b) => a.dia.localeCompare(b.dia) || a.ambito.localeCompare(b.ambito) || a.clave.localeCompare(b.clave) || a.tipo.localeCompare(b.tipo))
-      .map((f) => [f.dia, f.ambito, f.clave, nombreDe(f), NOMBRE_TIPO[f.tipo] ?? f.tipo, f.n]);
+      .map((f) => [f.dia, f.ambito, f.clave, nombreDe(f), nombreCifra(f.ambito, f.tipo), f.n]);
     return respuestaCsv(csv([["Día", "Ámbito", "Clave", "Nombre", "Qué", "Cantidad"], ...filasCsv]), archivo);
   }
 
@@ -96,6 +101,7 @@ export async function GET(req: Request) {
       t.calendario,
       t.inscripcion,
       t.compartir,
+      t.imagen,
       llegadas.get(clave)?.ig ?? 0,
       llegadas.get(clave)?.fb ?? 0,
       llegadas.get(clave)?.buscador ?? 0,
@@ -121,6 +127,7 @@ export async function GET(req: Request) {
     "Calendario",
     "Inscripción",
     "Compartido",
+    "Imagen para historias",
     "Llegadas desde Instagram",
     "Llegadas desde Facebook",
     "Llegadas desde buscadores",

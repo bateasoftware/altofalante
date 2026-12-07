@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useIdioma } from "@/components/Idioma";
 import { ENFERMIDADES, NOMES_NENOS, PARADAS, PROVINCIAS } from "@/lib/apalpador";
 import { fechaHoraGalicia, haTerminado, hoyGalicia } from "@/lib/fechas";
+import { medirUso } from "@/lib/metricas/cliente";
 import "./apalpador.css";
 
 /** Planes de Navidad de cada parada: fin del evento (para quitar los pasados en el navegador) y slug del concello */
@@ -365,7 +366,7 @@ export default function MapaApalpador({ planes }: { planes: PlanesParadas }) {
             </div>
             <h1>{t.h1}</h1>
             <p className="apal-lede">{t.intro}</p>
-            <button type="button" className={`apal-ghost apal-quen`} onClick={() => dlgRef.current?.showModal()}>
+            <button type="button" className={`apal-ghost apal-quen`} onClick={() => (medirUso("apalpador:historia"), dlgRef.current?.showModal())}>
               {t.quen}
             </button>
           </div>
@@ -414,7 +415,7 @@ export default function MapaApalpador({ planes }: { planes: PlanesParadas }) {
                 {t.ceo}
               </h3>
               <div className="apal-btns">
-                <button type="button" onClick={light} disabled={!ceo}>
+                <button type="button" onClick={() => (medirUso("apalpador:estrela"), light())} disabled={!ceo}>
                   {t.acender}
                 </button>
                 {/* Siempre en el sitio (invisible hasta la primera) para que el botón no salte */}
@@ -593,12 +594,12 @@ export default function MapaApalpador({ planes }: { planes: PlanesParadas }) {
               )}
             </div>
             {n > 0 ? (
-              <Link className="apal-cta" href={ruta(`/concello/${proximos[0].slug}`)}>
+              <Link className="apal-cta" href={ruta(`/concello/${proximos[0].slug}`)} onClick={() => medirUso("apalpador:concello")}>
                 <small>{t.plansAqui}</small>
                 <strong>{t.plans(n, zona)}</strong>
               </Link>
             ) : (
-              <Link className="apal-cta" href={ruta("/enviar")}>
+              <Link className="apal-cta" href={ruta("/enviar")} onClick={() => medirUso("apalpador:enviar")}>
                 <small>{t.semPlans}</small>
                 <strong>{t.envianolo}</strong>
               </Link>
@@ -607,6 +608,7 @@ export default function MapaApalpador({ planes }: { planes: PlanesParadas }) {
               <button
                 type="button"
                 onClick={() => {
+                  medirUso("apalpador:viaxe");
                   demoRef.current = performance.now();
                   setDemo(demoRef.current);
                   setSel(null);

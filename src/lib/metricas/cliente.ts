@@ -87,3 +87,15 @@ export function medirOrganizador(accion: AccionOrganizador, slug: string) {
   }
   mandar({ o: [accion, slug] });
 }
+
+/** Una página vista (sección e idioma; la dirección exacta no se guarda). En Analitica, a cada cambio de página */
+export function medirPagina(ruta: string) {
+  if (typeof window === "undefined" || navigator.webdriver || noContar()) return;
+  mandar({ p: ruta.replace(/\/$/, "") || "/" });
+}
+
+/** Algo que se usó: un filtro de la agenda («filtro:concello:vigo») o un botón del Apalpador («apalpador:estrela») */
+export function medirUso(clave: string) {
+  if (typeof window === "undefined" || navigator.webdriver || noContar()) return;
+  mandar({ u: [clave] });
+}

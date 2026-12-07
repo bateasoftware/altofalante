@@ -3,8 +3,9 @@
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import Script from "next/script";
-import { useEffect } from "react";
-import { medirLlegada } from "@/lib/metricas/cliente";
+import { usePathname } from "next/navigation";
+import { Suspense, useEffect } from "react";
+import { medirLlegada, medirPagina } from "@/lib/metricas/cliente";
 import { aplicarParametroNoContar, noContar } from "@/lib/metricas/sin-contar";
 
 // Analítica sin cookies ni datos personales (no hace falta banner de consentimiento):
@@ -30,10 +31,22 @@ export default function Analitica() {
   }, []);
   return (
     <>
+      <Suspense fallback={null}>
+        <MedirPaginas />
+      </Suspense>
       <Analytics beforeSend={(e) => (descartar(e.url) ? null : e)} />
       <SpeedInsights beforeSend={(e) => (descartar(e.url) ? null : e)} />
       {PLAUSIBLE && <Script src={PLAUSIBLE_SRC} data-domain={PLAUSIBLE} strategy="lazyOnload" />}
       {UMAMI && <Script src={UMAMI_SRC} data-website-id={UMAMI} data-exclude-search="true" strategy="lazyOnload" />}
     </>
   );
+}
+
+/** Páginas vistas por sección e idioma (métricas propias, sin cookies), también al navegar dentro de la web */
+function MedirPaginas() {
+  const ruta = usePathname();
+  useEffect(() => {
+    if (!enPanel(location.href)) medirPagina(ruta);
+  }, [ruta]);
+  return null;
 }

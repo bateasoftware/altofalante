@@ -8,7 +8,7 @@ import { concellos, organizadores, todosLosEventos } from "@/lib/eventos";
 import { fechaCorta, fechaHoraGalicia } from "@/lib/fechas";
 import { almacenMetricas } from "@/lib/metricas/almacen";
 import { comparativaDestacados, ctr, desdeHace, evolucion, ranking, tokenInforme, totales, type Totales } from "@/lib/metricas/informes";
-import { NOMBRE_TIPO, NOMBRE_VIA, ORIGENES, esOrigen, esVia, type Fila } from "@/lib/metricas/modelo";
+import { NOMBRE_TIPO, NOMBRE_USO, NOMBRE_VIA, ORIGENES, esOrigen, esVia, type Fila } from "@/lib/metricas/modelo";
 import type { Categoria } from "@/lib/tipos";
 import ControlNoContar from "./ControlNoContar";
 import CopiarEnlace from "./CopiarEnlace";
@@ -73,6 +73,11 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/estadisticas">
   const porCampana = ranking(periodo, "campana-pagina");
   const porVia = ranking(periodo, "via", "clic");
   const porPaginaOrg = ranking(periodo, "pagina-organizador");
+  // Páginas vistas por sección e idioma, y lo que se usa (filtros, Apalpador). Se cuentan desde el 7/12/2026.
+  const porSeccion = ranking(periodo, "pagina");
+  const porIdioma = ranking(periodo, "idioma");
+  const paginasVistas = porIdioma.reduce((n, r) => n + r.t.vista, 0);
+  const porUso = ranking(periodo, "uso", "clic");
   // Llegadas desde fuera: por origen, y las fichas a las que más gente llegó directamente
   const porOrigen = ranking(periodo, "origen");
   const llegadasRedes = porOrigen.reduce((n, r) => n + r.t.vista, 0);
@@ -102,7 +107,8 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/estadisticas">
       </div>
       <p className="mt-1 text-sm text-[var(--gris)]">
         Del {fechaCorta(desde)} al {fechaCorta(hoy)}. Métricas propias, sin cookies: no cuentan los bots ni tus visitas con el panel abierto. Las visitas a
-        toda la web (portada, concellos…) están en Vercel Analytics.{" "}
+        cada sección (portada, concellos, finde…) se cuentan desde el 7/12/2026; antes solo estaban en Vercel Analytics. Hasta el 1/12/2026 se
+        contaban también tus propias visitas: las cifras de antes de esa fecha salen infladas.{" "}
         <Link href="/admin/manual#estadisticas" className="underline">
           Qué es cada cifra
         </Link>
@@ -121,11 +127,12 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/estadisticas">
         />
         <Cifra titulo="Acciones" valor={formato(t["como-llegar"] + t.calendario + t.inscripcion + t.compartir)} ayuda="Suma de las cuatro de abajo: lo que hace alguien que piensa ir." />
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
         <Cifra titulo={NOMBRE_TIPO["como-llegar"]} valor={formato(t["como-llegar"])} ayuda="Abrieron la ruta en Google Maps." />
         <Cifra titulo={NOMBRE_TIPO.calendario} valor={formato(t.calendario)} ayuda="Descargaron el evento para su calendario." />
         <Cifra titulo={NOMBRE_TIPO.inscripcion} valor={formato(t.inscripcion)} ayuda="Pulsaron el enlace de inscripción." />
         <Cifra titulo={NOMBRE_TIPO.compartir} valor={formato(t.compartir)} ayuda="Usaron el botón Compartir de la ficha." />
+        <Cifra titulo="Imagen para historias" valor={formato(t.imagen)} ayuda="Bajaron o compartieron la imagen vertical de la ficha para subirla a sus historias." />
       </div>
 
       <section className="mt-8">
@@ -194,6 +201,29 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/estadisticas">
             </div>
           </div>
         )}
+      </section>
+
+      <section className="mt-8" id="paginas">
+        <h2 className="font-display text-xl">Qué se mira en la web</h2>
+        <p className="mt-1 text-sm text-[var(--gris)]">
+          {paginasVistas ? `${formato(paginasVistas)} páginas vistas en el periodo. ` : ""}Por sección (sin guardar la dirección exacta), por idioma y qué se usa: filtros de la agenda y botones del Apalpador.
+        </p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <Cuenta titulo="Secciones" ayuda="Páginas vistas de cada sección; «evento» son todas las fichas juntas." filas={porSeccion.map((r) => ({ clave: r.clave, nombre: r.clave, n: r.t.vista }))} />
+          <Cuenta
+            titulo="Idioma"
+            ayuda="Páginas vistas en castellano y en gallego (/gl)."
+            filas={porIdioma.map((r) => ({ clave: r.clave, nombre: r.clave === "gl" ? "Gallego" : "Castellano", n: r.t.vista }))}
+          />
+          <Cuenta
+            titulo="Qué usan"
+            ayuda="Filtros de la agenda (con el valor elegido) y botones del Apalpador."
+            filas={porUso.map((r) => {
+              const [a, b, ...resto] = r.clave.split(":");
+              return { clave: r.clave, nombre: [NOMBRE_USO[`${a}:${b}`] ?? `${a}:${b}`, ...resto].join(" → "), n: r.t.clic };
+            })}
+          />
+        </div>
       </section>
 
       <section className="mt-8 grid gap-3 sm:grid-cols-3">

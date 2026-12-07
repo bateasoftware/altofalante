@@ -130,8 +130,9 @@ async function Contenido() {
 
       <Seccion id="estadisticas" titulo="Estadísticas">
         <p>
-          Se cuentan en la propia web, sin cookies ni datos personales. No cuentan los robots, los buscadores ni tus visitas con el panel abierto. Las visitas a toda la web
-          (portada, concellos…) están aparte, en Vercel Analytics.
+          Se cuentan en la propia web, sin cookies ni datos personales. No cuentan los robots, los buscadores ni tus visitas con el panel abierto. Desde el 7/12/2026 se cuentan
+          también las páginas vistas de cada sección (portada, concellos, finde…); Vercel Analytics sigue aparte. Hasta el 1/12/2026 se contaban tus propias
+          visitas: lo anterior a esa fecha sale inflado (sobre todo los clics).
         </p>
         <Lista
           items={[
@@ -143,13 +144,15 @@ async function Contenido() {
             ["Añadieron al calendario", "Descargaron el evento para su calendario."],
             ["Fueron a inscribirse", "Pulsaron el enlace de inscripción."],
             ["Compartieron", "Usaron el botón Compartir de la ficha (WhatsApp, copiar enlace…)."],
+            ["Imagen para historias", "Bajaron o compartieron la imagen vertical de la ficha («📲 Imagen para historias») para subirla a sus historias de Instagram."],
+            ["Qué se mira en la web", "Páginas vistas por sección (portada, «evento» para todas las fichas, «concello/vigo», «finde», «apalpador»…; nunca la dirección exacta), por idioma (castellano o gallego) y qué se usa: los filtros de la agenda con el valor elegido (concello, categoría, fechas, vista de mapa o calendario) y los botones del Apalpador (estrellas, viaje en 1 minuto, historia, ir a los planes de un concello o a enviar uno)."],
             ["Tus propias visitas", "Al abrir el panel, ese dispositivo deja de contar (en Vercel Analytics y en las cifras propias). En Estadísticas, «Tus propias visitas» lo muestra y lo cambia. En otros dispositivos, abre una vez altofalante.es/?no-contar=1 (con =0 vuelve a contar). Solo vale hacia delante: lo ya contado en Vercel no se puede quitar. Las visitas con el panel abierto ya no se contaban."],
             ["Visitas por día / semana", "Con 7 o 30 días se ve día a día; con 90 días o un año, por semanas. La última barra, más clara, es hoy o esta semana, aún sin terminar."],
             ["Promocionados y destacados", "Las mismas cifras separadas: para enseñar a un anunciante cuánto más se ve lo promocionado."],
             ["Informes para organizadores", "Un enlace privado por organizador (sin contraseña, pero no se puede adivinar). De momento el organizador solo ve el total de visitas del mes a sus eventos y «Informe completo próximamente»: el resto será de pago. Tú, con la sesión del panel abierta, ves debajo el informe completo y puedes descargar el CSV. No lo pongas en correos de captación ni lo uses de ejemplo público."],
             ["De dónde llegan", "Cuántas personas entraron desde fuera: Instagram (historias, enlace de la bio u otros enlaces), Facebook, buscadores, correos de campaña (utm_source=email) u otras webs. Y a qué fichas llegaron directamente. En el informe completo de cada organizador sale como «Llegaron desde Instagram o Facebook»."],
             ["Campañas, mapa y calendario, páginas de organizador", "Tres listas pequeñas: llegadas por campaña (enlaces con utm_source, utm_medium y utm_campaign, por página de llegada), desde dónde abre la gente las fichas (lista, mapa, calendario o «Cerca de ti») y visitas a cada página de organizador con los clics a su web o redes. Todo queda guardado día a día (CSV «Todo, día a día»)."],
-            ["Descargar los datos", "Dos CSV del periodo elegido (se abren con Excel o Google Sheets): «Por evento», una fila por evento con todas sus cifras, y «Todo, día a día», cada contador de cada día. Puedes pasárselos a Claude para que los analice."],
+            ["Descargar los datos", "Dos CSV del periodo elegido (se abren con Excel o Google Sheets): «Por evento», una fila por evento con todas sus cifras, y «Todo, día a día», cada contador de cada día (en la columna «Qué», las llegadas desde fuera salen como «Llegadas desde fuera», no como visitas a la ficha). Puedes pasárselos a Claude para que los analice."],
           ]}
         />
       </Seccion>
