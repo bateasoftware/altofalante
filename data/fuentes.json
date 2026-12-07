@@ -338,6 +338,97 @@
       "ultima_revision": null,
       "estado": "sin verificar",
       "notas": "Solo alerta. No copiar textos ni imágenes."
+    },
+    {
+      "id": "auditorio-mar-de-vigo",
+      "nombre": "Auditorio Mar de Vigo",
+      "tipo": "equipamiento",
+      "concello": "Vigo",
+      "url": "https://auditoriomardevigo.com/programacion/",
+      "metodo": "revision-manual",
+      "activa": true,
+      "frecuencia": "semanal",
+      "ultima_revision": "2026-12-07",
+      "estado": "verificada",
+      "notas": "WordPress con Modern Events Calendar: lista en /wp-json/wp/v2/mec-events (sin fechas), fecha y hora en el JSON-LD Event de cada ficha e iCal por evento (?method=ical&id=<id>). robots.txt lo permite. Candidata a importador."
+    },
+    {
+      "id": "cultura-pontevedra",
+      "nombre": "Cultura Pontevedra (Teatro Principal, Pazo da Cultura y más)",
+      "tipo": "oficial",
+      "concello": "Pontevedra",
+      "url": "https://cultura.pontevedra.gal/",
+      "metodo": "revision-manual",
+      "activa": true,
+      "frecuencia": "semanal",
+      "ultima_revision": "2026-12-07",
+      "estado": "verificada",
+      "notas": "WordPress con EventON: lista en /wp-json/wp/v2/ajde_events; fecha, hora y lugar en la descripción («Data», «Hora inicio», «Nome do establecemento»); ICS por evento en /export-events/<id>_0/?key=… (su DTSTART no es fiable). robots.txt solo prohíbe /feed/. Candidata a importador."
+    },
+    {
+      "id": "concello-tui",
+      "nombre": "Concello de Tui: axenda",
+      "tipo": "oficial",
+      "concello": "Tui",
+      "url": "https://www.tui.gal/gl/actualidade/axenda",
+      "metodo": "revision-manual",
+      "activa": true,
+      "frecuencia": "semanal",
+      "ultima_revision": "2026-12-07",
+      "estado": "verificada",
+      "notas": "HTML. robots.txt pide 10 s entre peticiones. Instagram: concello_de_tui."
+    },
+    {
+      "id": "concello-ponteareas",
+      "nombre": "Concello de Ponteareas: eventos",
+      "tipo": "oficial",
+      "concello": "Ponteareas",
+      "url": "https://portal.ponteareas.gal/evento/",
+      "metodo": "revision-manual",
+      "activa": true,
+      "frecuencia": "semanal",
+      "ultima_revision": "2026-12-07",
+      "estado": "verificada",
+      "notas": "HTML. Instagram: ponteareas_gal."
+    },
+    {
+      "id": "concello-vilagarcia",
+      "nombre": "Concello de Vilagarcía de Arousa: axenda",
+      "tipo": "oficial",
+      "concello": "Vilagarcía de Arousa",
+      "url": "https://www.vilagarcia.gal/novas/agenda.asp",
+      "metodo": "revision-manual",
+      "activa": true,
+      "frecuencia": "semanal",
+      "ultima_revision": "2026-12-07",
+      "estado": "verificada",
+      "notas": "HTML; también /agenda/programa.asp. robots.txt lo permite."
+    },
+    {
+      "id": "concello-sanxenxo",
+      "nombre": "Concello de Sanxenxo: agenda",
+      "tipo": "oficial",
+      "concello": "Sanxenxo",
+      "url": "https://www.sanxenxo.es/index.php/es/ayuntamiento/agenda",
+      "metodo": "revision-manual",
+      "activa": true,
+      "frecuencia": "semanal",
+      "ultima_revision": "2026-12-07",
+      "estado": "verificada",
+      "notas": "HTML."
+    },
+    {
+      "id": "teatro-ensalle",
+      "nombre": "Teatro Ensalle",
+      "tipo": "equipamiento",
+      "concello": "Vigo",
+      "url": "https://teatroensalle.com/calendario-programacion/",
+      "metodo": "revision-manual",
+      "activa": true,
+      "frecuencia": "quincenal",
+      "ultima_revision": "2026-12-07",
+      "estado": "verificada",
+      "notas": "El calendario se carga con JavaScript: mirarlo en el navegador. Instagram: teatro_ensalle."
     }
   ]
 }

@@ -141,3 +141,16 @@ Si publica un calendario ICS, basta con `"importador": "ics"`, `url_datos` y `"a
 - **Concello de Pontevedra** (`concello-pontevedra` en `data/fuentes.json`): WordPress con RSS (`https://pontevedra.gal/feed/`). Los programas grandes (Nadal, Entroido, Peregrina) salen como noticias con PDF: revisión manual y `npm run extraer` con el PDF.
 - **Visit Pontevedra** (`visit-pontevedra`): turismo del Concello. Sin verificar si tiene agenda exportable.
 - Los lugares habituales de Pontevedra (Praza da Ferrería, Teatro Principal, Pazo da Cultura…) aún no están en la base de datos: se añaden en `/admin/lugares` a medida que salgan.
+
+## Salas, teatros y agendas de la provincia (revisado el 7/12/2026)
+
+Programaciones que se pueden leer nosotros mismos (todas en `data/fuentes.json` como `revision-manual` hasta que tengan importador):
+
+| Fuente | Cómo se lee |
+|---|---|
+| **Auditorio Mar de Vigo** (`auditorio-mar-de-vigo`) | WordPress con Modern Events Calendar. Lista en `/wp-json/wp/v2/mec-events` (sin fechas); la fecha va en el JSON-LD `Event` de cada ficha y hay iCal por evento (`/?method=ical&id=<id>`). robots.txt lo permite todo. |
+| **Cultura Pontevedra** (`cultura-pontevedra`: Teatro Principal, Pazo da Cultura y conciertos en bares como Nasantiña) | WordPress con EventON. Lista en `/wp-json/wp/v2/ajde_events`; fecha, hora y lugar dentro de la descripción («Data», «Hora inicio», «Nome do establecemento», «Enderezo»). El ICS por evento (`/export-events/<id>_0/?key=…`) trae el `DTSTART` de la publicación, no del evento: no fiarse. robots.txt solo prohíbe `/feed/`. |
+| Tui, Ponteareas, Vilagarcía, Sanxenxo | Agenda del concello en HTML. Tui pide 10 s entre peticiones. |
+| Teatro Ensalle | Calendario que se carga con JavaScript: mirarlo en el navegador. |
+
+Sin programación legible: La Fábrica de Chocolate y Sala Rouge (solo redes), Teatro Afundación (403), Lalín y Redondela (comprobación anti-bots), Cangas (bloquea bots); las webs de Marín, Moaña, O Porriño y Cambados no resuelven con el dominio `.gal` (buscar el bueno). El listado de salas con contactos es privado (`privado/locales-provincia.csv`).

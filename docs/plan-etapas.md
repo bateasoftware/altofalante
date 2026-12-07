@@ -1,5 +1,7 @@
 # Plan por etapas: de agenda local a unos euros al mes
 
+**Meta:** 300 €/mes recurrentes como primer objetivo (etapa 3) y después 500 €/mes (etapa 4). Decidido el 7/12/2026.
+
 Escrito el 7/12/2026, con las estadísticas del 25/11 al 7/12. Revisar cada mes con las cifras de `/admin/estadisticas`.
 
 ## Dónde estamos (semana limpia, 1–7 dic 2026)
@@ -75,11 +77,12 @@ Primeros clientes que tantear: las salas que contesten al correo de la etapa 1 y
 3. **Newsletter «Plan de finde»** (ya estaba en la visión), con un patrocinador por envío.
 4. **Promocionado en autoservicio:** el organizador elige el evento y los días, paga y se activa solo. Programarlo solo cuando haya al menos cinco clientes al mes pagando a mano.
 
-## Etapa 4 (verano 2027): temporada alta
+## Etapa 4 (verano 2027): temporada alta y 500 €/mes
 
 Fiestas, festivales y turistas: el mejor momento para vender promocionados y patrocinios.
 
 - Prepararlo en mayo: páginas «Festas de [mes] en [concello]», campaña a festivales y comisiones de fiestas, y precios de temporada.
+- Objetivo: 500 €/mes. Por ejemplo, 10 eventos promocionados al mes (unos 150 €), 2 concellos (unos 200 €), 10 widgets (unos 80 €) y patrocinio de la newsletter o de Instagram (unos 100 €).
 - Con unas 20.000 páginas vistas al mes, publicidad display discreta, sin cookies de rastreo, en los huecos de autopromoción que ya existen (`Autopromo`).
 
 ## Qué no hacer (de momento)
