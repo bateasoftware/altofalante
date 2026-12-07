@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PARADAS } from "@/lib/apalpador";
+import { PARADAS, paradaDe } from "@/lib/apalpador";
 import { todosLosEventos } from "@/lib/eventos";
 import { ultimoFin } from "@/lib/fechas";
 import { alternativas, esIdioma } from "@/lib/i18n/idiomas";
@@ -21,14 +21,11 @@ export default async function Apalpador({ params }: PageProps<"/[lang]/apalpador
   if (!esIdioma(lang)) notFound();
   const navidad = (await todosLosEventos()).filter((e) => e.categorias.includes("navidad"));
   // Los que ya pasaron se quitan en el navegador («hoy» no se calcula en el render estático)
-  const planes: PlanesParadas = Object.fromEntries(
-    PARADAS.map((p) => {
-      const zona: readonly string[] = p.concellos;
-      return [
-        p.id,
-        navidad.filter((e) => zona.includes(slugConcello(e.concello))).map((e) => ({ fin: ultimoFin(e), slug: slugConcello(e.concello) })),
-      ];
-    }),
-  );
+  const planes: PlanesParadas = Object.fromEntries(PARADAS.map((p) => [p.id, [] as PlanesParadas[string]]));
+  for (const e of navidad) {
+    const slug = slugConcello(e.concello);
+    const parada = paradaDe(slug, e.lugares[0]);
+    if (parada) planes[parada].push({ fin: ultimoFin(e), slug });
+  }
   return <MapaApalpador planes={planes} />;
 }

@@ -5,6 +5,7 @@ import type { Pendiente } from "@/lib/almacen";
 import { busquedasDe } from "@/lib/admin/origen";
 import { consultaFiltro, esDuplicado, esPorCompletar, type FiltroCola } from "@/lib/admin/cola";
 import { capitalizar, fechaLarga, hora } from "@/lib/fechas";
+import { enZona } from "@/lib/zona";
 
 /** Cola de pendientes en columna estrecha: a la izquierda del editor en pantallas grandes, para revisar uno tras otro sin volver a la lista. */
 export default function Cola({ cola, actual, filtro, total }: { cola: Pendiente[]; actual: string; filtro: FiltroCola; total: number }) {
@@ -52,6 +53,7 @@ export default function Cola({ cola, actual, filtro, total }: { cola: Pendiente[
                   <span className="block truncate font-medium">{e.titulo || "(sin título)"}</span>
                   <span className="block truncate text-xs text-[var(--gris)]">
                     {ini ? `${capitalizar(fechaLarga(ini))}${hora(ini) ? ` · ${hora(ini)}` : ""}` : "sin fecha"} · {e.concello || "sin concello"}
+                    {e.concello && !enZona(e.concello) && <span className="ml-1 rounded-full bg-violet-100 px-1.5 py-0.5 text-[11px] font-medium text-violet-900" title="Fuera de la zona: se publica como extra, con su concello">extra</span>}
                   </span>
                   {(esDuplicado(p) || esPorCompletar(p)) && (
                     <span className="block text-xs font-medium">

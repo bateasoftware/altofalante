@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/concello/[
   const c = (await concellos()).find((x) => x.slug === concello);
   if (!c) return {};
   const t = TEXTOS[lang].concello;
-  return { title: t.titulo(c.nombre), description: t.descripcion(c.nombre), alternates: alternativas(lang, `/concello/${c.slug}`) };
+  return { title: t.titulo(c.nombre), description: t.descripcion(c.nombre), alternates: alternativas(lang, `/concello/${c.slug}`), ...(c.zona ? {} : { robots: { index: false } }) };
 }
 
 export default async function PaginaConcello({ params }: PageProps<"/[lang]/concello/[concello]">) {

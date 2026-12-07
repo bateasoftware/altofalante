@@ -10,21 +10,42 @@ export const PROVINCIAS: string[] = [
 
 /**
  * Paradas de la noche del 24, en orden de viaje (la vuelta al Courel se añade en el componente).
- * `concellos`: slugs de los concellos de la zona; de ahí salen los planes de Navidad de cada parada.
+ * `concellos`: slugs de los concellos de cada parada; `lat`/`lng`: dónde está de verdad, para los planes de Navidad
+ * de otros concellos (los de la zona sin parada propia y los extras), que van a la parada más cercana (`paradaDe`).
  */
 export const PARADAS = [
-  { id: "courel", x: 460.8, y: 339.1, concellos: ["folgoso-do-courel", "quiroga", "pobra-do-brollon"] },
-  { id: "sil", x: 383.8, y: 384.8, concellos: ["parada-de-sil", "nogueira-de-ramuin", "sober", "castro-caldelas", "monforte-de-lemos"] },
-  { id: "ourense", x: 329.1, y: 402.8, concellos: ["ourense"] },
-  { id: "cies", x: 128.8, y: 433, concellos: ["vigo"] },
-  { id: "baiona", x: 139.4, y: 459.5, concellos: ["baiona"] },
-  { id: "ponte", x: 178.8, y: 378, concellos: ["pontevedra"] },
-  { id: "santiago", x: 198, y: 260.4, concellos: ["santiago-de-compostela", "santiago"] },
-  { id: "fisterra", x: 58.2, y: 260, concellos: ["fisterra"] },
-  { id: "coruna", x: 224.8, y: 127.2, concellos: ["a-coruna"] },
-  { id: "catedrais", x: 465.2, y: 82.6, concellos: ["ribadeo"] },
-  { id: "lugo", x: 388.4, y: 226.6, concellos: ["lugo"] },
+  { id: "courel", x: 460.8, y: 339.1, lat: 42.59, lng: -7.19, concellos: ["folgoso-do-courel", "quiroga", "pobra-do-brollon"] },
+  { id: "sil", x: 383.8, y: 384.8, lat: 42.38, lng: -7.57, concellos: ["parada-de-sil", "nogueira-de-ramuin", "sober", "castro-caldelas", "monforte-de-lemos"] },
+  { id: "ourense", x: 329.1, y: 402.8, lat: 42.336, lng: -7.864, concellos: ["ourense"] },
+  { id: "cies", x: 128.8, y: 433, lat: 42.2406, lng: -8.7207, concellos: ["vigo"] },
+  { id: "baiona", x: 139.4, y: 459.5, lat: 42.1183, lng: -8.8497, concellos: ["baiona"] },
+  { id: "ponte", x: 178.8, y: 378, lat: 42.431, lng: -8.6444, concellos: ["pontevedra"] },
+  { id: "santiago", x: 198, y: 260.4, lat: 42.8782, lng: -8.5448, concellos: ["santiago-de-compostela", "santiago"] },
+  { id: "fisterra", x: 58.2, y: 260, lat: 42.9049, lng: -9.2636, concellos: ["fisterra"] },
+  { id: "coruna", x: 224.8, y: 127.2, lat: 43.3623, lng: -8.4115, concellos: ["a-coruna"] },
+  { id: "catedrais", x: 465.2, y: 82.6, lat: 43.5446, lng: -7.0433, concellos: ["ribadeo"] },
+  { id: "lugo", x: 388.4, y: 226.6, lat: 43.0097, lng: -7.556, concellos: ["lugo"] },
 ] as const;
+
+/** Más allá de esto (km) un plan no se cuelga de ninguna parada */
+const MAX_KM_PARADA = 80;
+
+/**
+ * La parada de un plan: la de su concello si tiene; si no, la más cercana a su primer lugar
+ * (Nigrán y Gondomar → Baiona; Ribadavia → Ourense). Null si no hay ninguna a menos de 80 km.
+ */
+export function paradaDe(concelloSlug: string, punto: { lat: number; lng: number } | undefined): (typeof PARADAS)[number]["id"] | null {
+  const propia = PARADAS.find((p) => (p.concellos as readonly string[]).includes(concelloSlug));
+  if (propia) return propia.id;
+  if (!punto) return null;
+  const km = (p: { lat: number; lng: number }) => {
+    // Equirrectangular: de sobra para elegir la más cercana dentro de Galicia
+    const x = (p.lng - punto.lng) * Math.cos((((p.lat + punto.lat) / 2) * Math.PI) / 180);
+    return Math.hypot(x, p.lat - punto.lat) * 111.2;
+  };
+  const cerca = [...PARADAS].sort((a, b) => km(a) - km(b))[0];
+  return km(cerca) <= MAX_KM_PARADA ? cerca.id : null;
+}
 
 export type IdParada = (typeof PARADAS)[number]["id"] | "home";
 

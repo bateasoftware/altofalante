@@ -6,6 +6,7 @@ import { exigirAdmin } from "@/lib/admin/sesion";
 import { eventosDelRepositorio, slugConcello, todosLosEventos } from "@/lib/eventos";
 import { capitalizar, dia, fechaCorta, fechaHoraGalicia, haTerminado, hora, primerInicio, ultimoFin } from "@/lib/fechas";
 import type { Evento } from "@/lib/tipos";
+import { enZona } from "@/lib/zona";
 
 export default function Publicados({ searchParams }: PageProps<"/admin/publicados">) {
   return (
@@ -91,6 +92,7 @@ function Grupo({ titulo, filas, vacio, pasados = false }: { titulo: string; fila
                     {capitalizar(fechaCorta(ini))}
                     {hora(ini) ? ` · ${hora(ini)}` : ""}
                     {e.sesiones.at(-1)?.fin && dia(e.sesiones.at(-1)!.fin!) !== dia(ini) ? ` → ${fechaCorta(e.sesiones.at(-1)!.fin!)}` : ""} · {e.concello}
+                    {!enZona(e.concello) && <span className="ml-1 rounded-full bg-violet-100 px-1.5 py-0.5 text-[11px] font-medium text-violet-900" title="Fuera de la zona: se publica como extra, con su concello">extra</span>}
                   </span>
                 </span>
                 <span className="shrink-0 text-xs text-[var(--gris)]">{repo ? "Repositorio" : "Editar →"}</span>

@@ -12,7 +12,8 @@ function enAmbosIdiomas(path: string, extra: Entrada): MetadataRoute.Sitemap {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const lista = await concellos();
+  // Los concellos de fuera de la zona (extras) no: tienen pocos planes sueltos. Sus fichas sí van.
+  const lista = (await concellos()).filter((c) => c.zona);
   return [
     ...enAmbosIdiomas("/", { changeFrequency: "daily", priority: 1 }),
     ...enAmbosIdiomas("/finde", { changeFrequency: "daily", priority: 0.8 }),

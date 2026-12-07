@@ -96,7 +96,9 @@ body {
   .text-gray-600 { color: var(--gris); }
   .bg-amber-50 { background-color: #2e2614; }
   .border-amber-200, .border-amber-300 { border-color: #6b5420; }
-  .text-amber-800, .text-amber-900, .text-amber-950 { color: #f3cf7a; }
+  .text-amber-700, .text-amber-800, .text-amber-900, .text-amber-950 { color: #f3cf7a; }
+  .bg-violet-50, .bg-violet-100 { background-color: #2a2340; }
+  .text-violet-900 { color: #cbbcf6; }
   .bg-red-50, .hover\:bg-red-50:hover { background-color: #3a1a17; }
   .border-red-200, .border-red-300, .border-red-400 { border-color: #7a2e26; }
   .text-red-600, .text-red-700, .text-red-900 { color: #ff9a87; }

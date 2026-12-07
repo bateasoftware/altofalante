@@ -6,6 +6,7 @@ import { primerInicio } from "./fechas";
 import { formatearProblemas, leerEventos } from "./validacion";
 import { slugConcello } from "./slug";
 import { almacenRemoto } from "./almacen";
+import { enZona } from "./zona";
 
 export { slugConcello };
 
@@ -65,12 +66,13 @@ export async function eventoPorSlug(slug: string): Promise<Evento | undefined> {
   return (await todosLosEventos()).find((e) => e.slug === slug);
 }
 
-export async function concellos(): Promise<{ nombre: string; slug: string; total: number }[]> {
+/** Concellos con eventos; `zona: false` son los extras de fuera de la zona (ver src/lib/zona.ts), al final */
+export async function concellos(): Promise<{ nombre: string; slug: string; total: number; zona: boolean }[]> {
   const m = new Map<string, number>();
   for (const e of await todosLosEventos()) m.set(e.concello, (m.get(e.concello) ?? 0) + 1);
   return [...m.entries()]
-    .map(([nombre, total]) => ({ nombre, slug: slugConcello(nombre), total }))
-    .sort((a, b) => a.nombre.localeCompare(b.nombre));
+    .map(([nombre, total]) => ({ nombre, slug: slugConcello(nombre), total, zona: enZona(nombre) }))
+    .sort((a, b) => Number(b.zona) - Number(a.zona) || a.nombre.localeCompare(b.nombre));
 }
 
 /** Organizadores con sus eventos (para /organizador/[slug]) */

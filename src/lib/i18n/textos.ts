@@ -135,6 +135,7 @@ const es = {
     todos: "Todos",
     concello: "Concello",
     todosConcellos: "Todos los concellos",
+    otrosConcellos: "Fuera de nuestra zona",
     categorias: "Categorías",
     hoy: "Hoy · ",
     eventosEnMapa: (n: number) => `${n} ${plural(n, "evento", "eventos")} en el mapa · algunas ubicaciones son aproximadas`,
@@ -206,6 +207,8 @@ const es = {
     descripcion: "Agenda de eventos por concello.",
     h1: "Eventos por concello",
     total: (n: number) => `${n} eventos →`,
+    otros: "Fuera de nuestra zona",
+    otrosSub: "Planes sueltos que hemos añadido porque nos parecen relevantes (por ejemplo, de Navidad para el Apalpador).",
   },
 
   concello: {
@@ -481,6 +484,7 @@ const gl: Textos = {
     todos: "Todos",
     concello: "Concello",
     todosConcellos: "Todos os concellos",
+    otrosConcellos: "Fóra da nosa zona",
     categorias: "Categorías",
     hoy: "Hoxe · ",
     eventosEnMapa: (n: number) => `${n} ${plural(n, "evento", "eventos")} no mapa · algunhas ubicacións son aproximadas`,
@@ -552,6 +556,8 @@ const gl: Textos = {
     descripcion: "Axenda de eventos por concello.",
     h1: "Eventos por concello",
     total: (n: number) => `${n} eventos →`,
+    otros: "Fóra da nosa zona",
+    otrosSub: "Plans soltos que engadimos porque nos parecen relevantes (por exemplo, de Nadal para o Apalpador).",
   },
 
   concello: {

@@ -13,6 +13,8 @@ La web tiene menos de dos semanas y el dominio altofalante.es, una. Sin Search C
 - [ ] **En unos días, busca `site:altofalante.es`** en Google: salen las páginas que ya tiene. El icono nuevo y el nombre «altofalante» encima del resultado tardan días o semanas en cambiar; se acelera pidiendo indexar la portada.
 - **Ya hecho en el código:** la portada y las páginas de concello traen los eventos en el HTML (antes Google veía la agenda vacía), `favicon.ico` de 48 px e icono de 192 px (Google no usaba el de 256), datos `WebSite`/`Organization` con el nombre y el logo, sitemap con las dos lenguas.
 
+- [ ] **Dos extras mal ubicados (7/12/2026):** el Belén de Valga y «Os Bolechas» (Cerdedo-Cotobade) entraron de Cultura de Galicia como si fueran de la ciudad de Pontevedra. En `/admin/publicados`, ábrelos, cambia el concello a «Valga» y «Cerdedo-Cotobade» y pega las coordenadas del sitio (Google Maps, clic derecho). Quedan como «extra»: en la agenda con su concello y el Belén, en el Apalpador.
+
 ## Qué cuesta dinero y qué no
 
 | Servicio | Para qué | Coste | Estado |

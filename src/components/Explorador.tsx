@@ -15,6 +15,7 @@ import { useIdioma } from "./Idioma";
 import { TarjetaEvento } from "./TarjetaEvento";
 import { Autopromo, AUTOPROMO } from "./Autopromo";
 import Calendario from "./Calendario";
+import { enZona } from "@/lib/zona";
 
 const Mapa = dynamic(() => import("./Mapa"), {
   ssr: false,
@@ -171,9 +172,19 @@ export default function Explorador({ eventos, concelloFijo, hoyServidor = null }
               aria-label={x.concello}
             >
               <option value="">{x.todosConcellos}</option>
-              {concellos.map((c) => (
+              {concellos.filter(enZona).map((c) => (
                 <option key={c}>{c}</option>
               ))}
+              {/* Los extras de fuera de la zona, aparte */}
+              {concellos.some((c) => !enZona(c)) && (
+                <optgroup label={x.otrosConcellos}>
+                  {concellos
+                    .filter((c) => !enZona(c))
+                    .map((c) => (
+                      <option key={c}>{c}</option>
+                    ))}
+                </optgroup>
+              )}
             </select>
           )}
         </div>

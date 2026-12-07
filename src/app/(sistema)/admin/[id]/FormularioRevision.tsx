@@ -10,6 +10,7 @@ import { LISTA_CATEGORIAS, type Categoria } from "@/lib/tipos";
 import type { LugarConocido } from "@/lib/lugares";
 import FilaLugarEditor from "./FilaLugarEditor";
 import { editarPublicado, revisar, type EstadoRevision } from "../acciones";
+import { enZona } from "@/lib/zona";
 
 export type Valores = {
   slug: string;
@@ -103,6 +104,7 @@ export default function FormularioRevision({
   const sesiones = useFilas<FilaSesion>(v.sesiones, { dia: "", hora: "", finDia: "", finHora: "", nota: "" });
   const lugares = useFilas<FilaLugar>(v.lugares, { nombre: "", direccion: "", coords: "", aprox: true, guardar: false });
   const [errorLocal, setErrorLocal] = useState<string | null>(null);
+  const [concello, setConcello] = useState(v.concello);
 
   async function enviar(ev: React.FormEvent<HTMLFormElement>) {
     ev.preventDefault();
@@ -223,7 +225,13 @@ export default function FormularioRevision({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Campo etiqueta="Concello">
-          <input name="concello" defaultValue={v.concello} list="concellos" required className={campo} />
+          <input name="concello" defaultValue={v.concello} onChange={(e) => setConcello(e.target.value)} list="concellos" required className={campo} />
+          {concello.trim() && !enZona(concello) && (
+            <p className="mt-1 rounded-lg bg-violet-50 p-2 text-xs text-violet-900">
+              <b>Extra, fuera de la zona.</b> Sale en la agenda general con su concello a la vista y cuenta en el Apalpador (parada más cercana), pero su página de
+              concello no va a Google. Pon las coordenadas del sitio: no tenemos el centro de este concello.
+            </p>
+          )}
           <datalist id="concellos">
             {concellos.map((c) => (
               <option key={c} value={c} />

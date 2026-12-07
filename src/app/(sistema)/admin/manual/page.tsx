@@ -80,6 +80,10 @@ async function Contenido() {
             ["Revisar uno a uno", "Abre el primero y pasa al siguiente al publicar o descartar. En el ordenador la lista ya sale al lado."],
             ["Todos / Manual / WhatsApp…", "Filtra por canal o por quién lo envió."],
             ["⚠ Posibles duplicados", "Mismo día, concello y título parecido que otro pendiente o publicado. Míralos antes de publicar."],
+            [
+              "extra",
+              "Evento de un concello fuera de la zona (la zona son los concellos de data/lugares.json). Se publica si lo decides tú: de Navidad para el Apalpador o algo relevante que nos mandan. Sale en la agenda general con su concello a la vista y cuenta en la parada del Apalpador más cercana; su página de concello no va a Google ni al widget. Pon sus coordenadas: no tenemos el centro de ese concello. Los importadores nunca traen extras.",
+            ],
             ["✍️ Por completar", "Llegó sin datos (sin la IA): hay que rellenarlo a partir del cartel."],
             ["⌛ Ya pasaron", "Su fecha ya pasó. Puedes descartarlos todos con un botón; además se descartan solos cada día."],
             ["🔗 Sin enlace de origen", "No sabemos de qué página sale. Usa 🔍 para buscarlo."],

@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/concello/[
   const c = (await concellos()).find((x) => x.slug === concello);
   if (!c) return {};
   const t = TEXTOS[lang].planes.ninos;
-  return { title: t.titulo(c.nombre), description: t.descripcion(c.nombre), alternates: alternativas(lang, `/concello/${c.slug}/ninos`) };
+  return { title: t.titulo(c.nombre), description: t.descripcion(c.nombre), alternates: alternativas(lang, `/concello/${c.slug}/ninos`), ...(c.zona ? {} : { robots: { index: false } }) };
 }
 
 export default async function Pagina({ params }: PageProps<"/[lang]/concello/[concello]/ninos">) {

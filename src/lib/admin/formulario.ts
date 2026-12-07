@@ -95,7 +95,12 @@ export function filasALugares(
       lugar = { nombre: f.nombre, ...direccion, lat: c.lat, lng: c.lng, ...(f.aprox ? { aprox: true } : {}) };
     } else {
       const u = ubicarLugar(f.nombre, concello, tabla);
-      if (!u) return void errores.push(`${n}: elige el concello para situarlo en el mapa (o pega las coordenadas de Google Maps)`);
+      if (!u)
+        return void errores.push(
+          concello
+            ? `${n}: el concello ${concello} está fuera de la zona y no tenemos su centro: pega las coordenadas de Google Maps`
+            : `${n}: elige el concello para situarlo en el mapa (o pega las coordenadas de Google Maps)`,
+        );
       lugar = { ...u, ...direccion };
     }
     lugares.push(lugar);

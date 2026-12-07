@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Widget() {
-  const lista = (await concellos()).map(({ nombre, slug }) => ({ nombre, slug }));
+  const lista = (await concellos()).filter((c) => c.zona).map(({ nombre, slug }) => ({ nombre, slug }));
   return (
     <div className="max-w-3xl">
       <h1 className="font-display text-3xl sm:text-4xl">Pon la agenda de la zona en tu web</h1>

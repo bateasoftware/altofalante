@@ -31,7 +31,7 @@ export async function cifrasMediaKit() {
     comoLlegar: t["como-llegar"],
     eventos: (await todosLosEventos()).length,
     organizadores: (await organizadores()).length,
-    concellos: (await concellos()).map((c) => c.nombre),
+    concellos: (await concellos()).filter((c) => c.zona).map((c) => c.nombre),
     categorias: ranking(filas, "categoria")
       .filter((r) => r.t.vista > 0)
       .slice(0, 4)
