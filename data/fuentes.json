@@ -345,12 +345,14 @@
       "tipo": "equipamiento",
       "concello": "Vigo",
       "url": "https://auditoriomardevigo.com/programacion/",
-      "metodo": "revision-manual",
+      "metodo": "api",
       "activa": true,
-      "frecuencia": "semanal",
+      "frecuencia": "diaria",
       "ultima_revision": "2026-12-07",
       "estado": "verificada",
-      "notas": "WordPress con Modern Events Calendar: lista en /wp-json/wp/v2/mec-events (sin fechas), fecha y hora en el JSON-LD Event de cada ficha e iCal por evento (?method=ical&id=<id>). robots.txt lo permite. Candidata a importador."
+      "notas": "Importador mar-de-vigo: lista de la API de WordPress (/wp-json/wp/v2/mec-events, los 40 últimos) y fecha y hora de la ficha de cada evento (JSON-LD y bloque «Hora»; su iCal pone la hora local con Z y no se usa). robots.txt lo permite.",
+      "url_datos": "https://auditoriomardevigo.com/wp-json/wp/v2/mec-events",
+      "importador": "mar-de-vigo"
     },
     {
       "id": "cultura-pontevedra",
@@ -358,12 +360,14 @@
       "tipo": "oficial",
       "concello": "Pontevedra",
       "url": "https://cultura.pontevedra.gal/",
-      "metodo": "revision-manual",
+      "metodo": "api",
       "activa": true,
-      "frecuencia": "semanal",
+      "frecuencia": "diaria",
       "ultima_revision": "2026-12-07",
       "estado": "verificada",
-      "notas": "WordPress con EventON: lista en /wp-json/wp/v2/ajde_events; fecha, hora y lugar en la descripción («Data», «Hora inicio», «Nome do establecemento»); ICS por evento en /export-events/<id>_0/?key=… (su DTSTART no es fiable). robots.txt solo prohíbe /feed/. Candidata a importador."
+      "notas": "Importador cultura-pontevedra: lista de la API de WordPress (/wp-json/wp/v2/ajde_events, los 40 últimos). Conciertos en bares: fecha, hora y local en la cabecera del texto («Data», «Hora inicio», «Nome do establecemento»). El resto: data-time de la ficha (UTC). robots.txt solo prohíbe /feed/.",
+      "url_datos": "https://cultura.pontevedra.gal/wp-json/wp/v2/ajde_events",
+      "importador": "cultura-pontevedra"
     },
     {
       "id": "concello-tui",

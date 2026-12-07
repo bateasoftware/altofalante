@@ -12,10 +12,13 @@ export const USER_AGENT = "AltofalanteBot/0.1 (+https://altofalante.es/enviar)";
 /** Candidato a pendiente: el evento y la clave para no importarlo dos veces */
 export type Candidato = { evento: EventoBorrador; uid: string };
 
+/** ¿Ya llegó este uid de la fuente? Para no volver a pedir la ficha de lo que ya tenemos */
+export type Saltar = (uid: string) => Promise<boolean>;
+
 const REGLAS: [RegExp, Categoria][] = [
   [/\b(nadal|navidad|reis|reyes|belen|papa noel|cabalgata|cabalgata)\b/, "navidad"],
   [/\b(cine|cinema|pelicula|proxeccion|proyeccion|filmoteca|documental|curtametraxe|cortometraje)\b/, "cine"],
-  [/\b(teatro|monologo|danza|circo|espectaculo)\b/, "teatro"],
+  [/\b(teatro|monologo|danza|circo|espectaculo|ballet|(el|o) musical|humor|comedia|maxia|magia)\b/, "teatro"],
   [/\b(concerto|concierto|musica|coro|banda|orquestra|orquesta|recital|jazz|rock|festival)\b/, "musica"],
   [/\b(infantil|nenos|ninos|cativos|familia|familiar|contacontos|cuentacuentos|obradoiro infantil)\b/, "infantil"],
   [/\b(carreira|carrera|andaina|torneo|partido|deporte|deportivo|ruta|sendeirismo|senderismo|bicicleta|xogos)\b/, "deporte"],
@@ -39,7 +42,7 @@ export function idiomaDe(texto: string): "gl" | "es" {
 }
 
 /** Resumen propio y neutro: nunca se copia la descripción de la fuente */
-function resumenPropio(cats: Categoria[], lugar: string, concello: string): string {
+export function resumenPropio(cats: Categoria[], lugar: string, concello: string): string {
   const tipo: Record<Categoria, string> = {
     navidad: "Actividad de Navidad",
     fiestas: "Fiesta",
@@ -57,7 +60,7 @@ function resumenPropio(cats: Categoria[], lugar: string, concello: string): stri
   return `${tipo[cats[0]]} en ${lugar} (${concello}).`;
 }
 
-function slugDe(titulo: string, inicio: string): string {
+export function slugDe(titulo: string, inicio: string): string {
   return `${normalizar(titulo).split(" ").slice(0, 6).join("-")}-${inicio.slice(0, 4)}`;
 }
 
@@ -151,8 +154,8 @@ export async function descargar(url: string): Promise<Response> {
   return res;
 }
 
-/** Importadores que no necesitan IA: devuelven los candidatos de una fuente */
-export const IMPORTADORES: Partial<Record<NonNullable<Fuente["importador"]>, (f: Fuente) => Promise<Candidato[]>>> = {
+/** Importadores que no necesitan IA: devuelven los candidatos de una fuente (los de WordPress se registran en wordpress.ts) */
+export const IMPORTADORES: Partial<Record<NonNullable<Fuente["importador"]>, (f: Fuente, saltar: Saltar) => Promise<Candidato[]>>> = {
   async ics(f) {
     const texto = await (await descargar(f.url_datos!)).text();
     return leerICS(texto)

@@ -33,6 +33,10 @@ Cómo conseguir eventos de forma recurrente más allá del grupo de WhatsApp. El
   - **URL:** `…/PDFS_ACTIVIDADES/{MES}_{AÑO}_BOLETIN_ACTIVIDADES_MENSUAL_Vigo.pdf`. El importador `pdf-mensual` descarga el del mes en curso y la IA saca un pendiente por actividad.
   - **Aviso:** el 2026-11-24 el último disponible era el de junio de 2026 (`XUNO_2026`); los de octubre y noviembre daban 404. Si cambian el nombre, actualiza `url_datos`.
 
+- **Auditorio Mar de Vigo** (importador `mar-de-vigo`, desde el 7/12/2026). WordPress con Modern Events Calendar: la API (`/wp-json/wp/v2/mec-events`) da la lista sin fechas, así que se mira la ficha de los 40 últimos publicados (día del JSON-LD `Event`, hora del bloque «Hora»). Su iCal por evento pone la hora local con «Z» (una hora de más en invierno): no se usa. Lugar fijo con coordenadas aproximadas.
+- **Cultura Pontevedra** (importador `cultura-pontevedra`, desde el 7/12/2026). WordPress con EventON (`/wp-json/wp/v2/ajde_events`, los 40 últimos). Los conciertos en bares traen una cabecera con «Data», «Hora inicio», «Hora remate», «Nome do establecemento» y «Enderezo»; si el año está mal (pasa: «03/12/2027 (xoves)») y el día de la semana cuadra con el anterior, se corrige y se avisa en «inferido». Lo demás (teatro, Pazo da Cultura) se fecha con el `data-time` de la ficha, en UTC.
+- Los dos solo piden la ficha de lo que no llegó antes (`yaVisto`), con una pausa entre peticiones, y nunca copian la descripción ni el cartel.
+
 Lo que **no** existe (comprobado): no hay conjunto de datos de agenda en abertos.xunta.gal, ni API de eventos en las webs de Baiona, Nigrán o Gondomar. Son WordPress sin calendario de eventos: publican las convocatorias como noticias, con RSS.
 
 ### 2. Concellos e instituciones
@@ -144,7 +148,7 @@ Si publica un calendario ICS, basta con `"importador": "ics"`, `url_datos` y `"a
 
 ## Salas, teatros y agendas de la provincia (revisado el 7/12/2026)
 
-Programaciones que se pueden leer nosotros mismos (todas en `data/fuentes.json` como `revision-manual` hasta que tengan importador):
+Programaciones que se pueden leer nosotros mismos. Mar de Vigo y Cultura Pontevedra ya se importan solas (ver arriba); el resto, `revision-manual`:
 
 | Fuente | Cómo se lee |
 |---|---|

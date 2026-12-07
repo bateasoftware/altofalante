@@ -28,7 +28,7 @@ export async function importarFuente(
   if (!importar) throw new Error(`La fuente ${fuente.id} no tiene importador`);
   if (!fuente.url_datos) throw new Error(`La fuente ${fuente.id} no tiene url_datos`);
 
-  const candidatos: Candidato[] = await importar(fuente);
+  const candidatos: Candidato[] = await importar(fuente, (uid) => destino.yaVisto({ id_fuente: fuente.id, uid }));
   const r: ResultadoImportacion = { creados: [], yaVistos: 0, pasados: 0, repetidos: 0 };
   const vistos = new Set<string>();
 
