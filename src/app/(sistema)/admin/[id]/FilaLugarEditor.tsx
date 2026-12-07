@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
 import { enlaceBuscarSitio, enlaceCoordenadas, formatoCoordenadas, parsearCoordenadas } from "@/lib/coordenadas";
 import type { FilaLugar } from "@/lib/admin/formulario";
 import type { LugarConocido } from "@/lib/lugares";
+import { buscarLugares, dondeEsta } from "@/lib/lugares-buscar";
 import { lugaresParecidos } from "@/lib/lugares-parecidos";
 
 const campo = "w-full rounded-xl border border-[var(--linea)] bg-white px-3 py-2 text-[15px]";
@@ -47,6 +48,10 @@ export default function FilaLugarEditor({
   // Lo que depende del concello escrito en el formulario se calcula solo en el navegador (si no, no coincide con el HTML del servidor)
   const montado = useSyncExternalStore(sinSuscripcion, () => true, () => false);
   const [habitual, setHabitual] = useState<LugarConocido | null>(() => buscar(inicial.nombre, conocidos));
+  // Desplegable de lugares habituales: nombre y, debajo, concello y parroquia (con muchos lugares hay nombres repetidos)
+  const [abierto, setAbierto] = useState(false);
+  const [activo, setActivo] = useState(-1);
+  const idLista = useId();
 
   function buscar(n: string, lista: LugarConocido[]): LugarConocido | null {
     const iguales = lista.filter((l) => normalizar(l.nombre) === normalizar(n) && n.trim());
@@ -57,6 +62,8 @@ export default function FilaLugarEditor({
 
   function alCambiarNombre(v: string) {
     setNombre(v);
+    setAbierto(true);
+    setActivo(-1);
     const m = buscar(v, conocidos);
     setHabitual(m);
     // Se sustituyen si no había, si eran las puestas solas o si eran aproximadas (p. ej. el centro del concello)
@@ -74,6 +81,7 @@ export default function FilaLugarEditor({
     const c = formatoCoordenadas(l.lat, l.lng);
     setNombre(l.nombre);
     setHabitual(l);
+    setAbierto(false);
     setCoords(c);
     setAuto(c);
     setAprox(!!l.aprox);
@@ -92,6 +100,26 @@ export default function FilaLugarEditor({
   const verEnMaps = c && !("error" in c) ? enlaceCoordenadas(c.lat, c.lng) : enlaceBuscarSitio(nombre || "sitio", montado ? concelloActual() : undefined);
   // Si no es un lugar habitual, los que se llaman parecido (en el mismo concello): quizá es el mismo
   const parecidos = habitual || !montado ? [] : lugaresParecidos(nombre, concelloActual(), conocidos);
+  const opciones = abierto && montado ? buscarLugares(nombre, concelloActual(), conocidos).filter((l) => l !== habitual) : [];
+
+  function teclas(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return; // Alt+↑/↓ cambia de pendiente
+    if (e.key === "Escape" && opciones.length) {
+      e.preventDefault();
+      setAbierto(false);
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setAbierto(true);
+      setActivo((i) => (opciones.length ? (i + 1) % opciones.length : -1));
+    } else if (e.key === "ArrowUp" && opciones.length) {
+      e.preventDefault();
+      setActivo((i) => (i <= 0 ? opciones.length - 1 : i - 1));
+    } else if (e.key === "Enter" && opciones[activo]) {
+      e.preventDefault(); // no envía el formulario
+      elegir(opciones[activo]);
+    }
+  }
+
   const igualQueElHabitual = habitual && coords === formatoCoordenadas(habitual.lat, habitual.lng);
 
   return (
@@ -99,7 +127,47 @@ export default function FilaLugarEditor({
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block">
           <span className="text-xs text-[var(--gris)]">Sitio</span>
-          <input name="lug_nombre" value={nombre} onChange={(e) => alCambiarNombre(e.target.value)} list="lugares-conocidos" placeholder="Parque da Ramallosa" className={campo} />
+          <span className="relative block">
+            <input
+              name="lug_nombre"
+              value={nombre}
+              onChange={(e) => alCambiarNombre(e.target.value)}
+              onKeyDown={teclas}
+              onFocus={() => setAbierto(true)}
+              onBlur={() => setAbierto(false)}
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={opciones.length > 0}
+              aria-controls={idLista}
+              aria-activedescendant={opciones[activo] ? `${idLista}-${activo}` : undefined}
+              autoComplete="off"
+              placeholder="Parque da Ramallosa"
+              className={campo}
+            />
+            {opciones.length > 0 && (
+              <ul id={idLista} role="listbox" className="absolute top-full right-0 left-0 z-20 mt-1 max-h-72 overflow-y-auto rounded-xl border border-[var(--linea)] bg-white py-1 shadow-lg">
+                {opciones.map((l, i) => (
+                  <li
+                    key={`${l.concello}|${l.nombre}`}
+                    id={`${idLista}-${i}`}
+                    role="option"
+                    aria-selected={i === activo}
+                    // mousedown y no click: así no se pierde el foco (y no se cierra) antes de elegir
+                    onMouseDown={(e) => (e.preventDefault(), elegir(l))}
+                    onMouseEnter={() => setActivo(i)}
+                    className={`cursor-pointer px-3 py-1.5 ${i === activo ? "bg-[var(--arena)]" : ""}`}
+                  >
+                    <span className="block truncate text-[15px]">{l.nombre}</span>
+                    <span className="block truncate text-xs text-[var(--gris)]">
+                      📍 {dondeEsta(l)}
+                      {l.direccion ? ` · ${l.direccion}` : ""}
+                      {l.aprox ? " · aproximado" : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </span>
         </label>
         <label className="block">
           <span className="text-xs text-[var(--gris)]">Dirección (opcional)</span>
@@ -116,7 +184,7 @@ export default function FilaLugarEditor({
               onClick={() => elegir(l)}
               className="mt-1 mr-1 inline-block rounded-full border border-amber-300 bg-white px-2 py-0.5 text-amber-950 hover:border-amber-600"
             >
-              {l.nombre}
+              {l.nombre} <span className="text-amber-700">· {dondeEsta(l)}</span>
             </button>
           ))}
         </div>

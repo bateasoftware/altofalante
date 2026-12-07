@@ -243,19 +243,12 @@ export default function FormularioRevision({
       <fieldset className="space-y-3">
         <legend className="text-sm font-medium">Dónde</legend>
         <p className="text-xs text-[var(--gris)]">
-          Escribe el nombre del sitio: si es un lugar habitual se rellenan solas sus coordenadas. Si no, pega las de Google Maps (o déjalas vacías: se usa
+          Escribe el nombre del sitio (o parte, y el concello: «audi nigr»): en la lista sale cada lugar habitual con su concello, primero los de este evento, y al elegirlo se rellenan sus coordenadas. Si no, pega las de Google Maps (o déjalas vacías: se usa
           el centro del concello, aproximado) y marca «Guardar como lugar habitual» para tenerlo la próxima vez.
         </p>
         {lugares.filas.map(({ k, f }, i) => (
           <FilaLugarEditor key={k} inicial={f} indice={i} conocidos={lugaresConocidos} puedeQuitar={lugares.filas.length > 1} onQuitar={() => lugares.quitar(k)} />
         ))}
-        <datalist id="lugares-conocidos">
-          {lugaresConocidos.map((l) => (
-            <option key={`${l.concello}|${l.nombre}`} value={l.nombre}>
-              {l.concello}
-            </option>
-          ))}
-        </datalist>
         <button type="button" onClick={lugares.anadir} className={boton}>
           + Añadir otro sitio
         </button>

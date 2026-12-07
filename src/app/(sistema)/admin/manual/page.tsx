@@ -67,7 +67,7 @@ async function Contenido() {
             ["✅ Publicados", "Lo que se ve ahora en la web. Entra en uno para corregirlo, destacarlo, promocionarlo o retirarlo."],
             ["📊 Estadísticas", "Cuánto se ve y se usa cada evento, concello y categoría. Sin cookies ni datos personales."],
             ["📸 Instagram", "El carrusel y el texto del «Plan de finde» o de la semana, listos para subir a @hola.altofalante."],
-            ["📍 Lugares", "Los sitios habituales con su mapa. Si corriges uno, se corrige en todos los eventos que lo usan. También avisa de nombres repetidos."],
+            ["📍 Lugares", "Los sitios habituales con su mapa, agrupados por concello. Busca por nombre, concello o parroquia; filtra por concello (con cuántos tiene cada uno), «Aproximados» (los que hay que situar mejor) o «Sin eventos publicados» (candidatos a borrar o unificar). Si corriges uno, se corrige en todos los eventos que lo usan. También avisa de nombres repetidos."],
             ["🗂️ Cobertura", "Qué canal funciona: cuántos eventos llegan por canal, fuente, concello y semana (también los descartados)."],
           ]}
         />
@@ -99,7 +99,7 @@ async function Contenido() {
             ["Atajos", "Ctrl/⌘ + Intro publica, Ctrl/⌘ + S guarda, Alt + ↑/↓ cambia de pendiente."],
             ["Comprobar", "Enlaces a la página original, a Google y a la web del concello, para confirmar fecha, hora y lugar."],
             ["Sesiones", "Cada día u hora del evento. Sin hora = todo el día. Varias sesiones si se repite."],
-            ["Lugares", "Escribe y elige uno habitual. Las coordenadas aceptan lo que copias de Google Maps: «42.11, -8.76» o el plus code («8CJH466Q+JM»)."],
+            ["Lugares", "Escribe parte del nombre (y, si quieres, del concello: «audi nigr») y elige en la lista: cada lugar sale con su concello y parroquia, primero los del concello del evento (↑/↓ e Intro también valen). Las coordenadas aceptan lo que copias de Google Maps: «42.11, -8.76» o el plus code («8CJH466Q+JM»)."],
             ["Cartel", "Elige un archivo, pégalo (Ctrl/⌘+V, o el botón «Pegar imagen» en el móvil) o arrástralo."],
             ["Duración", "Automática, o fíjala como larga (exposición, feria): las largas salen solo el día que abren y en su última semana, y en «Exposiciones»."],
             ["Se repite cada año", "Para tener posicionada la página antes de la próxima edición."],

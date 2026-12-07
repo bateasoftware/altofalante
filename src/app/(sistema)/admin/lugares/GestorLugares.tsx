@@ -58,6 +58,8 @@ export default function GestorLugares({
   const [unificando, setUnificando] = useState<string | null>(null);
   const [buscar, setBuscar] = useState("");
   const [concello, setConcello] = useState("");
+  // Filtros rápidos para cuando hay muchos: los que hay que situar mejor y los que ningún evento publicado usa
+  const [solo, setSolo] = useState<"" | "aprox" | "sinUso">("");
   const [edicion, setEdicion] = useState<Edicion | null>(null);
   const [mensaje, setMensaje] = useState<string | null>(null);
   // Al guardar bien, se cierra el editor y se enseña el aviso
@@ -70,15 +72,29 @@ export default function GestorLugares({
     return r;
   }, { tipo: "inicial" });
 
+  const sinUso = (l: LugarConocido) => !usos[claveLugar(l.nombre, l.concello)];
   const visibles = useMemo(
     () =>
       lugares
         .filter((l) => !concello || l.concello === concello)
-        .filter((l) => !buscar.trim() || normalizar(`${l.nombre} ${l.direccion ?? ""} ${l.parroquia ?? ""}`).includes(normalizar(buscar.trim())))
-        .sort((a, b) => a.concello.localeCompare(b.concello) || a.nombre.localeCompare(b.nombre)),
-    [lugares, concello, buscar],
+        .filter((l) => solo !== "aprox" || l.aprox)
+        .filter((l) => solo !== "sinUso" || !usos[claveLugar(l.nombre, l.concello)])
+        .filter((l) => {
+          const q = normalizar(buscar.trim());
+          return !q || normalizar(`${l.nombre} ${l.concello} ${l.direccion ?? ""} ${l.parroquia ?? ""}`).includes(q);
+        })
+        .sort((a, b) => a.concello.localeCompare(b.concello, "es") || a.nombre.localeCompare(b.nombre, "es")),
+    [lugares, concello, buscar, solo, usos],
   );
+  // Todos los concellos con lugares (no solo los de data/lugares.json), con cuántos tiene cada uno
+  const porConcello = useMemo(() => {
+    const n: Record<string, number> = Object.fromEntries(concellos.map((c) => [c, 0]));
+    for (const l of lugares) n[l.concello] = (n[l.concello] ?? 0) + 1;
+    return Object.entries(n).sort(([a], [b]) => a.localeCompare(b, "es"));
+  }, [lugares, concellos]);
   const aproximados = lugares.filter((l) => l.aprox).length;
+  const sinUsar = lugares.filter(sinUso).length;
+  const chip = (activo: boolean) => `rounded-full border px-3 py-1 text-xs ${activo ? "border-[var(--tinta)] bg-[var(--tinta)] text-white" : "border-[var(--linea)] bg-white hover:border-[var(--tinta)]"}`;
 
   const c = edicion?.coords.trim() ? parsearCoordenadas(edicion.coords) : null;
   const punto: [number, number] | null = c && !("error" in c) ? [c.lat, c.lng] : null;
@@ -140,7 +156,7 @@ export default function GestorLugares({
                 <span className="text-sm">Concello</span>
                 <select name="concello" value={edicion.concello} onChange={(e) => cambiar("concello", e.target.value)} required className={campo}>
                   <option value="">Elige…</option>
-                  {[...new Set([...concellos, edicion.concello].filter(Boolean))].map((x) => (
+                  {[...new Set([...porConcello.map(([x]) => x), edicion.concello].filter(Boolean))].map((x) => (
                     <option key={x}>{x}</option>
                   ))}
                 </select>
@@ -281,19 +297,33 @@ export default function GestorLugares({
 
         <div className="flex gap-2">
           <input value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Buscar…" aria-label="Buscar lugar" className={campo} />
-          <select value={concello} onChange={(e) => setConcello(e.target.value)} aria-label="Concello" className={`${campo} w-40`}>
-            <option value="">Todos</option>
-            {concellos.map((x) => (
-              <option key={x}>{x}</option>
+          <select value={concello} onChange={(e) => setConcello(e.target.value)} aria-label="Concello" className={`${campo} w-44`}>
+            <option value="">Todos ({lugares.length})</option>
+            {porConcello.map(([x, n]) => (
+              <option key={x} value={x}>
+                {x} ({n})
+              </option>
             ))}
           </select>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => setSolo(solo === "aprox" ? "" : "aprox")} className={chip(solo === "aprox")} aria-pressed={solo === "aprox"}>
+            Aproximados ({aproximados})
+          </button>
+          <button type="button" onClick={() => setSolo(solo === "sinUso" ? "" : "sinUso")} className={chip(solo === "sinUso")} aria-pressed={solo === "sinUso"}>
+            Sin eventos publicados ({sinUsar})
+          </button>
+          <span className="text-xs text-[var(--gris)]">{visibles.length === lugares.length ? "" : `${visibles.length} de ${lugares.length}`}</span>
+        </div>
         <ul className="space-y-1.5">
-          {visibles.map((l) => {
+          {visibles.map((l, i) => {
             const n = usos[claveLugar(l.nombre, l.concello)] ?? 0;
+            // Con todos los concellos, un título al empezar cada uno
+            const titulo = !concello && l.concello !== visibles[i - 1]?.concello;
             const activo = edicion?.anterior && claveLugar(edicion.anterior.nombre, edicion.anterior.concello) === claveLugar(l.nombre, l.concello);
             return (
               <li key={`${l.concello}|${l.nombre}`}>
+                {titulo && <h3 className="mt-3 mb-1 text-xs font-semibold tracking-wide text-[var(--gris)] uppercase">{l.concello}</h3>}
                 <button
                   type="button"
                   onClick={() => (setMensaje(null), setEdicion(desdeLugar(l)))}
