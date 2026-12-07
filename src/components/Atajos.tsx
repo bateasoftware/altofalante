@@ -13,13 +13,13 @@ export default function Atajos({ items, etiqueta }: { items: Atajo[]; etiqueta: 
         <Link
           key={a.href}
           href={a.href}
-          className="group flex min-w-0 items-start gap-2.5 rounded-2xl border border-[var(--linea)] bg-white p-3 transition hover:-translate-y-0.5 hover:border-[var(--tinta)] hover:shadow-sm"
+          className="group/atajo flex min-w-0 items-start gap-2.5 rounded-2xl border border-[var(--linea)] bg-white p-3 transition hover:-translate-y-0.5 hover:border-[var(--tinta)] hover:shadow-sm"
         >
           <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--arena)] text-lg">
             {a.icono}
           </span>
           <span className="min-w-0">
-            <span className="block font-medium leading-tight text-[var(--tinta)] group-hover:text-[var(--mar)]">{a.titulo}</span>
+            <span className="block font-medium leading-tight text-[var(--tinta)] group-hover/atajo:text-[var(--mar)]">{a.titulo}</span>
             <span className="mt-0.5 block text-xs leading-snug text-[var(--gris)]">{a.sub}</span>
           </span>
         </Link>

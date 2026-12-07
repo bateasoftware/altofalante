@@ -95,7 +95,7 @@ export function TarjetaEvento({
       ref={ref}
       href={ruta(`/evento/${e.slug}`)}
       onClick={() => medir("clic", e.slug, via)}
-      className={`group relative flex min-w-0 gap-3 rounded-2xl sm:gap-4 border bg-white p-3 transition hover:-translate-y-0.5 hover:shadow-md ${marco} ${pasado ? "opacity-60" : ""}`}
+      className={`group/tarjeta relative flex min-w-0 gap-3 rounded-2xl sm:gap-4 border bg-white p-3 transition hover:-translate-y-0.5 hover:shadow-md ${marco} ${pasado ? "opacity-60" : ""}`}
     >
       {r === "destacado" && (
         <span className="absolute -top-2 right-3 rounded-full bg-[var(--marca)] px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase">{e.destacado_etiqueta?.trim() || t.tarjeta.destacado}</span>
@@ -131,7 +131,7 @@ export function TarjetaEvento({
             </span>
           )}
         </p>
-        <h3 className={`mt-1 line-clamp-2 font-display leading-snug text-[var(--tinta)] group-hover:text-[var(--mar)] ${promo ? "text-xl" : "text-lg"}`}>
+        <h3 className={`mt-1 line-clamp-2 font-display leading-snug text-[var(--tinta)] group-hover/tarjeta:text-[var(--mar)] ${promo ? "text-xl" : "text-lg"}`}>
           {tituloEn(e, lang)}
         </h3>
         <p className="mt-1 truncate text-sm text-[var(--gris)]">
