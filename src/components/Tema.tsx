@@ -15,6 +15,17 @@ const CLAVE = "altofalante-tema";
  */
 const JS_TEMPORADA = `var d=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid",month:"2-digit",day:"2-digit"}).format(new Date());if(d>="12-01"||d<="01-06"||/[?&]nadal=1/.test(location.search))document.documentElement.setAttribute("data-temporada","nadal")`;
 
+/** Lo mismo que JS_TEMPORADA, para reponerlo desde React. `?nadal=1` vale para toda la visita (al navegar se pierde de la URL). */
+function esNadal(): boolean {
+  try {
+    const d = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", month: "2-digit", day: "2-digit" }).format(new Date());
+    if (/[?&]nadal=1/.test(location.search)) sessionStorage.setItem("altofalante-nadal", "1");
+    return d >= "12-01" || d <= "01-06" || sessionStorage.getItem("altofalante-nadal") === "1";
+  } catch {
+    return false;
+  }
+}
+
 /** Se ejecuta en <head>, antes de pintar la página */
 export const SCRIPT_TEMA = `(function(){try{var p=localStorage.getItem("${CLAVE}");var o=p==="oscuro"||(p!=="claro"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-tema",o?"oscuro":"claro")}catch(e){}try{${JS_TEMPORADA}}catch(e){}})()`;
 
@@ -53,8 +64,8 @@ function suscribir(cb: () => void) {
 export function MantenerTema() {
   useLayoutEffect(() => {
     const raiz = document.documentElement;
-    // La temporada se calcula una vez: si estaba y React la borra, se repone
-    const temporada = raiz.hasAttribute("data-temporada");
+    // Se calcula por fecha y no leyendo <html>: al cambiar de idioma este componente se monta otra vez cuando React ya la ha borrado
+    const temporada = esNadal();
     const reponer = () => {
       if (!raiz.hasAttribute("data-tema")) aplicar(leer());
       if (temporada && !raiz.hasAttribute("data-temporada")) raiz.setAttribute("data-temporada", "nadal");

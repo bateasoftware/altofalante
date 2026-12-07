@@ -54,8 +54,6 @@ export default function Cascaron({ lang, conSelector = false, children }: { lang
               <Actualizar />
             </nav>
           </div>
-          {/* Guirnalda de luces: solo en Navidad (globals.css, data-temporada) */}
-          <div aria-hidden className="guirnalda" />
         </header>
         <main className="mx-auto w-full max-w-5xl min-w-0 flex-1 px-4 py-6">{children}</main>
         <footer className="print:hidden border-t border-[var(--linea)] px-4 py-8 text-center text-sm text-[var(--gris)]">

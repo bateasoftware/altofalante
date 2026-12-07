@@ -130,56 +130,12 @@ body {
 }
 
 /*
- * Navidad (del 1 de diciembre al 6 de enero): data-temporada="nadal" en <html>, lo pone el script del <head> (Tema.tsx).
- * Toques pequeños: guirnalda de luces bajo la cabecera, destello en la «o» del logotipo y aviso del Apalpador en la portada.
- * Fuera de fecha no se ve nada. Sin movimiento si el sistema pide reducirlo.
+ * Navidad (del 1 de diciembre al 6 de enero): data-temporada="nadal" en <html>, lo pone el script del <head> (Tema.tsx)
+ * y MantenerTema lo repone. De momento solo enciende el aviso del Apalpador de la portada. Fuera de fecha no se ve.
  */
-.guirnalda,
-.aviso-nadal,
-.logo-destello { display: none; }
+.aviso-nadal { display: none; }
 
 :root[data-temporada="nadal"] {
-  .guirnalda {
-    display: block;
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -8px;
-    height: 9px;
-    pointer-events: none;
-  }
-  .guirnalda::before,
-  .guirnalda::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-repeat: repeat-x;
-    background-size: 84px 9px;
-    filter: drop-shadow(0 0 2px rgb(255 190 110 / 0.55));
-  }
-  /* Bombillas rojas y verdes; las doradas, en el otro pseudo-elemento, parpadean a destiempo */
-  .guirnalda::before {
-    background-image:
-      radial-gradient(circle at 50% 55%, #e2452b 0 2.8px, transparent 3.4px),
-      radial-gradient(circle at 50% 55%, #2f8f5b 0 2.8px, transparent 3.4px);
-    background-position: 0 0, 42px 0;
-    animation: luces 2.8s ease-in-out infinite;
-  }
-  .guirnalda::after {
-    background-image:
-      radial-gradient(circle at 50% 55%, #e9b949 0 2.8px, transparent 3.4px),
-      radial-gradient(circle at 50% 55%, #e9b949 0 2.8px, transparent 3.4px);
-    background-position: 21px 0, 63px 0;
-    animation: luces 2.8s ease-in-out -1.4s infinite;
-  }
-
-  .logo-destello {
-    display: inline;
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: destello 4s ease-in-out infinite;
-  }
-
   .aviso-nadal {
     display: flex;
     color: #fff;
@@ -192,15 +148,6 @@ body {
   .aviso-nadal:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgb(194 58 34 / 0.3); }
   .aviso-nadal .castana { background: rgb(255 255 255 / 0.18); }
 }
-
-@keyframes luces {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
-}
-@keyframes destello {
-  0%, 70%, 100% { transform: scale(0.7) rotate(0deg); opacity: 0.7; }
-  82% { transform: scale(1.05) rotate(45deg); opacity: 1; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .guirnalda::before, .guirnalda::after, .logo-destello { animation: none !important; }
+  .aviso-nadal { transition: none; }
 }
