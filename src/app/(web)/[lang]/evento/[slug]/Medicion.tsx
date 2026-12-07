@@ -42,3 +42,60 @@ export function BotonCompartir({ slug, titulo, url }: { slug: string; titulo: st
     </button>
   );
 }
+
+/**
+ * «Imagen para historias»: la imagen vertical de /imagen/historia/<slug> para subirla a Instagram.
+ * En el móvil abre el menú de compartir con el archivo (Instagram, Guardar imagen…); si no se puede, la descarga.
+ * Si el navegador no deja compartir porque la imagen tardó (pide que sea justo tras el toque), queda lista para otro toque.
+ */
+export function BotonImagenHistoria({ slug }: { slug: string }) {
+  const { t, lang } = useIdioma();
+  const [estado, setEstado] = useState<"normal" | "preparando" | "lista">("normal");
+  const [archivo, setArchivo] = useState<File | null>(null);
+  const nombre = `altofalante-${slug}.jpg`;
+
+  const entregar = async (f: File) => {
+    if (navigator.canShare?.({ files: [f] })) {
+      try {
+        await navigator.share({ files: [f] });
+        setEstado("normal");
+        return;
+      } catch (err) {
+        if ((err as Error).name === "AbortError") return setEstado("normal");
+        if ((err as Error).name === "NotAllowedError") return setEstado("lista");
+      }
+    }
+    const url = URL.createObjectURL(f);
+    const a = Object.assign(document.createElement("a"), { href: url, download: nombre });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    setEstado("normal");
+  };
+
+  return (
+    <button
+      type="button"
+      title={t.evento.imagenAyuda}
+      disabled={estado === "preparando"}
+      onClick={async () => {
+        if (archivo) return entregar(archivo);
+        medir("compartir", slug);
+        setEstado("preparando");
+        try {
+          const r = await fetch(`/imagen/historia/${encodeURIComponent(slug)}?lang=${lang}`);
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          const f = new File([await r.blob()], nombre, { type: "image/jpeg" });
+          setArchivo(f);
+          await entregar(f);
+        } catch {
+          setEstado("normal");
+        }
+      }}
+      className="rounded-full border border-[var(--linea)] bg-white px-4 py-2 text-sm font-medium hover:border-[var(--tinta)] disabled:opacity-60"
+    >
+      {estado === "preparando" ? t.evento.imagenPreparando : estado === "lista" ? t.evento.imagenLista : t.evento.imagenHistoria}
+    </button>
+  );
+}

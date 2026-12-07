@@ -26,6 +26,7 @@ import {
 import { slugConcello } from "@/lib/slug";
 import { COLORES } from "@/lib/marca";
 import { FUENTES_OG, Logotipo } from "@/lib/og";
+import { comoDatos, descargarCartel } from "@/lib/og-cartel";
 import { realce } from "@/lib/realce";
 import { cierraEntre } from "@/lib/inscripcion";
 import { SITIO } from "@/lib/sitio";
@@ -45,8 +46,7 @@ const CAJA_HISTORIA = { ancho: 936, alto: 820 };
 type Caja = typeof CAJA;
 
 /**
- * El cartel listo para la caja, como data: URL en JPEG. El generador no lee WebP y no siempre puede pedir la imagen él
- * mismo, así que se descarga aquí y se monta con sharp:
+ * El cartel listo para la caja, como data: URL en JPEG (se descarga con descargarCartel y se monta con sharp):
  *  - si tiene casi la forma de la caja, la llena;
  *  - si no (capturas apaisadas de una web, carteles muy alargados), va entero y centrado sobre una versión ampliada y
  *    difuminada de sí mismo, en vez de quedar como una franja con huecos vacíos.
@@ -54,28 +54,17 @@ type Caja = typeof CAJA;
  */
 async function cartelDatos(e: Evento, base: string, caja: Caja): Promise<string | null> {
   if (!usarCartel(e)) return null;
-  try {
-    const r = await fetch(new URL(e.cartel!, base), { signal: AbortSignal.timeout(10000) });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const original = await sharp(Buffer.from(await r.arrayBuffer())).rotate().toBuffer();
-    const { width = 1, height = 1 } = await sharp(original).metadata();
-    const proporcion = width / height / (caja.ancho / caja.alto);
-    let imagen: Buffer;
-    if (proporcion > 0.9 && proporcion < 1.12) {
-      imagen = await sharp(original).resize(caja.ancho, caja.alto, { fit: "cover" }).jpeg({ quality: 85 }).toBuffer();
-    } else {
-      const fondo = await sharp(original).resize(caja.ancho, caja.alto, { fit: "cover" }).blur(30).modulate({ brightness: 0.8, saturation: 1.1 }).toBuffer();
-      const margen = 28;
-      const frente = await sharp(original)
-        .resize(caja.ancho - margen * 2, caja.alto - margen * 2, { fit: "inside" })
-        .toBuffer();
-      imagen = await sharp(fondo).composite([{ input: frente, gravity: "center" }]).jpeg({ quality: 85 }).toBuffer();
-    }
-    return `data:image/jpeg;base64,${imagen.toString("base64")}`;
-  } catch (err) {
-    console.error(`[instagram] no se pudo usar el cartel de ${e.slug} (${e.cartel}):`, (err as Error).message);
-    return null;
-  }
+  const original = await descargarCartel(e, base);
+  if (!original) return null;
+  const { width = 1, height = 1 } = await sharp(original).metadata();
+  const proporcion = width / height / (caja.ancho / caja.alto);
+  if (proporcion > 0.9 && proporcion < 1.12) return comoDatos(sharp(original).resize(caja.ancho, caja.alto, { fit: "cover" }));
+  const fondo = await sharp(original).resize(caja.ancho, caja.alto, { fit: "cover" }).blur(30).modulate({ brightness: 0.8, saturation: 1.1 }).toBuffer();
+  const margen = 28;
+  const frente = await sharp(original)
+    .resize(caja.ancho - margen * 2, caja.alto - margen * 2, { fit: "inside" })
+    .toBuffer();
+  return comoDatos(sharp(fondo).composite([{ input: frente, gravity: "center" }]));
 }
 
 function Pie({ n, total }: { n?: number; total?: number }) {

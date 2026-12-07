@@ -15,7 +15,7 @@ import AvisoPasado from "./AvisoPasado";
 import EditarAdmin from "./EditarAdmin";
 import AvisoRealce from "./AvisoRealce";
 import { Autopromo } from "@/components/Autopromo";
-import { BotonCompartir, EnlaceMedido, VistaEvento } from "./Medicion";
+import { BotonCompartir, BotonImagenHistoria, EnlaceMedido, VistaEvento } from "./Medicion";
 import type { Evento } from "@/lib/tipos";
 
 export async function generateStaticParams() {
@@ -225,6 +225,7 @@ export default async function PaginaEvento({ params }: PageProps<"/[lang]/evento
             </EnlaceMedido>
           )}
           <BotonCompartir slug={e.slug} titulo={tituloEn(e, lang)} url={url} />
+          <BotonImagenHistoria slug={e.slug} />
         </div>
         <VistaEvento slug={e.slug} />
 
