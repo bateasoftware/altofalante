@@ -64,7 +64,7 @@ async function Contenido() {
         <Lista
           items={[
             ["📥 Pendientes", "Lo que ha llegado y espera revisión: WhatsApp, formulario, correo, fuentes automáticas y lo que procesa Claude."],
-            ["✅ Publicados", "Lo que se ve ahora en la web. Entra en uno para corregirlo, destacarlo, promocionarlo o retirarlo."],
+            ["✅ Publicados", "Lo que se ve ahora en la web. Entra en uno para corregirlo, destacarlo, promocionarlo o retirarlo. Atajo: en la ficha de cualquier evento de la web, en el navegador donde abres el panel, sale «✏️ Editar» abajo a la derecha y te lleva a su editor (si la sesión caducó, primero a entrar). Al salir del panel deja de salir."],
             ["📊 Estadísticas", "Cuánto se ve y se usa cada evento, concello y categoría. Sin cookies ni datos personales."],
             ["📸 Instagram", "El carrusel y el texto del «Plan de finde» o de la semana, listos para subir a @hola.altofalante."],
             ["📍 Lugares", "Los sitios habituales con su mapa, agrupados por concello. Busca por nombre, concello o parroquia; filtra por concello (con cuántos tiene cada uno), «Aproximados» (los que hay que situar mejor) o «Sin eventos publicados» (candidatos a borrar o unificar). Si corriges uno, se corrige en todos los eventos que lo usan. También avisa de nombres repetidos."],

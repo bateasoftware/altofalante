@@ -12,6 +12,7 @@ import CartelGenerico from "@/components/CartelGenerico";
 import { EtiquetaCategoria } from "@/components/TarjetaEvento";
 import MapaEvento from "./MapaEvento";
 import AvisoPasado from "./AvisoPasado";
+import EditarAdmin from "./EditarAdmin";
 import AvisoRealce from "./AvisoRealce";
 import { Autopromo } from "@/components/Autopromo";
 import { BotonCompartir, EnlaceMedido, VistaEvento } from "./Medicion";
@@ -135,6 +136,7 @@ export default async function PaginaEvento({ params }: PageProps<"/[lang]/evento
         <h1 className="mt-2 font-display text-3xl leading-tight sm:text-4xl">{tituloEn(e, lang)}</h1>
         {tituloAlterno(e, lang) && <p className="mt-1 italic text-[var(--gris)]">{tituloAlterno(e, lang)}</p>}
         <AvisoRealce evento={e} />
+        <EditarAdmin slug={e.slug} />
         <AvisoPasado ultimoDia={dia(ultimoFin(e))} recurrente={e.recurrente} concello={e.concello} concelloSlug={slugConcello(e.concello)} />
         <p className="mt-4 text-lg leading-relaxed">{e.resumen}</p>
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { marcarAdmin } from "@/lib/admin/en-este-navegador";
 import { noContarPorDefecto } from "@/lib/metricas/sin-contar";
 import { salir } from "./acciones";
 
@@ -28,6 +29,8 @@ export default function NavAdmin() {
   // Quien abre el panel es de casa: este dispositivo deja de contar en las estadísticas
   useEffect(() => {
     if (!ruta.startsWith("/admin/entrar")) noContarPorDefecto();
+    // Y la ficha de cada evento le enseña «Editar»; en la pantalla de entrar (también al salir) se quita
+    marcarAdmin(!ruta.startsWith("/admin/entrar"));
   }, [ruta]);
   if (ruta.startsWith("/admin/entrar")) return null;
   // «Pendientes» también cubre la ficha de un pendiente (/admin/<id>) y la pantalla de «publicado»
