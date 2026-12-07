@@ -8,8 +8,15 @@ import { useIdioma } from "./Idioma";
 export type PreferenciaTema = "sistema" | "claro" | "oscuro";
 const CLAVE = "altofalante-tema";
 
+/**
+ * Temporada de Navidad: del 1 de diciembre al 6 de enero (Reyes), con la fecha de Galicia del navegador.
+ * Pone `data-temporada="nadal"` en <html> y los toques navideños de globals.css se encienden solos; el resto del año, nada.
+ * Se calcula en el navegador (no en el render estático). Para verlo fuera de fecha: `?nadal=1` en cualquier página.
+ */
+const JS_TEMPORADA = `var d=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid",month:"2-digit",day:"2-digit"}).format(new Date());if(d>="12-01"||d<="01-06"||/[?&]nadal=1/.test(location.search))document.documentElement.setAttribute("data-temporada","nadal")`;
+
 /** Se ejecuta en <head>, antes de pintar la página */
-export const SCRIPT_TEMA = `(function(){try{var p=localStorage.getItem("${CLAVE}");var o=p==="oscuro"||(p!=="claro"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-tema",o?"oscuro":"claro")}catch(e){}})()`;
+export const SCRIPT_TEMA = `(function(){try{var p=localStorage.getItem("${CLAVE}");var o=p==="oscuro"||(p!=="claro"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-tema",o?"oscuro":"claro")}catch(e){}try{${JS_TEMPORADA}}catch(e){}})()`;
 
 /** El script del tema para el <head> de los layouts raíz (en el cliente se deja como texto: ya se ejecutó) */
 export function ScriptTema() {
@@ -46,12 +53,15 @@ function suscribir(cb: () => void) {
 export function MantenerTema() {
   useLayoutEffect(() => {
     const raiz = document.documentElement;
+    // La temporada se calcula una vez: si estaba y React la borra, se repone
+    const temporada = raiz.hasAttribute("data-temporada");
     const reponer = () => {
       if (!raiz.hasAttribute("data-tema")) aplicar(leer());
+      if (temporada && !raiz.hasAttribute("data-temporada")) raiz.setAttribute("data-temporada", "nadal");
     };
     reponer();
     const vigilante = new MutationObserver(reponer);
-    vigilante.observe(raiz, { attributes: true, attributeFilter: ["data-tema"] });
+    vigilante.observe(raiz, { attributes: true, attributeFilter: ["data-tema", "data-temporada"] });
     return () => vigilante.disconnect();
   }, []);
   return null;

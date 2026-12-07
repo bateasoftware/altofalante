@@ -231,6 +231,9 @@ export default function Explorador({ eventos, concelloFijo, hoyServidor = null }
                     <h2 className="mb-3 font-display text-xl text-[var(--tinta)]">
                       {d === hoy ? x.hoy : ""}
                       {capitalizar(fechaLarga(d, lang))}
+                      {x.diasSenalados[d.slice(5)] && (
+                        <span className="ml-2 inline-block rounded-full bg-[var(--arena)] px-2.5 py-0.5 align-middle font-sans text-xs font-medium">{x.diasSenalados[d.slice(5)]}</span>
+                      )}
                     </h2>
                     {/* minmax(0,1fr): sin esto la columna crece con el texto largo y desborda en móvil */}
                     <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">

@@ -122,9 +122,13 @@ const es = {
       ninos: { titulo: "Con niños", sub: (z: string) => `Planes en familia en ${z}` },
       inscripciones: { titulo: "Inscripciones", sub: "Plazos abiertos para apuntarse" },
     },
+    // Solo se ve del 1 de diciembre al 6 de enero (data-temporada="nadal")
+    nadal: { titulo: "Onde está o Apalpador?", sub: "La noche del 24 recorre Galicia repartiendo castañas. Sigue su viaje y mira los planes de Navidad de cada parada." },
   },
 
   explorador: {
+    // Días señalados: una etiqueta junto a la fecha en la agenda (MM-DD)
+    diasSenalados: { "12-24": "🌟 Nochebuena", "12-25": "🎄 Navidad", "12-31": "🥂 Nochevieja", "01-01": "🎆 Año Nuevo", "01-06": "👑 Reyes" } as Record<string, string>,
     vista: "Vista",
     lista: "☰ Lista",
     mapa: "🗺️ Mapa",
@@ -471,9 +475,11 @@ const gl: Textos = {
       ninos: { titulo: "Con nenos", sub: (z: string) => `Plans en familia en ${z}` },
       inscripciones: { titulo: "Inscricións", sub: "Prazos abertos para apuntarse" },
     },
+    nadal: { titulo: "Onde está o Apalpador?", sub: "A noite do 24 percorre Galicia repartindo castañas. Segue a súa viaxe e mira os plans de Nadal de cada parada." },
   },
 
   explorador: {
+    diasSenalados: { "12-24": "🌟 Noiteboa", "12-25": "🎄 Nadal", "12-31": "🥂 Noitevella", "01-01": "🎆 Aninovo", "01-06": "👑 Reis" } as Record<string, string>,
     vista: "Vista",
     lista: "☰ Lista",
     mapa: "🗺️ Mapa",

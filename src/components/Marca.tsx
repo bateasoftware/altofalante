@@ -21,9 +21,11 @@ export function Logotipo({ className, sobreRojo = false }: { className?: string;
   return (
     <span className={`font-marca inline-flex items-baseline whitespace-nowrap ${className ?? ""}`} aria-label="altofalante" role="img">
       <span aria-hidden>alt</span>
-      <svg viewBox="0 0 100 100" aria-hidden className="mx-[0.02em] h-[0.54em] w-[0.54em] self-baseline" style={{ transform: "translateY(0.02em)" }}>
+      <svg viewBox="0 0 100 100" aria-hidden className="mx-[0.02em] h-[0.54em] w-[0.54em] self-baseline overflow-visible" style={{ transform: "translateY(0.02em)" }}>
         <circle cx="50" cy="50" r="41" fill="none" stroke="currentColor" strokeWidth="18" />
-        <circle cx="50" cy="50" r="17" fill={sobreRojo ? COLORES.tinta : COLORES.rojo} />
+        <circle className="logo-punto" cx="50" cy="50" r="17" fill={sobreRojo ? COLORES.tinta : COLORES.rojo} />
+        {/* Destello de Navidad: oculto salvo con data-temporada="nadal" (globals.css) */}
+        <path className="logo-destello" d="M50 -62 L55.5 -38.5 L79 -33 L55.5 -27.5 L50 -4 L44.5 -27.5 L21 -33 L44.5 -38.5 Z" fill="#e9b949" />
       </svg>
       <span aria-hidden>falante</span>
     </span>

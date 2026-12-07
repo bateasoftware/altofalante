@@ -5,6 +5,7 @@ import { todosLosEventos } from "@/lib/eventos";
 import { alternativas, esIdioma, ruta } from "@/lib/i18n/idiomas";
 import { TEXTOS } from "@/lib/i18n/textos";
 import { SITIO } from "@/lib/sitio";
+import Link from "next/link";
 import Atajos from "@/components/Atajos";
 import Explorador from "@/components/Explorador";
 import ExploradorAlDia from "@/components/ExploradorAlDia";
@@ -43,6 +44,15 @@ export default async function Inicio({ params }: PageProps<"/[lang]">) {
         <h1 className="font-display text-3xl leading-tight sm:text-4xl">{t.lema}</h1>
         <p className="mt-2 max-w-2xl text-[var(--gris)]">{t.inicio.intro}</p>
       </div>
+      {/* Navidad: solo del 1 de diciembre al 6 de enero (lo enciende data-temporada en <html>) */}
+      <Link href={ruta(lang, "/apalpador")} className="aviso-nadal mb-4 items-center gap-3 rounded-2xl p-3 sm:p-4">
+        <span aria-hidden className="castana grid h-11 w-11 shrink-0 place-items-center rounded-full text-2xl">🌰</span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-lg leading-tight">{t.inicio.nadal.titulo}</span>
+          <span className="mt-0.5 block text-sm opacity-85">{t.inicio.nadal.sub}</span>
+        </span>
+        <span aria-hidden className="shrink-0 text-xl">→</span>
+      </Link>
       <div className="mb-8">
         <Atajos
           etiqueta={t.inicio.atajos}
