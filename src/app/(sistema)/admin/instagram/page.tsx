@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { exigirAdmin } from "@/lib/admin/sesion";
+import { cuentaApalpador } from "@/lib/apalpador";
 import { todosLosEventos } from "@/lib/eventos";
 import { capitalizar, fechaHoraGalicia, hora, primerInicio, sumarDias } from "@/lib/fechas";
 import { tituloEn } from "@/lib/i18n/contenido";
@@ -142,6 +143,8 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/instagram">, "
           ))}
         </div>
       )}
+      {cuentaApalpador(hoy) && <HistoriaApalpador dia={hoy} lang={lang} />}
+
       <p className="mt-3 text-sm">
         {capitalizar(textoRango(desde, hasta, "es"))}: {lista.length} {lista.length === 1 ? "plan" : "planes"}
         {lista.length > max && ` (caben ${max}: entran primero los promocionados y los destacados)`}.
@@ -182,6 +185,27 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/instagram">, "
         </>
       )}
     </>
+  );
+}
+
+/** En Navidad (1 dic–6 ene): una historia suelta de «Onde está o Apalpador?» con la cuenta atrás de ese día */
+function HistoriaApalpador({ dia, lang }: { dia: string; lang: Idioma }) {
+  const url = `/admin/instagram/apalpador?dia=${dia}`;
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-4 rounded-2xl border border-[var(--linea)] bg-white p-3">
+      {/* eslint-disable-next-line @next/next/no-img-element -- imagen generada del panel, sin optimizar */}
+      <img src={url} alt="Historia del Apalpador" width={90} height={160} className="rounded-lg" loading="lazy" />
+      <div className="min-w-0 flex-1 basis-56 text-sm">
+        <p className="font-medium">🌰 Historia del Apalpador ({diaCorto(dia, "es")})</p>
+        <p className="text-[var(--gris)]">Mapa de la ruta, cuenta atrás hasta la noche del 24 y cuántos planes de Navidad hay. En gallego, como la página.</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <a href={url} download={`altofalante-apalpador-${dia}.jpg`} className="rounded-full border border-[var(--linea)] px-3 py-1.5 hover:border-[var(--tinta)]">
+            ⬇️ Descargar
+          </a>
+          <CopiarSticker texto="Onde está o Apalpador?" url={enlaceConOrigen("/apalpador", "ig-historia", lang)} />
+        </div>
+      </div>
+    </div>
   );
 }
 

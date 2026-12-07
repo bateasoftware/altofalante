@@ -486,3 +486,19 @@ export const ENFERMIDADES: string[] = [
 /** Nomes ficticios dos nenos e nenas, só como representación */
 export const NOMES_NENOS: string[] = ["Uxía","Breixo","Antía","Iago","Noa","Brais","Xiana","Martiño","Sabela","Anxo","Iria","Roi","Lúa","Xoán","Carme","Lois","Aldara","Xabier","Xabi","Olalla","Bieito","Icía","Ledicia","Uxío","Mariña","Antón","Rosalía","Telmo","Nerea","Daniel","Dani","Alba","Hugo","Paula","Manuel","Manu","Sara","Mateo","Candela","Pablo","Lía","Nicolás","Nico","Ainhoa","Xurxo","Catuxa","Rubén","Maruxa","Paio","Navia","Eloi","Sila","Tareixa","Martín","Lucía","Leo","Vera","Álex","Carmiña","Pepe","Moncho","Maruxiña","Andrea","Álvaro","Chema","Mar","Rodrigo","Xulia","Óscar","Iván","Elena","Bea","Fran","Inés","Diego","Valeria","Marcos","Laura","Adrián","Irene"];
 
+
+/**
+ * Cuenta atrás de la historia de Instagram del Apalpador (/admin/instagram/apalpador) para un día (YYYY-MM-DD):
+ * del 1 al 23 de diciembre, las noches que faltan para el 24; el 24, «esta noite»; del 25 al 6 de enero, que ya pasó.
+ * Fuera de la temporada de Navidad, null.
+ */
+export type CuentaApalpador = { tipo: "faltan"; noites: number; ano: number } | { tipo: "hoxe"; ano: number } | { tipo: "pasou"; ano: number };
+
+export function cuentaApalpador(dia: string): CuentaApalpador | null {
+  const [a, m, d] = dia.split("-").map(Number);
+  if (m === 12 && d < 24) return { tipo: "faltan", noites: Math.round((Date.UTC(a, 11, 24) - Date.UTC(a, 11, d)) / 864e5), ano: a };
+  if (m === 12 && d === 24) return { tipo: "hoxe", ano: a };
+  if (m === 12) return { tipo: "pasou", ano: a };
+  if (m === 1 && d <= 6) return { tipo: "pasou", ano: a - 1 };
+  return null;
+}

@@ -187,6 +187,10 @@ async function Contenido() {
               "Portada y una historia por plan (hasta 8). Cada historia es una imagen: súbelas todas a la vez (Instagram las pone seguidas). En cada una, sticker «Enlace»: la lista de abajo va numerada como las historias y cada fila tiene «Copiar enlace» (la dirección de su ficha) y «Copiar texto» (el título corto, para «Personalizar texto del sticker»); se quedan marcados con ✓ para saber por cuál vas. La portada lleva a la web con el texto «Todos los planes». Colócalo en el hueco bajo «Toca el enlace».",
             ],
             [
+              "Historia del Apalpador",
+              "Solo en Navidad (del 1 de diciembre al 6 de enero), arriba en Instagram: una historia suelta de «Onde está o Apalpador?» para el día elegido en «Para el», con el mapa de la ruta, las noches que faltan para el 24 (el 24, «Hoxe»; después, que ya repartió las castañas) y cuántos planes de Navidad hay en la web. En gallego, como la página. «Descargar» y, para el sticker, «Copiar texto» y «Copiar enlace» (a /apalpador con la marca de las historias).",
+            ],
+            [
               "Programar",
               "Hace falta cuenta profesional (Creador o Empresa, gratis, en Configuración → Tipo de cuenta). Publicaciones: en la app, al final de la pantalla de publicar, «Programar» (o desde Meta Business Suite). Historias: la app no deja programarlas; se hace en Meta Business Suite (app o business.facebook.com) → Crear historia → Programar. Una historia programada a las 0:00 dura hasta las 23:59. Si al programar no aparece el sticker de enlace, súbelas esa mañana desde la app.",
             ],
