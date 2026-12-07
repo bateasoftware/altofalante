@@ -15,7 +15,7 @@ import { useIdioma } from "./Idioma";
 import { TarjetaEvento } from "./TarjetaEvento";
 import { Autopromo, AUTOPROMO } from "./Autopromo";
 import Calendario from "./Calendario";
-import { enZona } from "@/lib/zona";
+import { enZona, porComarca } from "@/lib/zona";
 import { medirUso } from "@/lib/metricas/cliente";
 
 const Mapa = dynamic(() => import("./Mapa"), {
@@ -178,9 +178,16 @@ export default function Explorador({ eventos, concelloFijo, hoyServidor = null }
               aria-label={x.concello}
             >
               <option value="">{x.todosConcellos}</option>
-              {concellos.filter(enZona).map((c) => (
-                <option key={c}>{c}</option>
-              ))}
+              {/* Por comarcas; con pocos concellos con planes, sin agrupar */}
+              {concellos.filter(enZona).length <= 6
+                ? concellos.filter(enZona).map((c) => <option key={c}>{c}</option>)
+                : porComarca(concellos.filter(enZona), (c) => c).map((g) => (
+                    <optgroup key={g.comarca} label={t.concellos.comarca(g.comarca)}>
+                      {g.items.map((c) => (
+                        <option key={c}>{c}</option>
+                      ))}
+                    </optgroup>
+                  ))}
               {/* Los extras de fuera de la zona, aparte */}
               {concellos.some((c) => !enZona(c)) && (
                 <optgroup label={x.otrosConcellos}>

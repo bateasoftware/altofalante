@@ -8,6 +8,7 @@ import { useIdioma } from "@/components/Idioma";
 import { esPeriodo, esRadio, PERIODOS, planesCerca, RADIO_INICIAL, RADIOS, textoKm, type Periodo, type PlanCerca, type Punto } from "@/lib/cerca";
 import { capitalizar, dia, fechaCorta, fechaHoraGalicia, fechaLarga, hora } from "@/lib/fechas";
 import type { Evento } from "@/lib/tipos";
+import { porComarca } from "@/lib/zona";
 
 type Concello = Punto & { nombre: string; slug: string };
 
@@ -112,11 +113,32 @@ export default function Cerca({ eventos, concellos }: { eventos: Evento[]; conce
             {gps && !desde ? `📍 ${t.desdeAqui}` : t.usarUbicacion}
           </button>
           <span className="shrink-0 text-sm text-[var(--gris)]">{t.oDesde}</span>
-          {concellos.map((c) => (
-            <Link key={c.slug} href={enlace({ desde: c.slug })} scroll={false} replace className={chip(desde?.slug === c.slug)}>
-              {c.nombre}
-            </Link>
-          ))}
+          {/* Pocos concellos: botones; muchos (toda la provincia): un desplegable por comarcas */}
+          {concellos.length <= 8 ? (
+            concellos.map((c) => (
+              <Link key={c.slug} href={enlace({ desde: c.slug })} scroll={false} replace className={chip(desde?.slug === c.slug)}>
+                {c.nombre}
+              </Link>
+            ))
+          ) : (
+            <select
+              value={desde?.slug ?? ""}
+              onChange={(ev) => ev.target.value && router.replace(enlace({ desde: ev.target.value }), { scroll: false })}
+              className={`${chip(!!desde)} pr-8`}
+              aria-label={t.oDesde}
+            >
+              <option value="">{t.eligeConcello}</option>
+              {porComarca(concellos, (c) => c.nombre).map((g) => (
+                <optgroup key={g.comarca} label={tx.concellos.comarca(g.comarca)}>
+                  {g.items.map((c) => (
+                    <option key={c.slug} value={c.slug}>
+                      {c.nombre}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          )}
         </div>
         {avisos[estado] && (
           <p role="status" className={`mt-3 text-sm ${estado === "buscando" ? "text-[var(--gris)]" : "text-red-700"}`}>

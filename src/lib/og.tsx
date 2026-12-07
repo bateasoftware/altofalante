@@ -52,7 +52,7 @@ export function imagenOG(titulo: string, subtitulo: string) {
         </div>
         <div style={{ display: "flex", gap: 16, fontSize: 28, fontWeight: 600, color: COLORES.rojo }}>
           <span>{SITIO.eslogan}</span>
-          <span style={{ color: "#5d5f66" }}>· Agenda de Val Miñor, Vigo y Pontevedra · Mapa y calendario</span>
+          <span style={{ color: "#5d5f66" }}>· Agenda de la provincia de Pontevedra · Mapa y calendario</span>
         </div>
       </div>
     ),

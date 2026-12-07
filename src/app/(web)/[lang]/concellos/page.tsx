@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { concellos } from "@/lib/eventos";
 import { alternativas, esIdioma, ruta, type Idioma } from "@/lib/i18n/idiomas";
 import { TEXTOS } from "@/lib/i18n/textos";
+import { porComarca } from "@/lib/zona";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/concellos">): Promise<Metadata> {
   const { lang } = await params;
@@ -20,7 +21,16 @@ export default async function Concellos({ params }: PageProps<"/[lang]/concellos
   return (
     <>
       <h1 className="mb-6 font-display text-3xl">{t.h1}</h1>
-      <Lista lista={lista.filter((c) => c.zona)} lang={lang} />
+      {/* Por comarcas, solo los concellos que tienen planes */}
+      {porComarca(
+        lista.filter((c) => c.zona),
+        (c) => c.nombre,
+      ).map((g) => (
+        <section key={g.comarca} className="mb-8">
+          <h2 className="mb-3 font-display text-xl text-[var(--gris)]">{t.comarca(g.comarca)}</h2>
+          <Lista lista={g.items} lang={lang} />
+        </section>
+      ))}
       {lista.some((c) => !c.zona) && (
         <>
           <h2 className="mt-10 font-display text-2xl">{t.otros}</h2>

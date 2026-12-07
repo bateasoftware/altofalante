@@ -49,7 +49,7 @@ describe("publicaciones de Instagram", () => {
       hoy,
     );
     const t = textoPublicacion({ tipo: "finde", lang: "es", hoy, dentro: lista, total: 3 });
-    assert.match(t, /^🗓️ Plan de finde en Val Miñor, Vigo y Pontevedra · 4–6 de diciembre/);
+    assert.match(t, /^🗓️ Plan de finde en la provincia de Pontevedra · 4–6 de diciembre/);
     assert.match(t, /▸ Sábado 5 · 11:00 — Cuentacuentos/);
     assert.match(t, /Mercado \(promocionado\)/);
     assert.match(t, /…y 1 plan más en la web\./);
@@ -57,7 +57,7 @@ describe("publicaciones de Instagram", () => {
     assert.match(t, /#Nigrán/);
     assert.match(t, /#PlanesConNiños/);
     const gl = textoPublicacion({ tipo: "finde", lang: "gl", hoy, dentro: lista, total: 2 });
-    assert.match(gl, /Plan de fin de semana no Val Miñor, Vigo e Pontevedra · 4–6 de decembro/);
+    assert.match(gl, /Plan de fin de semana na provincia de Pontevedra · 4–6 de decembro/);
     assert.match(gl, /altofalante\.es\/gl\/finde/);
     assert.ok(etiquetas(lista, "finde", "es").split(" ").length <= 12);
   });

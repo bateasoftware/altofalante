@@ -13,7 +13,7 @@ Visión a largo plazo: convertirse en **el sitio de referencia de lo que pasa en
 
 ## Objetivos por fases
 
-1. **Fase 1, ahora: agenda de Val Miñor, Vigo y Pontevedra** (Baiona, Nigrán, Gondomar, Vigo y, desde el 30/11/2026, Pontevedra).
+1. **Fase 1: agenda de la provincia de Pontevedra.** Nació en Val Miñor, Vigo y Pontevedra (Baiona, Nigrán, Gondomar, Vigo y, desde el 30/11/2026, Pontevedra); desde el 7/12/2026 la zona son los 61 concellos de la provincia, agrupados por comarcas. Decisión: la mayoría de eventos ya eran de Vigo y Pontevedra, y con la provincia entera llegamos a mucha más gente y a más organizadores (ver `docs/plan-etapas.md`).
    - Ser la agenda más completa de la comarca antes de expandirse. Una comarca completa vale más que media Galicia a medias.
    - Entrada de eventos: carteles → extracción con IA → revisión humana rápida → publicación.
    - Crecimiento por SEO: páginas por evento y por concello, datos `schema.org/Event` para aparecer en el buscador de eventos de Google, y contenido en castellano y gallego.
@@ -21,7 +21,7 @@ Visión a largo plazo: convertirse en **el sitio de referencia de lo que pasa en
    - Número de WhatsApp Business (Cloud API) al que los organizadores reenvían el cartel, más un formulario web.
    - Panel de revisión (aprobar, editar o descartar) y migración a Supabase (`supabase/esquema.sql`).
    - Newsletter semanal "Plan de finde".
-   - Expansión comarca a comarca: O Morrazo, O Baixo Miño, el resto de la comarca de Pontevedra… (el concello de Pontevedra ya entró en la fase 1)
+   - Llenar la provincia comarca a comarca (O Morrazo, O Salnés, O Baixo Miño, O Condado, Caldas, O Deza…): la zona ya la cubre entera, falta que lleguen sus eventos.
 3. **Fase 3: medio local.**
    - Sección de noticias y comunicados enviados por la gente, claramente etiquetados como contenido aportado y con verificación editorial.
 

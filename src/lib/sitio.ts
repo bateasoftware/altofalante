@@ -3,9 +3,9 @@ export const SITIO = {
   nombre: "altofalante",
   /** Lema de marca (propuesta de partida, se puede cambiar) */
   eslogan: "Que se saiba.",
-  lema: "Qué hacer en Val Miñor, Vigo y Pontevedra",
+  lema: "Qué hacer en la provincia de Pontevedra",
   descripcion:
-    "Agenda de eventos de Baiona, Nigrán, Gondomar, Vigo y Pontevedra: fiestas, cine, deporte, actividades infantiles y más, en mapa y calendario.",
+    "Agenda de eventos de Vigo, Pontevedra, Val Miñor, O Morrazo, O Salnés y toda la provincia: fiestas, cine, deporte, actividades infantiles y más, en mapa y calendario.",
   // Hasta tener dominio propio sigue siendo la dirección de Vercel (ver docs/pendientes-juan.md)
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://altofalante.es",
   emailEnvio: process.env.NEXT_PUBLIC_EMAIL_ENVIO || "hola.altofalante@gmail.com",

@@ -4,6 +4,7 @@
     "Baiona": {
       "lat": 42.1183,
       "lng": -8.8497,
+      "comarca": "Vigo",
       "parroquias": [
         "Baiña",
         "Baredo",
@@ -16,6 +17,7 @@
     "Nigrán": {
       "lat": 42.1417,
       "lng": -8.8058,
+      "comarca": "Vigo",
       "parroquias": [
         "Camos",
         "Chandebrito",
@@ -29,6 +31,7 @@
     "Gondomar": {
       "lat": 42.1115,
       "lng": -8.7614,
+      "comarca": "Vigo",
       "parroquias": [
         "Borreiros",
         "Chaín",
@@ -44,11 +47,163 @@
     "Vigo": {
       "lat": 42.2406,
       "lng": -8.7207,
+      "comarca": "Vigo",
+      "parroquias": []
+    },
+    "Fornelos de Montes": {
+      "lat": 42.3406,
+      "lng": -8.4456,
+      "comarca": "Vigo",
+      "parroquias": []
+    },
+    "Mos": {
+      "lat": 42.195,
+      "lng": -8.608,
+      "comarca": "Vigo",
+      "parroquias": []
+    },
+    "O Porriño": {
+      "lat": 42.1617,
+      "lng": -8.6197,
+      "comarca": "Vigo",
+      "parroquias": []
+    },
+    "Pazos de Borbén": {
+      "lat": 42.2908,
+      "lng": -8.5308,
+      "comarca": "Vigo",
+      "parroquias": []
+    },
+    "Redondela": {
+      "lat": 42.2831,
+      "lng": -8.6094,
+      "comarca": "Vigo",
+      "parroquias": []
+    },
+    "Salceda de Caselas": {
+      "lat": 42.1006,
+      "lng": -8.5583,
+      "comarca": "Vigo",
+      "parroquias": []
+    },
+    "Soutomaior": {
+      "lat": 42.3417,
+      "lng": -8.6083,
+      "comarca": "Vigo",
+      "parroquias": []
+    },
+    "A Guarda": {
+      "lat": 41.9017,
+      "lng": -8.8742,
+      "comarca": "O Baixo Miño",
+      "parroquias": []
+    },
+    "O Rosal": {
+      "lat": 41.9353,
+      "lng": -8.8361,
+      "comarca": "O Baixo Miño",
+      "parroquias": []
+    },
+    "Oia": {
+      "lat": 42.0012,
+      "lng": -8.8728,
+      "comarca": "O Baixo Miño",
+      "parroquias": []
+    },
+    "Tomiño": {
+      "lat": 41.9878,
+      "lng": -8.7414,
+      "comarca": "O Baixo Miño",
+      "parroquias": []
+    },
+    "Tui": {
+      "lat": 42.0475,
+      "lng": -8.6447,
+      "comarca": "O Baixo Miño",
+      "parroquias": []
+    },
+    "Mondariz": {
+      "lat": 42.2306,
+      "lng": -8.4561,
+      "comarca": "O Condado",
+      "parroquias": []
+    },
+    "Mondariz-Balneario": {
+      "lat": 42.2264,
+      "lng": -8.4692,
+      "comarca": "O Condado",
+      "parroquias": []
+    },
+    "Ponteareas": {
+      "lat": 42.1756,
+      "lng": -8.5047,
+      "comarca": "O Condado",
+      "parroquias": []
+    },
+    "Salvaterra de Miño": {
+      "lat": 42.0836,
+      "lng": -8.5003,
+      "comarca": "O Condado",
+      "parroquias": []
+    },
+    "As Neves": {
+      "lat": 42.0889,
+      "lng": -8.4156,
+      "comarca": "O Condado",
+      "parroquias": []
+    },
+    "Arbo": {
+      "lat": 42.1117,
+      "lng": -8.3153,
+      "comarca": "A Paradanta",
+      "parroquias": []
+    },
+    "A Cañiza": {
+      "lat": 42.2125,
+      "lng": -8.2742,
+      "comarca": "A Paradanta",
+      "parroquias": []
+    },
+    "Covelo": {
+      "lat": 42.2336,
+      "lng": -8.3622,
+      "comarca": "A Paradanta",
+      "parroquias": []
+    },
+    "Crecente": {
+      "lat": 42.1528,
+      "lng": -8.2214,
+      "comarca": "A Paradanta",
+      "parroquias": []
+    },
+    "Cangas": {
+      "lat": 42.2642,
+      "lng": -8.7836,
+      "comarca": "O Morrazo",
+      "parroquias": []
+    },
+    "Moaña": {
+      "lat": 42.2781,
+      "lng": -8.7372,
+      "comarca": "O Morrazo",
+      "parroquias": []
+    },
+    "Bueu": {
+      "lat": 42.3239,
+      "lng": -8.7858,
+      "comarca": "O Morrazo",
+      "parroquias": []
+    },
+    "Marín": {
+      "lat": 42.3936,
+      "lng": -8.7031,
+      "comarca": "O Morrazo",
       "parroquias": []
     },
     "Pontevedra": {
       "lat": 42.431,
       "lng": -8.6444,
+      "comarca": "Pontevedra",
       "parroquias": [
         "Alba",
         "Bora",
@@ -67,6 +222,192 @@
         "Tomeza",
         "Verducido"
       ]
+    },
+    "Barro": {
+      "lat": 42.4931,
+      "lng": -8.6067,
+      "comarca": "Pontevedra",
+      "parroquias": []
+    },
+    "Campo Lameiro": {
+      "lat": 42.5389,
+      "lng": -8.5428,
+      "comarca": "Pontevedra",
+      "parroquias": []
+    },
+    "Poio": {
+      "lat": 42.4469,
+      "lng": -8.6866,
+      "comarca": "Pontevedra",
+      "parroquias": []
+    },
+    "Ponte Caldelas": {
+      "lat": 42.3886,
+      "lng": -8.5022,
+      "comarca": "Pontevedra",
+      "parroquias": []
+    },
+    "A Lama": {
+      "lat": 42.4025,
+      "lng": -8.4425,
+      "comarca": "Pontevedra",
+      "parroquias": []
+    },
+    "Vilaboa": {
+      "lat": 42.35,
+      "lng": -8.6444,
+      "comarca": "Pontevedra",
+      "parroquias": []
+    },
+    "Caldas de Reis": {
+      "lat": 42.6047,
+      "lng": -8.6422,
+      "comarca": "Caldas",
+      "parroquias": []
+    },
+    "Catoira": {
+      "lat": 42.6672,
+      "lng": -8.7231,
+      "comarca": "Caldas",
+      "parroquias": []
+    },
+    "Cuntis": {
+      "lat": 42.6342,
+      "lng": -8.5622,
+      "comarca": "Caldas",
+      "parroquias": []
+    },
+    "Moraña": {
+      "lat": 42.5536,
+      "lng": -8.5806,
+      "comarca": "Caldas",
+      "parroquias": []
+    },
+    "Pontecesures": {
+      "lat": 42.7208,
+      "lng": -8.6517,
+      "comarca": "Caldas",
+      "parroquias": []
+    },
+    "Portas": {
+      "lat": 42.5706,
+      "lng": -8.6589,
+      "comarca": "Caldas",
+      "parroquias": []
+    },
+    "Valga": {
+      "lat": 42.6967,
+      "lng": -8.6406,
+      "comarca": "Caldas",
+      "parroquias": []
+    },
+    "Cambados": {
+      "lat": 42.5131,
+      "lng": -8.8139,
+      "comarca": "O Salnés",
+      "parroquias": []
+    },
+    "O Grove": {
+      "lat": 42.495,
+      "lng": -8.865,
+      "comarca": "O Salnés",
+      "parroquias": []
+    },
+    "A Illa de Arousa": {
+      "lat": 42.5594,
+      "lng": -8.8697,
+      "comarca": "O Salnés",
+      "parroquias": []
+    },
+    "Meaño": {
+      "lat": 42.4469,
+      "lng": -8.7833,
+      "comarca": "O Salnés",
+      "parroquias": []
+    },
+    "Meis": {
+      "lat": 42.5097,
+      "lng": -8.6933,
+      "comarca": "O Salnés",
+      "parroquias": []
+    },
+    "Ribadumia": {
+      "lat": 42.5167,
+      "lng": -8.7569,
+      "comarca": "O Salnés",
+      "parroquias": []
+    },
+    "Sanxenxo": {
+      "lat": 42.3997,
+      "lng": -8.8072,
+      "comarca": "O Salnés",
+      "parroquias": []
+    },
+    "Vilagarcía de Arousa": {
+      "lat": 42.5964,
+      "lng": -8.7653,
+      "comarca": "O Salnés",
+      "parroquias": []
+    },
+    "Vilanova de Arousa": {
+      "lat": 42.5636,
+      "lng": -8.8247,
+      "comarca": "O Salnés",
+      "parroquias": []
+    },
+    "A Estrada": {
+      "lat": 42.6886,
+      "lng": -8.4886,
+      "comarca": "Tabeirós-Terra de Montes",
+      "parroquias": []
+    },
+    "Forcarei": {
+      "lat": 42.5906,
+      "lng": -8.3514,
+      "comarca": "Tabeirós-Terra de Montes",
+      "parroquias": []
+    },
+    "Cerdedo-Cotobade": {
+      "lat": 42.4589,
+      "lng": -8.4858,
+      "comarca": "Tabeirós-Terra de Montes",
+      "parroquias": []
+    },
+    "Agolada": {
+      "lat": 42.7608,
+      "lng": -8.0181,
+      "comarca": "O Deza",
+      "parroquias": []
+    },
+    "Dozón": {
+      "lat": 42.5869,
+      "lng": -8.0233,
+      "comarca": "O Deza",
+      "parroquias": []
+    },
+    "Lalín": {
+      "lat": 42.6611,
+      "lng": -8.1114,
+      "comarca": "O Deza",
+      "parroquias": []
+    },
+    "Rodeiro": {
+      "lat": 42.6519,
+      "lng": -7.9547,
+      "comarca": "O Deza",
+      "parroquias": []
+    },
+    "Silleda": {
+      "lat": 42.6969,
+      "lng": -8.2464,
+      "comarca": "O Deza",
+      "parroquias": []
+    },
+    "Vila de Cruces": {
+      "lat": 42.7956,
+      "lng": -8.1683,
+      "comarca": "O Deza",
+      "parroquias": []
     }
   },
   "lugares": [

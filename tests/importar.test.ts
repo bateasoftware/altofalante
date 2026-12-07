@@ -86,9 +86,11 @@ describe("ubicar", () => {
   });
   test("fuera de nuestra zona", () => assert.equal(ubicar("Auditorio de Galicia - Santiago de Compostela"), null));
   test("la provincia no es el concello: «… - Bueu - Pontevedra» no es de la ciudad de Pontevedra", () => {
-    assert.equal(ubicar("Museo Massó - Bueu   - Pontevedra"), null);
-    assert.equal(ubicar("Campaña (Santa Cristina) - Valga   - Pontevedra"), null);
-    assert.equal(ubicar("Auditorio de Cerdedo - Cerdedo-Cotobade   - Pontevedra"), null);
+    assert.equal(ubicar("Museo Massó - Bueu   - Pontevedra")?.concello, "Bueu");
+    assert.equal(ubicar("Museo do Pobo Galego - Santiago de Compostela - A Coruña"), null);
+    assert.equal(ubicar("Campaña (Santa Cristina) - Valga   - Pontevedra")?.concello, "Valga");
+    assert.equal(ubicar("Auditorio de Cerdedo - Cerdedo-Cotobade   - Pontevedra")?.concello, "Cerdedo-Cotobade");
+    assert.equal(ubicar("Teatro Principal - Ourense - Ourense"), null);
     assert.equal(ubicar("Biblioteca Pública de Pontevedra Antonio Odriozola - Pontevedra   - Pontevedra")?.concello, "Pontevedra");
     assert.equal(ubicar("Biblioteca Pública de Vigo Juan Compañel - Vigo   - Pontevedra")?.concello, "Vigo");
     assert.equal(ubicar("Varios espazos - Baiona   - Pontevedra")?.concello, "Baiona");

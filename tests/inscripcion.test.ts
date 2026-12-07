@@ -44,7 +44,7 @@ describe("inscripciones abiertas", () => {
     );
     assert.deepEqual(lista.map((p) => [p.e.slug, p.dia, p.inscripcion]), [["camp", "2026-11-30", true]]);
     const t = textoPublicacion({ tipo: "inscripciones", lang: "gl", hoy, dentro: lista, total: 1 });
-    assert.match(t, /^🗓️ Inscricións que pechan no Val Miñor, Vigo e Pontevedra/);
+    assert.match(t, /^🗓️ Inscricións que pechan na provincia de Pontevedra/);
     assert.match(t, /inscrición ata o luns 30/);
     assert.match(t, /altofalante\.es\/gl\/inscripciones/);
     assert.match(t, /#Inscricións/);

@@ -82,8 +82,8 @@ const APALPADOR = {
 };
 
 const es = {
-  lema: "Qué hacer en Val Miñor, Vigo y Pontevedra",
-  descripcion: "Agenda de eventos de Baiona, Nigrán, Gondomar, Vigo y Pontevedra: fiestas, cine, deporte, actividades infantiles y más, en mapa y calendario.",
+  lema: "Qué hacer en la provincia de Pontevedra",
+  descripcion: "Agenda de eventos de Vigo, Pontevedra, Val Miñor, O Morrazo, O Salnés y toda la provincia: fiestas, cine, deporte, actividades infantiles y más, en mapa y calendario.",
 
   nav: {
     cerca: "Cerca de ti",
@@ -105,7 +105,7 @@ const es = {
     idioma: "Idioma",
   },
   pie: {
-    agenda: "Agenda de Val Miñor, Vigo y Pontevedra · Versión beta",
+    agenda: "Agenda de la provincia de Pontevedra · Versión beta",
     organizas: "¿Organizas algo?",
     cartel: "Mándanos el cartel",
     widget: "La agenda en tu web",
@@ -114,7 +114,7 @@ const es = {
   },
 
   inicio: {
-    intro: "Fiestas, cine, deporte, mercadillos y planes con niños en Baiona, Nigrán, Gondomar, Vigo y Pontevedra. Todo en un sitio, en mapa y calendario.",
+    intro: "Fiestas, cine, deporte, mercadillos y planes con niños en Vigo, Pontevedra, Val Miñor, O Morrazo, O Salnés y toda la provincia. Todo en un sitio, en mapa y calendario.",
     atajos: "Atajos",
     accesos: {
       cerca: { titulo: "Cerca de ti", sub: "Lo que hay a pocos km, hoy o esta semana" },
@@ -217,6 +217,7 @@ const es = {
     total: (n: number) => `${n} eventos →`,
     otros: "Fuera de nuestra zona",
     otrosSub: "Planes sueltos que hemos añadido porque nos parecen relevantes (por ejemplo, de Navidad para el Apalpador).",
+    comarca: (c: string) => (c === "Vigo" || c === "Pontevedra" ? `Comarca de ${c}` : c),
   },
 
   concello: {
@@ -228,7 +229,7 @@ const es = {
 
   // Páginas pensadas para el buscador: «qué hacer este fin de semana» y «planes con niños», por zona y por concello
   planes: {
-    zona: "Val Miñor, Vigo y Pontevedra",
+    zona: "toda la provincia de Pontevedra",
     finde: {
       titulo: (z: string) => `Qué hacer este fin de semana en ${z}`,
       descripcion: (z: string) =>
@@ -255,8 +256,8 @@ const es = {
   },
 
   inscripciones: {
-    titulo: "Inscripciones abiertas en Val Miñor, Vigo y Pontevedra",
-    descripcion: "Campamentos, talleres, cursos, carreras y excursiones con inscripción abierta en Baiona, Nigrán, Gondomar, Vigo y Pontevedra. Las que cierran antes, primero.",
+    titulo: "Inscripciones abiertas en la provincia de Pontevedra",
+    descripcion: "Campamentos, talleres, cursos, carreras y excursiones con inscripción abierta en Vigo, Pontevedra, Val Miñor, O Morrazo, O Salnés y toda la provincia. Las que cierran antes, primero.",
     h1: "Inscripciones abiertas",
     intro: "Campamentos, talleres, cursos, carreras y excursiones en los que hay que apuntarse antes. Las que cierran antes, primero.",
     abiertas: (n: number) => `Abiertas ahora (${n})`,
@@ -277,13 +278,14 @@ const es = {
 
   cerca: {
     titulo: "Planes cerca de ti, hoy y estos días",
-    descripcion: "Qué hacer cerca de donde estás en Val Miñor, Vigo y Pontevedra: eventos a pocos kilómetros, hoy, mañana o esta semana. Lo que ya pasó no sale.",
+    descripcion: "Qué hacer cerca de donde estás en la provincia de Pontevedra: eventos a pocos kilómetros, hoy, mañana o esta semana. Lo que ya pasó no sale.",
     h1: "Cerca de ti",
     intro: "Dinos dónde estás y te enseñamos lo que hay a pocos kilómetros: hoy, en dos días o esta semana. Lo que ya ha terminado no sale.",
     usarUbicacion: "📍 Usar mi ubicación",
     buscando: "Buscando dónde estás…",
     privacidad: "Tu ubicación solo se usa en este navegador: no se nos envía y se olvida al cerrar la pestaña.",
     oDesde: "O desde:",
+    eligeConcello: "Elige un concello",
     desdeAqui: "Tu ubicación",
     cambiar: "Cambiar",
     errorPermiso: "El navegador no nos deja ver tu ubicación. Mientras, puedes elegir un concello.",
@@ -313,11 +315,11 @@ const es = {
   },
 
   exposiciones: {
-    titulo: "Exposiciones y muestras en Val Miñor, Vigo y Pontevedra",
-    descripcion: "Exposiciones de pintura, fotografía y muestras abiertas ahora en Baiona, Nigrán, Gondomar, Vigo y Pontevedra, y las que abren pronto. Con horarios y mapa.",
+    titulo: "Exposiciones y muestras en la provincia de Pontevedra",
+    descripcion: "Exposiciones de pintura, fotografía y muestras abiertas ahora en Vigo, Pontevedra, Val Miñor, O Morrazo, O Salnés y toda la provincia, y las que abren pronto. Con horarios y mapa.",
     h1: "Exposiciones y muestras",
     intro:
-      "Lo que está abierto durante semanas o meses en Val Miñor, Vigo y Pontevedra: exposiciones, muestras y ferias largas. Para ir cuando te venga bien; las que cierran antes, primero.",
+      "Lo que está abierto durante semanas o meses en la provincia de Pontevedra: exposiciones, muestras y ferias largas. Para ir cuando te venga bien; las que cierran antes, primero.",
     abiertas: (n: number) => `Abiertas ahora (${n})`,
     ningunaAbierta: (c: string) => `Ahora mismo no hay ninguna abierta${c ? ` en ${c}` : ""}.`,
     abrenPronto: (n: number) => `Abren pronto (${n})`,
@@ -352,10 +354,10 @@ const es = {
 
   organizadores: {
     titulo: "Envía tu evento",
-    descripcion: "Manda el cartel de tus actividades y lo publicamos gratis en la agenda de Val Miñor, Vigo y Pontevedra.",
+    descripcion: "Manda el cartel de tus actividades y lo publicamos gratis en la agenda de la provincia de Pontevedra.",
     h1: "Envía tu evento",
     intro:
-      "altofalante es una agenda de eventos de Val Miñor, Vigo y Pontevedra hecha para dar voz a lo que se hace cerca de nosotros: cuentacuentos, conciertos, fiestas vecinales, actividades solidarias…",
+      "altofalante es una agenda de eventos de la provincia de Pontevedra hecha para dar voz a lo que se hace cerca de nosotros: cuentacuentos, conciertos, fiestas vecinales, actividades solidarias…",
     gratis: "Publicar es gratis.",
     como: "Cómo mandarnos el cartel",
     email: "✉️ Por email",
@@ -439,8 +441,8 @@ const es = {
 export type Textos = typeof es;
 
 const gl: Textos = {
-  lema: "Que facer no Val Miñor, Vigo e Pontevedra",
-  descripcion: "Axenda de eventos de Baiona, Nigrán, Gondomar, Vigo e Pontevedra: festas, cine, deporte, actividades infantís e máis, en mapa e calendario.",
+  lema: "Que facer na provincia de Pontevedra",
+  descripcion: "Axenda de eventos de Vigo, Pontevedra, Val Miñor, O Morrazo, O Salnés e toda a provincia: festas, cine, deporte, actividades infantís e máis, en mapa e calendario.",
 
   nav: {
     cerca: "Preto de ti",
@@ -462,7 +464,7 @@ const gl: Textos = {
     idioma: "Idioma",
   },
   pie: {
-    agenda: "Axenda do Val Miñor, Vigo e Pontevedra · Versión beta",
+    agenda: "Axenda da provincia de Pontevedra · Versión beta",
     organizas: "Organizas algo?",
     cartel: "Mándanos o cartel",
     widget: "A axenda na túa web",
@@ -471,7 +473,7 @@ const gl: Textos = {
   },
 
   inicio: {
-    intro: "Festas, cine, deporte, mercadiños e plans con nenos en Baiona, Nigrán, Gondomar, Vigo e Pontevedra. Todo nun sitio, en mapa e calendario.",
+    intro: "Festas, cine, deporte, mercadiños e plans con nenos en Vigo, Pontevedra, Val Miñor, O Morrazo, O Salnés e toda a provincia. Todo nun sitio, en mapa e calendario.",
     atajos: "Atallos",
     accesos: {
       cerca: { titulo: "Preto de ti", sub: "O que hai a poucos km, hoxe ou esta semana" },
@@ -572,6 +574,7 @@ const gl: Textos = {
     total: (n: number) => `${n} eventos →`,
     otros: "Fóra da nosa zona",
     otrosSub: "Plans soltos que engadimos porque nos parecen relevantes (por exemplo, de Nadal para o Apalpador).",
+    comarca: (c: string) => (c === "Vigo" || c === "Pontevedra" ? `Comarca de ${c}` : c),
   },
 
   concello: {
@@ -582,7 +585,7 @@ const gl: Textos = {
   },
 
   planes: {
-    zona: "Val Miñor, Vigo e Pontevedra",
+    zona: "toda a provincia de Pontevedra",
     finde: {
       titulo: (z: string) => `Que facer este fin de semana en ${z}`,
       descripcion: (z: string) =>
@@ -609,8 +612,8 @@ const gl: Textos = {
   },
 
   inscripciones: {
-    titulo: "Inscricións abertas no Val Miñor, Vigo e Pontevedra",
-    descripcion: "Campamentos, obradoiros, cursos, carreiras e excursións con inscrición aberta en Baiona, Nigrán, Gondomar, Vigo e Pontevedra. As que pechan antes, primeiro.",
+    titulo: "Inscricións abertas na provincia de Pontevedra",
+    descripcion: "Campamentos, obradoiros, cursos, carreiras e excursións con inscrición aberta en Vigo, Pontevedra, Val Miñor, O Morrazo, O Salnés e toda a provincia. As que pechan antes, primeiro.",
     h1: "Inscricións abertas",
     intro: "Campamentos, obradoiros, cursos, carreiras e excursións nos que hai que apuntarse antes. As que pechan antes, primeiro.",
     abiertas: (n: number) => `Abertas agora (${n})`,
@@ -631,13 +634,14 @@ const gl: Textos = {
 
   cerca: {
     titulo: "Plans preto de ti, hoxe e estes días",
-    descripcion: "Que facer preto de onde estás no Val Miñor, Vigo e Pontevedra: eventos a poucos quilómetros, hoxe, mañá ou esta semana. O que xa pasou non sae.",
+    descripcion: "Que facer preto de onde estás na provincia de Pontevedra: eventos a poucos quilómetros, hoxe, mañá ou esta semana. O que xa pasou non sae.",
     h1: "Preto de ti",
     intro: "Dinos onde estás e amosámosche o que hai a poucos quilómetros: hoxe, en dous días ou esta semana. O que xa rematou non sae.",
     usarUbicacion: "📍 Usar a miña localización",
     buscando: "Buscando onde estás…",
     privacidad: "A túa localización só se usa neste navegador: non se nos envía e esquécese ao pechar a lapela.",
     oDesde: "Ou dende:",
+    eligeConcello: "Escolle un concello",
     desdeAqui: "A túa localización",
     cambiar: "Cambiar",
     errorPermiso: "O navegador non nos deixa ver a túa localización. Mentres, podes escoller un concello.",
@@ -667,11 +671,11 @@ const gl: Textos = {
   },
 
   exposiciones: {
-    titulo: "Exposicións e mostras no Val Miñor, Vigo e Pontevedra",
-    descripcion: "Exposicións de pintura, fotografía e mostras abertas agora en Baiona, Nigrán, Gondomar, Vigo e Pontevedra, e as que abren pronto. Con horarios e mapa.",
+    titulo: "Exposicións e mostras na provincia de Pontevedra",
+    descripcion: "Exposicións de pintura, fotografía e mostras abertas agora en Vigo, Pontevedra, Val Miñor, O Morrazo, O Salnés e toda a provincia, e as que abren pronto. Con horarios e mapa.",
     h1: "Exposicións e mostras",
     intro:
-      "O que está aberto durante semanas ou meses no Val Miñor, Vigo e Pontevedra: exposicións, mostras e feiras longas. Para ir cando che veña ben; as que pechan antes, primeiro.",
+      "O que está aberto durante semanas ou meses na provincia de Pontevedra: exposicións, mostras e feiras longas. Para ir cando che veña ben; as que pechan antes, primeiro.",
     abiertas: (n: number) => `Abertas agora (${n})`,
     ningunaAbierta: (c: string) => `Agora mesmo non hai ningunha aberta${c ? ` en ${c}` : ""}.`,
     abrenPronto: (n: number) => `Abren pronto (${n})`,
@@ -706,10 +710,10 @@ const gl: Textos = {
 
   organizadores: {
     titulo: "Envía o teu evento",
-    descripcion: "Manda o cartel das vosas actividades e publicámolo de balde na axenda de Val Miñor, Vigo e Pontevedra.",
+    descripcion: "Manda o cartel das vosas actividades e publicámolo de balde na axenda da provincia de Pontevedra.",
     h1: "Envía o teu evento",
     intro:
-      "altofalante é unha axenda de eventos de Val Miñor, Vigo e Pontevedra feita para darlle voz ao que se fai preto de nós: contacontos, concertos, festas veciñais, actividades solidarias…",
+      "altofalante é unha axenda de eventos da provincia de Pontevedra feita para darlle voz ao que se fai preto de nós: contacontos, concertos, festas veciñais, actividades solidarias…",
     gratis: "Publicar é de balde.",
     como: "Como mandarnos o cartel",
     email: "✉️ Por correo",

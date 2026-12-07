@@ -184,7 +184,7 @@ export const LugaresSchema = z.strictObject({
   _nota: z.string().optional(),
   concellos: z.record(
     z.string(),
-    z.strictObject({ lat: LugarSchema.shape.lat, lng: LugarSchema.shape.lng, parroquias: z.array(z.string()) }),
+    z.strictObject({ lat: LugarSchema.shape.lat, lng: LugarSchema.shape.lng, comarca: z.string().optional(), parroquias: z.array(z.string()) }),
   ),
   lugares: z.array(
     z.strictObject({ ...LugarSchema.shape, concello: z.string().min(1), parroquia: z.string().optional() }),
