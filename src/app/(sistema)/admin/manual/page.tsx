@@ -52,6 +52,7 @@ async function Contenido() {
           ["realce", "Destacar y promocionar"],
           ["estadisticas", "Estadísticas"],
           ["instagram", "Instagram"],
+          ["contactos", "Contactos"],
           ["web", "La web"],
         ].map(([id, t]) => (
           <a key={id} href={`#${id}`} className="text-[var(--mar)] underline">
@@ -68,6 +69,7 @@ async function Contenido() {
             ["📊 Estadísticas", "Cuánto se ve y se usa cada evento, concello y categoría. Sin cookies ni datos personales."],
             ["📸 Instagram", "El carrusel y el texto del «Plan de finde» o de la semana, listos para subir a @hola.altofalante."],
             ["📍 Lugares", "Los sitios habituales con su mapa, agrupados por concello. Busca por nombre, concello o parroquia; filtra por concello (con cuántos tiene cada uno), «Aproximados» (los que hay que situar mejor) o «Sin eventos publicados» (candidatos a borrar o unificar). Si corriges uno, se corrige en todos los eventos que lo usan. También avisa de nombres repetidos."],
+            ["🤝 Contactos", "Salas, teatros, concellos, asociaciones y comercios: cómo contactarles, si su programación se puede leer, qué hablamos con cada uno y en qué punto está el negocio. Ver «Contactos» más abajo."],
             ["🗂️ Cobertura", "Qué canal funciona: cuántos eventos llegan por canal, fuente, concello y semana (también los descartados)."],
           ]}
         />
@@ -193,6 +195,19 @@ async function Contenido() {
             ["Qué entra", "Hasta 18 planes (Instagram admite 20 imágenes: portada, planes y cierre). Si hay más, primero los promocionados y los destacados. Mucha gente no pasa de las primeras diapositivas: si sale muy largo, quita los menos interesantes. «Quitar» saca uno y entra el siguiente."],
             ["Cartel o ilustración", "Sale el mismo cartel que en la web (los importadores nunca traen imágenes: si hay cartel, lo mandó el organizador o lo pusiste tú). Sin cartel, la ilustración de su categoría."],
             ["Publicar", "En el iPhone, «Guardar en Fotos o compartir» copia el texto y abre el menú: elige «Guardar N imágenes» (van a Fotos, en orden) o Instagram directamente. En el ordenador, «Descargar». Al cambiar a gallego cambian las imágenes y el texto."],
+          ]}
+        />
+      </Seccion>
+
+      <Seccion id="contactos" titulo="Contactos">
+        <Lista
+          items={[
+            ["Para qué", "Es la libreta de relaciones: a quién escribimos, quién contestó, quién manda eventos y quién podría pagar (promocionado, widget, informe). Privado: solo se ve con sesión, se guarda en la base de datos y nunca va a la web ni a GitHub."],
+            ["Lista", "Arriba, el embudo: cuántos hay sin contactar, con correo preparado, contactados, que respondieron, que colaboran y descartados (clic en uno para filtrar). Debajo, avisos: «próximo paso para hoy o atrasado» y «sin respuesta hace 10 días o más» (toca insistir por otro canal: Instagram o teléfono). Filtros por tipo, concello, negocio, prioridad, etiqueta y seguimiento («Programación importable»: los que tienen API o calendario). Los filtros se recuerdan al volver de una ficha. Los iconos abren correo, teléfono, Instagram, web y programación."],
+            ["Ficha", "Datos de contacto, su programación («¿Podemos leerla?» y la fuente de data/fuentes.json si ya se importa), su lugar habitual y su página de organizador (con enlace a su informe de visitas), estado, prioridad, negocio (posible cliente, propuesta hecha, cliente, no interesa), importe al mes, qué les ofrecemos, próximo paso con fecha, etiquetas de campaña y notas. Instagram admite el usuario o el enlace."],
+            ["Historial", "«Anotar» guarda qué pasó (fecha, canal y texto) y puede cambiar el estado y el próximo paso. La primera nota pasa a «Contactado» a quien estaba sin contactar o con el correo preparado. Las notas se quitan con ✕."],
+            ["CSV", "«⬇️ CSV» descarga todos los contactos para Excel o Sheets, con el historial en una columna."],
+            ["Cargar listados", "Los listados de trabajo en CSV (los de privado/) se cargan con npm run importar-contactos -- fichero.csv --etiqueta campaña. Si el contacto ya existe (mismo nombre y concello) solo se rellena lo que falta y el estado nunca retrocede, así que se puede repetir sin miedo. Con --enviados correos.txt se apunta el envío a esos correos."],
           ]}
         />
       </Seccion>

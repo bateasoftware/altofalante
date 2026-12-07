@@ -2,6 +2,7 @@
 // Usa la API REST (PostgREST) con la clave de servicio: solo en el servidor o en scripts, nunca en el cliente.
 import { randomUUID } from "node:crypto";
 import { primerInicio } from "../fechas";
+import { EntidadSchema, type Entidad } from "../entidades";
 import { claveLugar, type LugarConocido } from "../lugares";
 import { EventoSchema, type Evento, type EventoBorrador } from "../tipos";
 import { limpiarSlug, slugLibre } from "./local";
@@ -248,6 +249,26 @@ export function almacenSupabase({ url, clave }: { url: string; clave: string }):
 
     async borrarLugar(nombre, concello) {
       await rest(`lugares?clave=${eq(claveLugar(nombre, concello))}`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+    },
+
+    async entidades() {
+      const filas = await rest<{ datos: unknown }[]>("entidades?select=datos&limit=10000");
+      return filas.flatMap(({ datos }): Entidad[] => {
+        const e = EntidadSchema.safeParse(datos);
+        return e.success ? [e.data] : [];
+      });
+    },
+
+    async guardarEntidad(e) {
+      await rest("entidades", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({ id: e.id, datos: e, actualizado: new Date().toISOString() }),
+      });
+    },
+
+    async borrarEntidad(id) {
+      await rest(`entidades?id=${eq(id)}`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
     },
 
     async cobertura() {

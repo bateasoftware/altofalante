@@ -55,3 +55,10 @@ CREATE TABLE IF NOT EXISTS lugares (
   aprox       INTEGER NOT NULL DEFAULT 0,
   actualizado TEXT NOT NULL
 );
+
+-- Contactos del panel (/admin/contactos): salas, concellos, asociaciones… con su seguimiento. La ficha entera va en datos (JSON).
+CREATE TABLE IF NOT EXISTS entidades (
+  id          TEXT PRIMARY KEY,
+  datos       TEXT NOT NULL,
+  actualizado TEXT NOT NULL
+);

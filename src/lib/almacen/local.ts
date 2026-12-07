@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { primerInicio } from "../fechas";
+import { EntidadSchema, type Entidad } from "../entidades";
 import { claveLugar, type LugarConocido, type TablaLugares } from "../lugares";
 import type { Evento, EventoBorrador } from "../tipos";
 import { sinCamposInternos } from "../validacion";
@@ -61,6 +62,20 @@ export function almacenLocal(raiz = process.cwd()): Almacen {
     const t = tablaLugares();
     const ordenados = [...lugares].sort((a, b) => a.concello.localeCompare(b.concello) || a.nombre.localeCompare(b.nombre));
     fs.writeFileSync(/*turbopackIgnore: true*/ LUGARES, JSON.stringify({ ...t, lugares: ordenados }, null, 2) + "\n");
+  };
+
+  // Contactos del panel: en privado/ (fuera de git), nunca en data/
+  const ENTIDADES = path.join(raiz, "privado", "contactos.json");
+  const leerEntidades = (): Entidad[] =>
+    fs.existsSync(/*turbopackIgnore: true*/ ENTIDADES)
+      ? (leerJSON(ENTIDADES) as unknown[]).flatMap((x) => {
+          const e = EntidadSchema.safeParse(x);
+          return e.success ? [e.data] : [];
+        })
+      : [];
+  const escribirEntidades = (lista: Entidad[]) => {
+    fs.mkdirSync(/*turbopackIgnore: true*/ path.dirname(ENTIDADES), { recursive: true });
+    fs.writeFileSync(/*turbopackIgnore: true*/ ENTIDADES, JSON.stringify(lista, null, 2) + "\n");
   };
 
   const leerJSON = (f: string) => JSON.parse(fs.readFileSync(/*turbopackIgnore: true*/ f, "utf8"));
@@ -291,6 +306,18 @@ export function almacenLocal(raiz = process.cwd()): Almacen {
     async olvidarContacto(idOSlug) {
       fs.rmSync(/*turbopackIgnore: true*/ path.join(PRIVADO, `${idOSlug}.json`), { force: true });
       fs.rmSync(/*turbopackIgnore: true*/ path.join(PRIVADO, `publicado-${idOSlug}.json`), { force: true });
+    },
+
+    async entidades() {
+      return leerEntidades();
+    },
+
+    async guardarEntidad(e) {
+      escribirEntidades([...leerEntidades().filter((x) => x.id !== e.id), e]);
+    },
+
+    async borrarEntidad(id) {
+      escribirEntidades(leerEntidades().filter((x) => x.id !== id));
     },
 
     async lugares() {

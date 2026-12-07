@@ -2,6 +2,7 @@
 // Dos implementaciones con la misma interfaz:
 //  - local: ficheros en data/pendientes y data/eventos (scripts y desarrollo; git como CMS)
 //  - supabase: tablas y Storage (lo que usa Vercel, donde no se puede escribir en disco)
+import type { Entidad } from "../entidades";
 import type { LugarConocido } from "../lugares";
 import type { Canal, Evento, EventoBorrador } from "../tipos";
 
@@ -88,4 +89,9 @@ export interface Almacen {
   /** Crea o actualiza un lugar. Si cambia su nombre o concello, `anterior` es el que había (se sustituye). */
   guardarLugar(lugar: LugarConocido, anterior?: { nombre: string; concello: string }): Promise<void>;
   borrarLugar(nombre: string, concello: string): Promise<void>;
+  /** Contactos del panel (/admin/contactos): salas, concellos, asociaciones… Privados */
+  entidades(): Promise<Entidad[]>;
+  /** Crea o actualiza (por id) */
+  guardarEntidad(entidad: Entidad): Promise<void>;
+  borrarEntidad(id: string): Promise<void>;
 }

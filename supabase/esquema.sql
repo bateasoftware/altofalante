@@ -98,3 +98,11 @@ create table if not exists lugares (
   actualizado timestamptz not null default now()
 );
 alter table lugares enable row level security;
+
+-- Contactos del panel (/admin/contactos): salas, concellos, asociaciones… con su seguimiento. La ficha entera va en datos.
+create table if not exists entidades (
+  id          text primary key,
+  datos       jsonb not null,
+  actualizado timestamptz not null default now()
+);
+alter table entidades enable row level security;

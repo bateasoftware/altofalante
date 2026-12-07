@@ -5,6 +5,7 @@
 import { randomUUID } from "node:crypto";
 import type { Client, InArgs, InStatement, Row } from "@libsql/client";
 import { primerInicio } from "../fechas";
+import { EntidadSchema, type Entidad } from "../entidades";
 import { claveLugar, type LugarConocido } from "../lugares";
 import { EventoSchema, type Evento, type EventoBorrador } from "../tipos";
 import { limpiarSlug, slugLibre } from "./local";
@@ -51,6 +52,11 @@ CREATE TABLE IF NOT EXISTS lugares (
   lat         REAL NOT NULL,
   lng         REAL NOT NULL,
   aprox       INTEGER NOT NULL DEFAULT 0,
+  actualizado TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS entidades (
+  id          TEXT PRIMARY KEY,
+  datos       TEXT NOT NULL,
   actualizado TEXT NOT NULL
 );
 `;
@@ -338,6 +344,25 @@ export function almacenTurso({ cliente, subirCartel }: { cliente: () => Promise<
 
     async borrarLugar(nombre, concello) {
       await (await db()).execute({ sql: "DELETE FROM lugares WHERE clave = ?", args: [claveLugar(nombre, concello)] });
+    },
+
+    async entidades() {
+      const filas = (await (await db()).execute("SELECT datos FROM entidades")).rows;
+      return filas.flatMap((r): Entidad[] => {
+        const e = EntidadSchema.safeParse(JSON.parse(String(r.datos)));
+        return e.success ? [e.data] : [];
+      });
+    },
+
+    async guardarEntidad(e) {
+      await (await db()).execute({
+        sql: "INSERT INTO entidades (id, datos, actualizado) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET datos = excluded.datos, actualizado = excluded.actualizado",
+        args: [e.id, JSON.stringify(e), ahora()],
+      });
+    },
+
+    async borrarEntidad(id) {
+      await (await db()).execute({ sql: "DELETE FROM entidades WHERE id = ?", args: [id] });
     },
 
     async cartel(id) {
