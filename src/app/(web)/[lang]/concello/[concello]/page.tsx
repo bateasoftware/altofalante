@@ -9,6 +9,9 @@ import lugares from "../../../../../../data/lugares.json";
 import Atajos from "@/components/Atajos";
 import Explorador from "@/components/Explorador";
 import ExploradorAlDia from "@/components/ExploradorAlDia";
+import { FraseConcello, PreguntasConcello } from "@/components/ResumenConcello";
+import { concellosCercanos } from "@/lib/zona";
+import { slugConcello } from "@/lib/slug";
 
 export async function generateStaticParams() {
   const lista = await concellos();
@@ -32,10 +35,16 @@ export default async function PaginaConcello({ params }: PageProps<"/[lang]/conc
   const t = TEXTOS[lang].concello;
   const acc = TEXTOS[lang].inicio.accesos;
   const eventos = (await todosLosEventos()).filter((e) => e.concello === c.nombre);
+  // Solo los que tienen página (algún evento publicado), para no enlazar a un 404
+  const conPagina = new Set((await concellos()).map((x) => x.slug));
+  const cercanos = concellosCercanos(c.nombre, 12).filter((x) => conPagina.has(slugConcello(x.nombre))).slice(0, 6);
   return (
     <>
       <Link href={ruta(lang, "/concellos")} className="text-sm text-[var(--gris)] hover:underline">{t.volver}</Link>
-      <h1 className="mt-2 mb-5 font-display text-3xl sm:text-4xl">{t.h1(c.nombre)}</h1>
+      <h1 className="mt-2 mb-2 font-display text-3xl sm:text-4xl">{t.h1(c.nombre)}</h1>
+      <Suspense fallback={<div className="mb-5 h-6" aria-hidden />}>
+        <FraseConcello lang={lang} concello={c} eventos={eventos} />
+      </Suspense>
       <div className="mb-8">
         <Atajos
           etiqueta={TEXTOS[lang].inicio.atajos}
@@ -51,6 +60,23 @@ export default async function PaginaConcello({ params }: PageProps<"/[lang]/conc
       <Suspense fallback={<Explorador eventos={eventos} concelloFijo={c.nombre} />}>
         <ExploradorAlDia eventos={eventos} concelloFijo={c.nombre} />
       </Suspense>
+      <Suspense fallback={null}>
+        <PreguntasConcello lang={lang} concello={c} eventos={eventos} />
+      </Suspense>
+      {cercanos.length > 0 && (
+        <nav className="mt-8 text-sm" aria-label={t.cercanos}>
+          <p className="mb-2 font-medium">{t.cercanos}</p>
+          <ul className="flex flex-wrap gap-2">
+            {cercanos.map((x) => (
+              <li key={x.nombre}>
+                <Link href={ruta(lang, `/concello/${slugConcello(x.nombre)}`)} className="inline-block rounded-full border border-[var(--linea)] bg-white px-3 py-1.5 hover:border-[var(--tinta)]">
+                  {x.nombre} <span className="text-xs text-[var(--gris)]">{x.km} km</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </>
   );
 }

@@ -106,6 +106,7 @@ export function fraseInforme(titulo: string, t: Totales): string {
     t.calendario && gente(t.calendario, "lo añadió a su calendario", "lo añadieron a su calendario"),
     t.inscripcion && gente(t.inscripcion, "fue a inscribirse", "fueron a inscribirse"),
     t.compartir && gente(t.compartir, "lo compartió", "lo compartieron"),
+    t.guardar && gente(t.guardar, "lo guardó en sus planes", "lo guardaron en sus planes"),
   ].filter(Boolean) as string[];
   const cifras = partes.join(" y tuvo ");
   return `Tu evento «${titulo}» ${cifras}${acciones.length ? `; ${acciones.join(", ")}` : ""}.`;

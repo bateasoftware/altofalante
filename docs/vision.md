@@ -49,6 +49,7 @@ Sin vender activamente. Todo en autoservicio:
 - Los datos de contacto que vengan en el cartel (inscripciones) se muestran en la ficha.
 - Año ausente en el cartel: se deduce de la fecha de recepción del mensaje (nombre del archivo de WhatsApp).
 - Eventos recurrentes ("XVI edición", "un año más") se marcan con `recurrente` para tener la página del año siguiente posicionada antes.
+- Competencia: análisis de Radar Cultural (agregador automático de toda España) en `docs/competencia.md`. Nos diferencian la provincia entera, los carteles que nos mandan y la revisión humana.
 
 ## Aspectos legales que hay que tener presentes
 

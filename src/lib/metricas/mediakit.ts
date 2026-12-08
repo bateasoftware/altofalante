@@ -27,7 +27,7 @@ export async function cifrasMediaKit() {
     hoy,
     vistas: t.vista,
     apariciones: t.impresion,
-    acciones: t["como-llegar"] + t.calendario + t.inscripcion + t.compartir,
+    acciones: t["como-llegar"] + t.calendario + t.inscripcion + t.compartir + t.guardar,
     comoLlegar: t["como-llegar"],
     eventos: (await todosLosEventos()).length,
     organizadores: (await organizadores()).length,

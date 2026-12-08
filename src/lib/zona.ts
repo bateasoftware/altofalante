@@ -23,3 +23,19 @@ export const comarcaDe = (concello: string | undefined) => (concello ? (COMARCA_
 export function porComarca<T>(lista: T[], concello: (x: T) => string): { comarca: string; items: T[] }[] {
   return COMARCAS.map((comarca) => ({ comarca: comarca as string, items: lista.filter((x) => comarcaDe(concello(x)) === comarca) })).filter((g) => g.items.length);
 }
+
+/** Los concellos de la zona más cercanos a uno (por la distancia entre sus centros), del más cercano al más lejano */
+export function concellosCercanos(concello: string, n = 6): { nombre: string; km: number }[] {
+  const todos = lugares.concellos as Record<string, { lat: number; lng: number }>;
+  const propio = Object.entries(todos).find(([nombre]) => slugConcello(nombre) === slugConcello(concello))?.[1];
+  if (!propio) return [];
+  const km = (p: { lat: number; lng: number }) => {
+    const x = (p.lng - propio.lng) * Math.cos((((p.lat + propio.lat) / 2) * Math.PI) / 180);
+    return Math.hypot(x, p.lat - propio.lat) * 111.2;
+  };
+  return Object.entries(todos)
+    .filter(([nombre]) => slugConcello(nombre) !== slugConcello(concello))
+    .map(([nombre, c]) => ({ nombre, km: Math.round(km(c)) }))
+    .sort((a, b) => a.km - b.km)
+    .slice(0, n);
+}

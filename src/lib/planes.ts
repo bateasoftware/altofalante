@@ -1,10 +1,13 @@
 // Selección de eventos para las páginas «Qué hacer este fin de semana en X» y «Planes con niños en X».
 // Reciben «hoy» por parámetro (en el servidor, en cada petición), nunca lo calculan.
-import { dia, primerInicio, rangoFinde, ultimoFin } from "./fechas";
+import { dia, primerInicio, rangoFinde, sumarDias, ultimoFin } from "./fechas";
 import { colocarLarga, esLargaDuracion, NOMBRE_MOMENTO } from "./larga-duracion";
 import { ordenDelDia } from "./realce";
 import { cierraEntre } from "./inscripcion";
 import type { Evento } from "./tipos";
+
+/** ¿Es gratis? Solo si el cartel lo dice (precio «gratis», «gratuito», «entrada libre», «de balde»…) */
+export const esGratis = (e: Pick<Evento, "precio">) => /gratu[ií]t|gratis|\blibre\b|de balde|^\s*0\s*(€|euros?)?\s*$/i.test(e.precio ?? "");
 
 /** `inscripcion`: está ese día porque acaba la inscripción (el evento es más adelante) */
 export type EventoDia = { e: Evento; etiqueta?: string; inscripcion?: boolean };
@@ -62,4 +65,34 @@ export function planesNinos(eventos: Evento[], hoy: string): GrupoDia[] {
       .map((e) => ({ e, d: dia(primerInicio(e)) < hoy ? hoy : dia(primerInicio(e)) })),
     hoy,
   );
+}
+
+/** Cifras de la semana de un concello (o de toda la zona) para la frase de arriba y las preguntas frecuentes de su página */
+export type ResumenSemana = {
+  /** Planes distintos de hoy a dentro de 6 días */
+  semana: number;
+  hoy: Evento[];
+  finde: number;
+  ninos: number;
+  gratis: number;
+  /** Si hoy no hay nada: lo siguiente que viene (sin contar exposiciones largas) */
+  proximo?: Evento;
+};
+
+const unicos = (dias: GrupoDia[]) => [...new Map(dias.flatMap((g) => g.eventos.map((x) => [x.e.slug, x.e] as const))).values()];
+
+export function resumenSemana(eventos: Evento[], hoy: string): ResumenSemana {
+  const semana = unicos(planesEntre(eventos, hoy, hoy, sumarDias(hoy, 6)));
+  const deHoy = unicos(planesEntre(eventos, hoy, hoy, hoy)).filter((e) => !esLargaDuracion(e) || dia(primerInicio(e)) === hoy);
+  const proximo = deHoy.length
+    ? undefined
+    : eventos.filter((e) => !esLargaDuracion(e) && dia(primerInicio(e)) > hoy).sort((a, b) => primerInicio(a).localeCompare(primerInicio(b)))[0];
+  return {
+    semana: semana.length,
+    hoy: deHoy,
+    finde: unicos(planesFinde(eventos, hoy).dias).length,
+    ninos: semana.filter(esParaNinos).length,
+    gratis: semana.filter(esGratis).length,
+    proximo,
+  };
 }

@@ -91,6 +91,7 @@ const es = {
     concellos: "Concellos",
     inscripciones: "Inscripciones",
     apalpador: "Apalpador",
+    guardados: "Mis planes",
     menu: "Más secciones",
     tema: "Apariencia",
     temas: { sistema: "Automático", claro: "Claro", oscuro: "Oscuro" },
@@ -156,6 +157,27 @@ const es = {
     inscripcionesAyuda: (f: string) => `Campamentos, talleres, carreras… en los que hay que apuntarse antes. La primera cierra ${f}.`,
     todasInscripciones: "Todas las inscripciones, también las que abren pronto →",
     categoriaVacia: "No hay eventos de esta categoría con los filtros actuales",
+  },
+
+  // «Guardar planes»: solo en este navegador (src/lib/guardados.ts)
+  guardados: {
+    titulo: "Mis planes guardados",
+    descripcion: "Los planes que has guardado en este navegador, con fecha y lugar, para no perderte ninguno.",
+    guardar: "♡ Guardar",
+    guardado: "♥ Guardado",
+    aria: (t: string) => `Guardar «${t}» en mis planes`,
+    ariaQuitar: (t: string) => `Quitar «${t}» de mis planes`,
+    intro: "Se guardan solo en este navegador, sin cuentas ni registros: nadie más los ve. Si borras los datos del navegador, se pierden.",
+    vacio: "Aún no has guardado ningún plan. Toca el ♡ de una tarjeta o de la ficha de un evento y lo tendrás aquí.",
+    verAgenda: "Ver la agenda →",
+    cargando: "Cargando tus planes…",
+    error: "No se han podido cargar tus planes. Prueba otra vez en un momento.",
+    proximos: (n: number) => `Próximos (${n})`,
+    pasados: (n: number) => `Ya pasaron (${n})`,
+    quitarPasados: "Quitar los que ya pasaron",
+    calendarioTodos: "📅 Añadir los próximos a mi calendario",
+    noDisponibles: (n: number) => `${n} ${plural(n, "plan guardado ya no está", "planes guardados ya no están")} en la agenda.`,
+    quitarNoDisponibles: (n: number): string => (n === 1 ? "Quitarlo" : "Quitarlos"),
   },
 
   tarjeta: {
@@ -225,6 +247,38 @@ const es = {
     h1: (c: string) => `Qué hacer en ${c}`,
     titulo: (c: string) => `Qué hacer en ${c}: agenda de eventos`,
     descripcion: (c: string) => `Fiestas, cine, deporte, mercadillos y actividades infantiles en ${c}. Agenda actualizada con mapa y calendario.`,
+    // Frase de arriba y preguntas frecuentes (con las cifras del día, calculadas en el servidor)
+    resumen: (c: string, fecha: string, r: { semana: number; hoy: number; finde: number; ninos: number; gratis: number }) => {
+      if (!r.semana) return `${fecha}: esta semana aún no hay planes publicados en ${c}.`;
+      const partes = [
+        r.hoy && `${r.hoy} hoy`,
+        r.finde && `${r.finde} el fin de semana`,
+        r.ninos && `${r.ninos} para ir con niños`,
+        r.gratis && `${r.gratis} gratis`,
+      ].filter(Boolean) as string[];
+      const lista = partes.length > 1 ? `${partes.slice(0, -1).join(", ")} y ${partes.at(-1)}` : partes[0];
+      return `${fecha}: ${r.semana} ${plural(r.semana, "plan", "planes")} esta semana en ${c}${lista ? ` (${lista})` : ""}.`;
+    },
+    faq: {
+      titulo: (c: string) => `Preguntas frecuentes sobre ${c}`,
+      hoyP: (c: string) => `¿Qué hacer hoy en ${c}?`,
+      hoyR: (c: string, titulos: string[], n: number) =>
+        n ? `Hoy hay ${n} ${plural(n, "plan", "planes")} en ${c}: ${titulos.join("; ")}${n > titulos.length ? "…" : "."}` : `Hoy no hay planes publicados en ${c}.`,
+      proximo: (titulo: string, fecha: string) => ` Lo próximo: ${titulo}, el ${fecha}.`,
+      findeP: (c: string) => `¿Qué hacer este fin de semana en ${c}?`,
+      findeR: (c: string, n: number) =>
+        n ? `Este fin de semana hay ${n} ${plural(n, "plan", "planes")} en ${c}, de viernes a domingo.` : `Aún no hay planes publicados para este fin de semana en ${c}.`,
+      ninosP: (c: string) => `¿Hay planes con niños en ${c}?`,
+      ninosR: (c: string, n: number) =>
+        n ? `Sí: esta semana hay ${n} ${plural(n, "plan pensado", "planes pensados")} para ir con niños en ${c}.` : `Esta semana no hay planes infantiles publicados en ${c}; mira también los de los concellos cercanos.`,
+      gratisP: (c: string) => `¿Hay planes gratis en ${c}?`,
+      gratisR: (c: string, n: number) =>
+        n ? `Sí: esta semana hay ${n} ${plural(n, "plan gratis", "planes gratis")} en ${c} (con entrada libre o gratuita según el cartel).` : `Esta semana no hay planes gratis publicados en ${c}. Solo marcamos como gratis lo que dice el cartel.`,
+      enviarP: (c: string) => `¿Cómo publico un evento en ${c}?`,
+      enviarR: "Mándanos el cartel por el formulario de la web, por correo o por WhatsApp. Es gratis: una persona lo revisa y lo publica.",
+      ver: "Ver →",
+    },
+    cercanos: "Concellos cercanos",
   },
 
   // Páginas pensadas para el buscador: «qué hacer este fin de semana» y «planes con niños», por zona y por concello
@@ -450,6 +504,7 @@ const gl: Textos = {
     concellos: "Concellos",
     inscripciones: "Inscricións",
     apalpador: "Apalpador",
+    guardados: "Os meus plans",
     menu: "Máis seccións",
     tema: "Aparencia",
     temas: { sistema: "Automático", claro: "Claro", oscuro: "Escuro" },
@@ -513,6 +568,26 @@ const gl: Textos = {
     inscripcionesAyuda: (f: string) => `Campamentos, obradoiros, carreiras… nos que hai que apuntarse antes. A primeira pecha ${f}.`,
     todasInscripciones: "Todas as inscricións, tamén as que abren pronto →",
     categoriaVacia: "Non hai eventos desta categoría cos filtros actuais",
+  },
+
+  guardados: {
+    titulo: "Os meus plans gardados",
+    descripcion: "Os plans que gardaches neste navegador, con data e lugar, para non perder ningún.",
+    guardar: "♡ Gardar",
+    guardado: "♥ Gardado",
+    aria: (t: string) => `Gardar «${t}» nos meus plans`,
+    ariaQuitar: (t: string) => `Quitar «${t}» dos meus plans`,
+    intro: "Gárdanse só neste navegador, sen contas nin rexistros: ninguén máis os ve. Se borras os datos do navegador, pérdense.",
+    vacio: "Aínda non gardaches ningún plan. Toca o ♡ dunha tarxeta ou da ficha dun evento e teralo aquí.",
+    verAgenda: "Ver a axenda →",
+    cargando: "Cargando os teus plans…",
+    error: "Non se puideron cargar os teus plans. Proba outra vez nun momento.",
+    proximos: (n: number) => `Próximos (${n})`,
+    pasados: (n: number) => `Xa pasaron (${n})`,
+    quitarPasados: "Quitar os que xa pasaron",
+    calendarioTodos: "📅 Engadir os próximos ao meu calendario",
+    noDisponibles: (n: number) => `${n} ${plural(n, "plan gardado xa non está", "plans gardados xa non están")} na axenda.`,
+    quitarNoDisponibles: (n: number) => (n === 1 ? "Quitalo" : "Quitalos"),
   },
 
   tarjeta: {
@@ -582,6 +657,37 @@ const gl: Textos = {
     h1: (c: string) => `Que facer en ${c}`,
     titulo: (c: string) => `Que facer en ${c}: axenda de eventos`,
     descripcion: (c: string) => `Festas, cine, deporte, mercadiños e actividades infantís en ${c}. Axenda actualizada con mapa e calendario.`,
+    resumen: (c: string, fecha: string, r: { semana: number; hoy: number; finde: number; ninos: number; gratis: number }) => {
+      if (!r.semana) return `${fecha}: esta semana aínda non hai plans publicados en ${c}.`;
+      const partes = [
+        r.hoy && `${r.hoy} hoxe`,
+        r.finde && `${r.finde} na fin de semana`,
+        r.ninos && `${r.ninos} para ir con nenos`,
+        r.gratis && `${r.gratis} de balde`,
+      ].filter(Boolean) as string[];
+      const lista = partes.length > 1 ? `${partes.slice(0, -1).join(", ")} e ${partes.at(-1)}` : partes[0];
+      return `${fecha}: ${r.semana} ${plural(r.semana, "plan", "plans")} esta semana en ${c}${lista ? ` (${lista})` : ""}.`;
+    },
+    faq: {
+      titulo: (c: string) => `Preguntas frecuentes sobre ${c}`,
+      hoyP: (c: string) => `Que facer hoxe en ${c}?`,
+      hoyR: (c: string, titulos: string[], n: number) =>
+        n ? `Hoxe hai ${n} ${plural(n, "plan", "plans")} en ${c}: ${titulos.join("; ")}${n > titulos.length ? "…" : "."}` : `Hoxe non hai plans publicados en ${c}.`,
+      proximo: (titulo: string, fecha: string) => ` O próximo: ${titulo}, o ${fecha}.`,
+      findeP: (c: string) => `Que facer esta fin de semana en ${c}?`,
+      findeR: (c: string, n: number) =>
+        n ? `Esta fin de semana hai ${n} ${plural(n, "plan", "plans")} en ${c}, de venres a domingo.` : `Aínda non hai plans publicados para esta fin de semana en ${c}.`,
+      ninosP: (c: string) => `Hai plans con nenos en ${c}?`,
+      ninosR: (c: string, n: number) =>
+        n ? `Si: esta semana hai ${n} ${plural(n, "plan pensado", "plans pensados")} para ir con nenos en ${c}.` : `Esta semana non hai plans infantís publicados en ${c}; mira tamén os dos concellos próximos.`,
+      gratisP: (c: string) => `Hai plans de balde en ${c}?`,
+      gratisR: (c: string, n: number) =>
+        n ? `Si: esta semana hai ${n} ${plural(n, "plan de balde", "plans de balde")} en ${c} (con entrada libre ou gratuíta segundo o cartel).` : `Esta semana non hai plans de balde publicados en ${c}. Só marcamos de balde o que di o cartel.`,
+      enviarP: (c: string) => `Como publico un evento en ${c}?`,
+      enviarR: "Mándanos o cartel polo formulario da web, por correo ou por WhatsApp. É de balde: unha persoa revísao e publícao.",
+      ver: "Ver →",
+    },
+    cercanos: "Concellos próximos",
   },
 
   planes: {

@@ -3,7 +3,7 @@
 import { capitalizar, fechaLarga, hora, primerInicio, rangoFinde, sumarDias, ultimoFin } from "./fechas";
 import { tituloEn } from "./i18n/contenido";
 import type { Idioma } from "./i18n/idiomas";
-import { esParaNinos, planesEntre } from "./planes";
+import { esGratis, esParaNinos, planesEntre } from "./planes";
 import { slugConcello } from "./slug";
 import { estadoInscripcion } from "./inscripcion";
 import { realce } from "./realce";
@@ -34,8 +34,8 @@ export function leerFiltro(v: string): Filtro {
   return /^c:[a-z0-9-]{1,60}$/.test(v) ? (v as Filtro) : "";
 }
 
-/** ¿Es gratis? Solo si el cartel lo dice (precio «gratis», «gratuito», «entrada libre», «de balde»…) */
-export const esGratis = (e: Pick<Evento, "precio">) => /gratu[ií]t|gratis|\blibre\b|de balde|^\s*0\s*(€|euros?)?\s*$/i.test(e.precio ?? "");
+/** ¿Es gratis? Vive en planes.ts (lo usan también las páginas de concello) */
+export { esGratis };
 
 export function pasaFiltro(e: Evento, f: Filtro): boolean {
   if (!f) return true;

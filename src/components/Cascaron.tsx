@@ -23,6 +23,7 @@ export default function Cascaron({ lang, conSelector = false, children }: { lang
     { href: ruta(lang, "/concellos"), nombre: t.nav.concellos, icono: "📍" },
     { href: ruta(lang, "/inscripciones"), nombre: t.nav.inscripciones, icono: "✍️" },
     { href: ruta(lang, "/apalpador"), nombre: t.nav.apalpador, icono: "🌰" },
+    { href: ruta(lang, "/guardados"), nombre: t.nav.guardados, icono: "♥" },
   ];
   return (
     <IdiomaProvider lang={lang}>

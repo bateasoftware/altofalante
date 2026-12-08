@@ -4,7 +4,7 @@ import { slugConcello } from "../slug";
 import type { Evento } from "../tipos";
 
 /** Qué se cuenta */
-export const TIPOS = ["vista", "clic", "impresion", "como-llegar", "calendario", "inscripcion", "compartir", "imagen"] as const;
+export const TIPOS = ["vista", "clic", "impresion", "como-llegar", "calendario", "inscripcion", "compartir", "imagen", "guardar"] as const;
 export type TipoMetrica = (typeof TIPOS)[number];
 
 export const NOMBRE_TIPO: Record<TipoMetrica, string> = {
@@ -16,6 +16,7 @@ export const NOMBRE_TIPO: Record<TipoMetrica, string> = {
   inscripcion: "Fueron a inscribirse",
   compartir: "Compartieron",
   imagen: "Bajaron la imagen para historias",
+  guardar: "Lo guardaron",
 };
 
 /**

@@ -187,11 +187,23 @@ function plegar(linea: string): string {
 
 /** Fichero .ics (RFC 5545) con las horas en Europe/Madrid */
 export function generarICS(e: Evento, url: string): string {
+  return generarICSVarios([{ e, url }]);
+}
+
+/** Un .ics con varios eventos (los planes guardados de /guardados) */
+export function generarICSVarios(lista: { e: Evento; url: string }[]): string {
+  const lineas = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//altofalante//ES", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", ...VTIMEZONE_MADRID];
+  for (const { e, url } of lista) lineas.push(...veventos(e, url));
+  lineas.push("END:VCALENDAR");
+  return lineas.map(plegar).join("\r\n") + "\r\n";
+}
+
+function veventos(e: Evento, url: string): string[] {
   const fmt = (iso: string) => iso.replace(/[-:]/g, "").slice(0, 13) + "00";
   // \r fuera: con un salto de línea un texto podría colar líneas nuevas en el .ics
   const esc = (t: string) => t.replace(/\r/g, "").replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n");
   const lugar = e.lugares.map((l) => [l.nombre, l.direccion].filter(Boolean).join(", ")).join(" / ");
-  const lineas = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//altofalante//ES", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", ...VTIMEZONE_MADRID];
+  const lineas: string[] = [];
   e.sesiones.forEach((s, i) => {
     if (sinHora(s.inicio)) {
       // Evento de día completo: DTEND es exclusivo (el día siguiente al último)
@@ -224,6 +236,5 @@ export function generarICS(e: Evento, url: string): string {
       "END:VEVENT",
     );
   });
-  lineas.push("END:VCALENDAR");
-  return lineas.map(plegar).join("\r\n") + "\r\n";
+  return lineas;
 }
