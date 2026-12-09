@@ -116,8 +116,8 @@ const es = {
 
   inicio: {
     /** Título de la portada (el lema queda para el título de la página y los buscadores) */
-    titulo: "Todos los planes de la provincia de Pontevedra y los grandes de Galicia",
-    intro: "Fiestas, cine, deporte, mercadillos y planes con niños en los 61 concellos de la provincia, y los grandes conciertos y espectáculos de Vigo, A Coruña y Santiago. Todo en un sitio, en mapa y calendario.",
+    titulo: "Todo lo que pasa cerca de ti",
+    intro: "Fiestas, conciertos y planes con niños de toda la provincia de Pontevedra, y los grandes eventos de Galicia. Te lo contamos en alto, para que no te pierdas nada.",
     introEnviar: "¿Quieres los planes de tu concello? Envíanoslos",
     atajos: "Atajos",
     accesos: {
@@ -540,8 +540,8 @@ const gl: Textos = {
   },
 
   inicio: {
-    titulo: "Todos os plans da provincia de Pontevedra e os grandes de Galicia",
-    intro: "Festas, cine, deporte, mercadiños e plans con nenos nos 61 concellos da provincia, e os grandes concertos e espectáculos de Vigo, A Coruña e Santiago. Todo nun sitio, en mapa e calendario.",
+    titulo: "Todo o que pasa preto de ti",
+    intro: "Festas, concertos e plans con nenos de toda a provincia de Pontevedra, e os grandes eventos de Galicia. Contámoscho en alto, para que non perdas nada.",
     introEnviar: "Queres os plans do teu concello? Mándanolos",
     atajos: "Atallos",
     accesos: {
