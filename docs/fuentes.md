@@ -43,7 +43,11 @@ Cómo conseguir eventos de forma recurrente más allá del grupo de WhatsApp. El
   - Quita «Concerto de» del título.
   - De cada evento nuevo lee su ficha (1,5 s entre peticiones) y trae la descripción completa en `descripcion`, tal como la publica el Concello (decisión de Juan, 9/12/2026). Sale en la ficha bajo «Sobre el evento». Para los que ya estaban: `npm run completar-pendientes -- coruna-cultura --aplicar`.
 - **IFEVI** (importador `tribe-events`, desde el 9/12/2026). Usa la API de The Events Calendar (`/wp-json/tribe/events/v1/events`), así que vale para cualquier web con ese plugin. Como no da coordenadas, se usa el `lugar` fijo de la fuente, tomado de OpenStreetMap.
-- Los dos solo piden la ficha de lo que no llegó antes (`yaVisto`), con una pausa entre peticiones, y, salvo la agenda de A Coruña, no copian la descripción.
+- **Santiago de Compostela: Palacio de Congresos y Sala Capitol** (importadores `palacio-santiago` y `sala-capitol`, desde el 9/12/2026). Son extras de fuera de la provincia (`"extra": true`). Ninguna de las dos webs da datos estructurados, así que se lee el HTML de una sola página, sin pedir fichas (`src/lib/importar/santiago.ts`):
+  - **Palacio** (`palaciosantiago.com/eventos.html`): tarjetas con título, «19 de diciembre, 2026» sin hora, texto, imagen y botón de entradas. El texto va en `descripcion` y la imagen es el cartel. Los «CANCELADO» se descartan.
+  - **Capitol** (`salacapitol.com`, Divi): una fila por concierto con imagen, texto, «12 abril · 21:00h» sin año (se deduce: el primero en que la fecha no ha pasado), a veces varios días («5, 6, 7, 8, 9 xaneiro», «15 e 16 xaneiro») y la hora de puertas y la del concierto (se coge la del concierto). La edad mínima va en «para quién» («Mayores de 16 años»). Categoría: música, salvo cabaré o humor (teatro) y Navidad si lo dice el título. Se descartan los cancelados y lo que no tiene fecha («Fin de ano»). Las imágenes se llaman `SOLDOUT…jpg`, pero son el cartel de cada concierto.
+  - Lugares fijos con coordenadas de OpenStreetMap: «Palacio de Congresos de Santiago» y «Sala Capitol». Si se dan de alta en `/admin/lugares` con el mismo nombre, toman las de allí.
+- Los de WordPress solo piden la ficha de lo que no llegó antes (`yaVisto`), con una pausa entre peticiones, y, salvo la agenda de A Coruña, no copian la descripción.
 - **Carteles de la web de la fuente**: siempre que la fuente da imagen, el importador la baja y la pone en el pendiente. Lo decidió Juan el 9/12/2026. Se guarda como JPEG de 1600 px como mucho (`src/lib/importar/cartel.ts`); si no se puede bajar, el pendiente llega igual, sin cartel. Para no hacerlo en una fuente concreta, `"carteles": false` en `data/fuentes.json`. De dónde sale la imagen en cada fuente:
   - Auditorio Mar de Vigo: el `og:image` de la ficha, que es el cartel oficial.
   - Cultura Pontevedra: la imagen destacada de WordPress (`_embed=wp:featuredmedia`); la traen más o menos 4 de cada 10.
@@ -119,7 +123,7 @@ El mismo evento suele llegar por varias vías: el cartel del organizador, la web
 ## Qué no hacer
 
 - No hacer scraping de Instagram, Facebook ni de webs cuyo `robots.txt` lo prohíba (p. ej. `turismo.gal/axenda-cultural/`).
-- No copiar textos de prensa ni de agregadores. Tampoco descripciones largas de fuentes oficiales (resumen propio), salvo donde Juan lo decidió: la agenda de A Coruña trae la descripción completa de su ficha.
+- No copiar textos de prensa ni de agregadores. Tampoco descripciones largas de fuentes oficiales (resumen propio), salvo donde Juan lo decidió: la agenda de A Coruña, el Palacio de Congresos de Santiago y la Sala Capitol traen el texto completo de cada evento.
 - No publicar nada importado sin revisar.
 - No descargar más de una vez al día ni sin identificar el bot (`User-Agent: AltofalanteBot`).
 - No quitar la atribución de los eventos que vienen de datos con licencia CC BY u ODC-BY.
@@ -168,7 +172,7 @@ Si publica un calendario ICS, basta con `"importador": "ics"`, `url_datos` y `"a
 
 ## Salas, teatros y agendas de la provincia (revisado el 7/12/2026)
 
-Programaciones que se pueden leer nosotros mismos. Mar de Vigo, Cultura Pontevedra, IFEVI y la agenda de A Coruña ya se importan solas (ver arriba); el resto, `revision-manual`:
+Programaciones que se pueden leer nosotros mismos. Mar de Vigo, Cultura Pontevedra, IFEVI, la agenda de A Coruña, el Palacio de Congresos de Santiago y la Sala Capitol ya se importan solas (ver arriba); el resto, `revision-manual`:
 
 | Fuente | Cómo se lee |
 |---|---|
@@ -197,10 +201,10 @@ Otros recintos de Santiago que merece la pena vigilar, aunque no tengan fuente d
 | Recinto | Qué tiene | Cómo vigilarlo |
 |---|---|---|
 | **Multiusos Fontes do Sar** | El gran recinto de Santiago: conciertos grandes (Fito, Camela, Rapants, Jaleo! el 10/4/2027) y el Obradoiro de baloncesto | Sin web con programación. Alerta con la agenda de Santiago Turismo y las ticketeras; o pedir que nos manden la programación. |
-| **Palacio de Congresos de Galicia** (San Lázaro) | Musicales, monólogos y espectáculos de gira grandes | Sin fuente directa: alerta. |
+| **Palacio de Congresos de Galicia** (San Lázaro) | Musicales, monólogos y espectáculos de gira grandes | Se importa solo desde el 9/12/2026 (`palacio-santiago`, ver «Fuentes automatizables»). |
 | **Monte do Gozo y Cidade da Cultura** (Gaiás) | Festivales al aire libre (O Son do Camiño) y conciertos puntuales | De temporada: mirarlos en primavera. La agenda de la Cidade da Cultura pide 10 s entre peticiones. |
 | **Salón Teatro** (Centro Dramático Galego, Xunta) | Teatro | Programación en `centrodramatico.xunta.gal/gl/programacion`, en HTML sin datos estructurados: se podría leer. |
-| **Sala Capitol** | Sala de conciertos de referencia, giras nacionales | WordPress (`salacapitol.com`), pero los conciertos no salen en su API: habría que leer el HTML. robots.txt lo permite. |
+| **Sala Capitol** | Sala de conciertos de referencia, giras nacionales | Se importa sola desde el 9/12/2026 (`sala-capitol`, leyendo el HTML de la portada). robots.txt lo permite. |
 | **Auditorio Abanca** (Afundación) | Conciertos y ciclos | Sin comprobar: la dirección probada no respondía. |
 
 Para todos ellos, la **agenda de Santiago Turismo** (`santiagoturismo.com/axenda-cultural`) sirve de alerta con una revisión a mano semanal. Su RSS solo da lo de hoy y sin el recinto, así que no vale como fuente directa.
@@ -212,11 +216,12 @@ Descartadas:
 - Cultura de Galicia (iCal que ya importamos): cubre toda Galicia pero trae poco, unos 114 eventos y casi ningún recinto grande.
 - Multiusos Fontes do Sar y Coliseum: no tienen web propia con programación. El Coliseum sale en la agenda de A Coruña.
 - Ticketeras y agregadores (Taquilla, Planomato, Songkick…): solo como alerta, como el resto de agregadores.
+- **ataquilla.com** (revisado el 9/12/2026, a petición de Juan, en teatro, musicales, conciertos e infantil): las páginas de categoría (`entradas.ataquilla.com/es/ventaentradas/busqueda-categoria/<categoría>`) están detrás de un desafío de Cloudflare que pide JavaScript y no se puede leer de forma automática. Saltarlo sería esquivar su protección contra bots, así que no se hace. Además es una ticketera (agregador): como mucho, alerta mirándola a mano en el navegador. Mucho de lo suyo ya llega por la propia sala (Palacio y Capitol venden en ataquilla).
 - Ferrol: no se encontró agenda legible.
 
-**Hecho (9/12/2026):** A Coruña e IFEVI se importan solos (ver «Fuentes automatizables»). Lo de A Coruña entra como «extra»:
+**Hecho (9/12/2026):** A Coruña, IFEVI, el Palacio de Congresos de Santiago y la Sala Capitol se importan solos (ver «Fuentes automatizables»). Lo de A Coruña entra como «extra»:
 - Solo de las fuentes con `"extra": true` y de sus `recintos`.
 - Entra como pendiente: Juan decide qué se publica.
 - En la web sale en la agenda general con su concello y al final de `/concellos`. Sus páginas van con `noindex` y no entra en el widget ni en el mediakit.
 
-Pendiente de pensar: si los extras van mezclados en la agenda de cada día o en un bloque propio, del tipo «Grandes eventos en Galicia». Siguientes candidatas, por orden: Sinfónica de Galicia, Compostela Cultura (Auditorio de Galicia), Ourense y Lugo.
+Pendiente de pensar: si los extras van mezclados en la agenda de cada día o en un bloque propio, del tipo «Grandes eventos en Galicia». Siguientes candidatas, por orden: Compostela Cultura (Auditorio de Galicia y Teatro Principal), Salón Teatro, Sinfónica de Galicia, Ourense y Lugo.

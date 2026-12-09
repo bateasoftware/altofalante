@@ -21,7 +21,7 @@ export const FuenteSchema = z.strictObject({
   /** URL de datos para los importadores automáticos (ICS, JSON, PDF…). Puede llevar {MES} y {AÑO} */
   url_datos: z.string().optional(),
   /** Importador que la procesa en `npm run importar` (ver scripts/importar.ts) */
-  importador: z.enum(["ics", "vigo-agenda", "pdf-mensual", "mar-de-vigo", "cultura-pontevedra", "coruna-cultura", "tribe-events"]).optional(),
+  importador: z.enum(["ics", "vigo-agenda", "pdf-mensual", "mar-de-vigo", "cultura-pontevedra", "coruna-cultura", "tribe-events", "palacio-santiago", "sala-capitol"]).optional(),
   /** Solo se importa si está activa */
   activa: z.boolean(),
   frecuencia: z.enum(Object.keys(FRECUENCIAS) as [keyof typeof FRECUENCIAS]),

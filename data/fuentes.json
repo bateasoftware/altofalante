@@ -476,6 +476,38 @@
         "lng": -8.63917
       },
       "notas": "Importador tribe-events: API de The Events Calendar (/wp-json/tribe/events/v1/events). No da coordenadas: se usa el lugar fijo (de OpenStreetMap, «Recinto Feiral IFEVI»). robots.txt prohíbe ?ical=, no la API."
+    },
+    {
+      "id": "palacio-santiago",
+      "nombre": "Palacio de Congresos de Santiago: espectáculos",
+      "tipo": "equipamiento",
+      "concello": "Santiago de Compostela",
+      "url": "https://www.palaciosantiago.com/eventos.html",
+      "metodo": "api",
+      "url_datos": "https://www.palaciosantiago.com/eventos.html",
+      "importador": "palacio-santiago",
+      "activa": true,
+      "frecuencia": "semanal",
+      "ultima_revision": "2026-12-09",
+      "estado": "verificada",
+      "extra": true,
+      "notas": "Importador palacio-santiago: HTML de una sola página (tarjetas max-card con título, fecha sin hora, texto, imagen y botón de entradas). Los cancelados se descartan. Extra de fuera de la provincia. robots.txt solo prohíbe direcciones con ?."
+    },
+    {
+      "id": "sala-capitol",
+      "nombre": "Sala Capitol (Santiago de Compostela)",
+      "tipo": "equipamiento",
+      "concello": "Santiago de Compostela",
+      "url": "https://www.salacapitol.com/",
+      "metodo": "api",
+      "url_datos": "https://www.salacapitol.com/",
+      "importador": "sala-capitol",
+      "activa": true,
+      "frecuencia": "semanal",
+      "ultima_revision": "2026-12-09",
+      "estado": "verificada",
+      "extra": true,
+      "notas": "Importador sala-capitol: la portada (Divi) lista todos los conciertos con imagen, texto, fecha sin año y hora, y edad mínima. El año se deduce. Los cancelados se descartan. Extra de fuera de la provincia. robots.txt lo permite."
     }
   ]
 }
