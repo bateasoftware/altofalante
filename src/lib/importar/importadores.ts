@@ -10,7 +10,7 @@ import { normalizar, ubicar } from "./ubicar";
 export const USER_AGENT = "AltofalanteBot/0.1 (+https://altofalante.es/enviar)";
 
 /** Candidato a pendiente: el evento y la clave para no importarlo dos veces */
-/** `cartel`: dirección de la imagen en la web de la fuente (solo se baja si la fuente tiene `carteles: true`) */
+/** `cartel`: dirección de la imagen en la web de la fuente (se baja salvo en las fuentes con `carteles: false`) */
 export type Candidato = { evento: EventoBorrador; uid: string; cartel?: string };
 
 /** ¿Ya llegó este uid de la fuente? Para no volver a pedir la ficha de lo que ya tenemos */
@@ -113,7 +113,12 @@ export type FilaVigo = {
   permanente: boolean;
   direccion: string | null;
   subcategoria: string | null;
+  /** Fichero de la imagen del evento («cartel.jpeg»), servido en axenda-files.vigo.org/media/<id>/ */
+  imagen?: string | null;
 };
+
+/** Imagen de un evento de la agenda de Vigo (la original; la página usa también «_lg» y «_md») */
+export const imagenVigo = (id: number | string, fichero: string) => `https://axenda-files.vigo.org/media/${id}/${encodeURIComponent(fichero)}`;
 
 export function desdeVigo(f: FilaVigo, fuente: Fuente, recibido = fechaHoraGalicia()): Candidato | null {
   // Los permanentes (museos, rutas) no son eventos
@@ -125,6 +130,7 @@ export function desdeVigo(f: FilaVigo, fuente: Fuente, recibido = fechaHoraGalic
   const largo = /program|ciclo|xornadas|jornadas|exposici/i.test(f.titulo);
   return {
     uid: String(f.id),
+    ...(f.imagen && /^[^/\\?#]+\.(jpe?g|png|webp)$/i.test(f.imagen) ? { cartel: imagenVigo(f.id, f.imagen) } : {}),
     evento: {
       slug: slugDe(f.titulo, f.fecha_inicio),
       titulo: f.titulo,

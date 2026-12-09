@@ -352,8 +352,7 @@
       "estado": "verificada",
       "notas": "Importador mar-de-vigo: lista de la API de WordPress (/wp-json/wp/v2/mec-events, los 40 últimos) y fecha y hora de la ficha de cada evento (JSON-LD y bloque «Hora»; su iCal pone la hora local con Z y no se usa). robots.txt lo permite.",
       "url_datos": "https://auditoriomardevigo.com/wp-json/wp/v2/mec-events",
-      "importador": "mar-de-vigo",
-      "carteles": true
+      "importador": "mar-de-vigo"
     },
     {
       "id": "cultura-pontevedra",

@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { cabeceraPontevedra, fechasEventON, fechasMEC, hora12, imagenFicha, textoPlano } from "../src/lib/importar/wordpress";
+import { cabeceraPontevedra, fechasEventON, fechasMEC, hora12, imagenDestacada, imagenFicha, textoPlano } from "../src/lib/importar/wordpress";
 
 describe("Auditorio Mar de Vigo (Modern Events Calendar)", () => {
   const ficha = (hora: string, fin = "2026-12-29") => `
@@ -83,4 +83,11 @@ test("imagenFicha: og:image o la imagen del JSON-LD, solo http(s)", () => {
   assert.equal(imagenFicha('{"@type": "Event", "startDate": "2027-01-01", "image": "https://a.com/c.jpg"}'), "https://a.com/c.jpg");
   assert.equal(imagenFicha('<meta property="og:image" content="javascript:alert(1)" />'), undefined);
   assert.equal(imagenFicha("<p>sin imagen</p>"), undefined);
+});
+
+test("imagenDestacada: la «large» de WordPress o la original", () => {
+  const e = (m: object) => ({ id: 1, link: "https://a.com/e", title: { rendered: "x" }, _embedded: { "wp:featuredmedia": [m] } });
+  assert.equal(imagenDestacada(e({ source_url: "https://a.com/o.jpg", media_details: { sizes: { large: { source_url: "https://a.com/l.jpg" } } } })), "https://a.com/l.jpg");
+  assert.equal(imagenDestacada(e({ source_url: "https://a.com/o.jpg" })), "https://a.com/o.jpg");
+  assert.equal(imagenDestacada({ id: 1, link: "https://a.com/e", title: { rendered: "x" } }), undefined);
 });

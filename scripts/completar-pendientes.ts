@@ -1,6 +1,7 @@
 /**
  * Completa los pendientes que llegaron de una fuente importada volviendo a leer la ficha de cada uno en su web:
- *  - pone el cartel si no tiene (solo si la fuente tiene `carteles: true` en data/fuentes.json);
+ *  - pone el cartel si no tiene y la fuente lo da (salvo `carteles: false` en data/fuentes.json): ficha del Auditorio
+ *    Mar de Vigo, imagen destacada de Cultura Pontevedra, imagen de la agenda de Vigo;
  *  - comprueba el día y la hora y los corrige si la ficha dice otra cosa;
  *  - con --correcciones, aplica lo que haya revisado una persona (o el agente) para cada uno, por su uid:
  *    {"7453": {"titulo": "…", "resumen": "…", "categorias": ["teatro"], "publico": "…"}}
@@ -15,8 +16,10 @@ import { z } from "zod";
 import { almacen, NOMBRE_ALMACEN } from "../src/lib/almacen";
 import { leerFuentes } from "../src/lib/fuentes";
 import { cartelDeLaFuente } from "../src/lib/importar/cartel";
+import { enlaceOrigen } from "../src/lib/admin/origen";
+import type { Fuente } from "../src/lib/fuentes";
 import { descargar } from "../src/lib/importar/importadores";
-import { fechasEventON, fechasMEC, imagenFicha } from "../src/lib/importar/wordpress";
+import { fechasEventON, fechasMEC, imagenDestacada, imagenFicha, type EntradaWP } from "../src/lib/importar/wordpress";
 import { EventoBase, type EventoBorrador } from "../src/lib/tipos";
 
 const args = process.argv.slice(2);
@@ -30,6 +33,22 @@ const CorreccionSchema = EventoBase.pick({ titulo: true, titulo_gl: true, resume
 /** Lo que deja de ser «inferido» cuando alguien lo revisa */
 const REVISADO: Record<string, RegExp> = { resumen: /^resumen$/, categorias: /^categorías$/, titulo: /^título/ };
 
+/** Dirección del cartel de un pendiente en su fuente, a partir de su ficha (`html`) o de la API */
+async function cartelEnLaFuente(fuente: Fuente, uid: string | undefined, html: string): Promise<string | undefined> {
+  if (fuente.importador === "cultura-pontevedra" && uid && fuente.url_datos) {
+    const api = new URL(`${fuente.url_datos.replace(/\/$/, "")}/${uid}`);
+    api.searchParams.set("_fields", "id,link,title,_links,_embedded");
+    api.searchParams.set("_embed", "wp:featuredmedia");
+    return imagenDestacada((await (await descargar(api.toString())).json()) as EntradaWP);
+  }
+  if (fuente.importador === "vigo-agenda" && uid) {
+    const re = new RegExp(`https://axenda-files\\.vigo\\.org/media/${uid}/[\\w.%-]+?\\.(?:jpe?g|png|webp)`, "gi");
+    const imgs = html.match(re) ?? [];
+    return imgs.find((u) => /_lg\.\w+$/.test(u)) ?? imgs[0];
+  }
+  return imagenFicha(html);
+}
+
 async function main() {
   const fuente = leerFuentes().find((f) => f.id === id);
   if (!fuente) throw new Error(`Uso: npm run completar-pendientes -- <id de data/fuentes.json> [--aplicar] [--correcciones fichero.json]`);
@@ -37,7 +56,9 @@ async function main() {
   const correcciones = fichero ? z.record(z.string(), CorreccionSchema).parse(JSON.parse(fs.readFileSync(fichero, "utf8"))) : {};
 
   const a = almacen();
-  const pendientes = (await a.pendientes()).filter((p) => p.evento.fuente.id_fuente === fuente.id && p.evento.fuente.url);
+  // De cultura.gal no se mira la ficha: no trae cartel y pide 10 s entre peticiones
+  if (fuente.importador === "ics") throw new Error(`${fuente.id}: su ficha no trae cartel`);
+  const pendientes = (await a.pendientes()).filter((p) => p.evento.fuente.id_fuente === fuente.id && enlaceOrigen(p.evento));
   console.log(`Destino: ${NOMBRE_ALMACEN[a.tipo]}. ${pendientes.length} pendientes de ${fuente.nombre}.${aplicar ? "" : " Solo se lista (añade --aplicar)."}\n`);
 
   let carteles = 0;
@@ -49,7 +70,7 @@ async function main() {
     await esperar(600);
     let html = "";
     try {
-      html = await (await descargar(e.fuente.url!)).text();
+      html = await (await descargar(enlaceOrigen(e)!)).text();
     } catch (err) {
       console.log(`✗ ${e.titulo}: no se pudo leer la ficha (${(err as Error).message})`);
       continue;
@@ -72,7 +93,7 @@ async function main() {
     }
 
     // Cartel
-    const img = !p.cartel && fuente.carteles ? imagenFicha(html) : undefined;
+    const img = !p.cartel && fuente.carteles !== false ? await cartelEnLaFuente(fuente, e.fuente.uid, html).catch(() => undefined) : undefined;
     if (img) cambios.push(`cartel de ${img}`);
 
     if (!cambios.length) {

@@ -33,7 +33,21 @@ export function textoPlano(html: string, { lineas = false } = {}): string {
 }
 
 /** Entrada de la API de WordPress (/wp-json/wp/v2/<tipo>) */
-export type EntradaWP = { id: number; date?: string; link: string; title: { rendered: string }; content?: { rendered: string } };
+export type EntradaWP = {
+  id: number;
+  date?: string;
+  link: string;
+  title: { rendered: string };
+  content?: { rendered: string };
+  _embedded?: { "wp:featuredmedia"?: { source_url?: string; media_details?: { sizes?: Record<string, { source_url?: string }> } }[] };
+};
+
+/** La imagen destacada de una entrada (pedida con `_embed=wp:featuredmedia`): la «large» o, si no hay, la original */
+export function imagenDestacada(e: EntradaWP): string | undefined {
+  const m = e._embedded?.["wp:featuredmedia"]?.[0];
+  const url = m?.media_details?.sizes?.large?.source_url ?? m?.source_url;
+  return url && /^https?:\/\/\S+$/.test(url) ? url : undefined;
+}
 
 type Datos = { inicio: string; fin?: string; sinHora: boolean; lugar?: string; direccion?: string; nota?: string };
 
@@ -70,7 +84,8 @@ function candidato(e: EntradaWP, d: Datos, fuente: Fuente, lugar: Lugar, concell
 async function recientes(fuente: Fuente): Promise<EntradaWP[]> {
   const url = new URL(fuente.url_datos!);
   url.searchParams.set("per_page", String(RECIENTES));
-  url.searchParams.set("_fields", "id,date,link,title,content");
+  url.searchParams.set("_fields", "id,date,link,title,content,_links,_embedded");
+  url.searchParams.set("_embed", "wp:featuredmedia");
   return (await (await descargar(url.toString())).json()) as EntradaWP[];
 }
 
@@ -120,7 +135,7 @@ export async function importarMarDeVigo(fuente: Fuente, saltar: Saltar = async (
     try {
       const html = await (await descargar(e.link)).text();
       const d = fechasMEC(html);
-      const cartel = imagenFicha(html);
+      const cartel = imagenFicha(html) ?? imagenDestacada(e);
       if (d) salida.push({ ...candidato(e, d, fuente, MAR_DE_VIGO, "Vigo", u.parroquia, recibido), ...(cartel ? { cartel } : {}) });
     } catch (err) {
       console.error(`[mar-de-vigo] ${e.link}: ${(err as Error).message}`);
@@ -198,7 +213,8 @@ export async function importarCulturaPontevedra(fuente: Fuente, saltar: Saltar =
     const u = (d.lugar && ubicar(`${d.lugar} - Pontevedra`)) || ubicar("Pontevedra")!;
     // Si no es un lugar conocido, el nombre que da la fuente (con la dirección) y el centro de la ciudad, aproximado
     const lugar: Lugar = u.lugar.aprox && d.lugar ? { ...u.lugar, nombre: d.lugar.slice(0, 80), ...(d.direccion ? { direccion: d.direccion } : {}) } : u.lugar;
-    salida.push(candidato(e, d, fuente, lugar, u.concello, u.parroquia, recibido));
+    const cartel = imagenDestacada(e);
+    salida.push({ ...candidato(e, d, fuente, lugar, u.concello, u.parroquia, recibido), ...(cartel ? { cartel } : {}) });
   }
   return salida;
 }

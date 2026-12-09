@@ -53,8 +53,8 @@ export async function importarFuente(
       continue;
     }
     const dups = parecidos.map((x) => x.ref);
-    // El cartel de su web, solo si la fuente lo permite (si falla, el pendiente llega igual, sin cartel)
-    const cartel = !simular && fuente.carteles && c.cartel ? await cartelDeLaFuente(c.cartel).catch(() => null) : null;
+    // El cartel de su web, si lo hay (salvo `carteles: false`; si falla, el pendiente llega igual, sin cartel)
+    const cartel = !simular && fuente.carteles !== false && c.cartel ? await cartelDeLaFuente(c.cartel).catch(() => null) : null;
     const ref = simular
       ? `nuevo:${c.uid}`
       : `pendiente:${(await destino.crear({ evento: c.evento, duplicados: dups, ...(cartel ? { cartel } : {}) })).id}`;

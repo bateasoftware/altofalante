@@ -54,7 +54,7 @@ Sin vender activamente. Todo en autoservicio:
 ## Aspectos legales que hay que tener presentes
 
 - RGPD y LSSI: aviso legal, política de privacidad y banner de cookies **antes** de meter publicidad o analítica con cookies.
-- Derechos sobre los carteles: si lo envía el organizador hay consentimiento. Si se recoge de terceros, pedir permiso o publicar solo los datos con un resumen propio.
+- Derechos sobre los carteles: si lo envía el organizador hay consentimiento. De las programaciones oficiales que importamos (auditorios, concellos, datos abiertos) se baja siempre el cartel que publican (decisión de Juan, 9/12/2026). Del resto (prensa, agregadores, redes): pedir permiso o publicar solo los datos con un resumen propio.
 - Noticias (fase 3): responsabilidad editorial sobre lo publicado; verificar antes de publicar.
 
 ## Cómo medir el éxito

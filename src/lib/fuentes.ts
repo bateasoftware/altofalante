@@ -30,7 +30,7 @@ export const FuenteSchema = z.strictObject({
   licencia: z.string().optional(),
   /** Texto de atribución obligatorio que se guarda en cada evento importado */
   atribucion: z.string().optional(),
-  /** Se puede tomar el cartel de su web al importar (lo decide una persona para cada fuente; ver docs/fuentes.md) */
+  /** Al importar se baja el cartel de su web si lo hay; `false` para no hacerlo en esta fuente (ver docs/fuentes.md) */
   carteles: z.boolean().optional(),
   notas: z.string().optional(),
 });

@@ -136,6 +136,15 @@ describe("desdeVigo", () => {
   });
 });
 
+test("desdeVigo trae la imagen como cartel y no acepta rutas", () => {
+  const f = { ...fuente, id: "vigo" };
+  const fila = { id: 7, titulo: "Concierto", fecha_inicio: "2027-01-10", fecha_fin: null, permanente: false, direccion: null, subcategoria: null };
+  assert.equal(desdeVigo({ ...fila, imagen: "../x.jpeg" }, f)?.cartel, undefined);
+  assert.equal(desdeVigo({ ...fila, imagen: "Cartel concierto.jpeg" }, f)?.cartel, "https://axenda-files.vigo.org/media/7/Cartel%20concierto.jpeg");
+  assert.equal(desdeVigo({ ...fila, imagen: "Cartel_concierto.jpeg" }, f)?.cartel, "https://axenda-files.vigo.org/media/7/Cartel_concierto.jpeg");
+  assert.equal(desdeVigo(fila, f)?.cartel, undefined);
+});
+
 test("categoriasDe usa palabras en gallego y castellano", () => {
   assert.deepEqual(categoriasDe("Contacontos para nenos"), ["infantil"]);
   assert.deepEqual(categoriasDe("Algo sin pistas"), ["cultura"]);
