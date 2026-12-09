@@ -83,7 +83,7 @@ const APALPADOR = {
 
 const es = {
   lema: "Qué hacer en la provincia de Pontevedra",
-  descripcion: "Agenda de eventos de Vigo, Pontevedra, Val Miñor, O Morrazo, O Salnés y toda la provincia: fiestas, cine, deporte, actividades infantiles y más, en mapa y calendario.",
+  descripcion: "Agenda de eventos de los 61 concellos de la provincia de Pontevedra (fiestas, cine, deporte, actividades infantiles y más) y de los grandes conciertos y espectáculos de Galicia, en mapa y calendario.",
 
   nav: {
     cerca: "Cerca de ti",
@@ -115,7 +115,10 @@ const es = {
   },
 
   inicio: {
-    intro: "Fiestas, cine, deporte, mercadillos y planes con niños en Vigo, Pontevedra, Val Miñor, O Morrazo, O Salnés y toda la provincia. Todo en un sitio, en mapa y calendario.",
+    /** Título de la portada (el lema queda para el título de la página y los buscadores) */
+    titulo: "Todos los planes de la provincia de Pontevedra y los grandes de Galicia",
+    intro: "Fiestas, cine, deporte, mercadillos y planes con niños en los 61 concellos de la provincia, y los grandes conciertos y espectáculos de Vigo, A Coruña y Santiago. Todo en un sitio, en mapa y calendario.",
+    introEnviar: "¿Quieres los planes de tu concello? Envíanoslos",
     atajos: "Atajos",
     accesos: {
       cerca: { titulo: "Cerca de ti", sub: "Lo que hay a pocos km, hoy o esta semana" },
@@ -505,7 +508,7 @@ export type Textos = typeof es;
 
 const gl: Textos = {
   lema: "Que facer na provincia de Pontevedra",
-  descripcion: "Axenda de eventos de Vigo, Pontevedra, Val Miñor, O Morrazo, O Salnés e toda a provincia: festas, cine, deporte, actividades infantís e máis, en mapa e calendario.",
+  descripcion: "Axenda de eventos dos 61 concellos da provincia de Pontevedra (festas, cine, deporte, actividades infantís e máis) e dos grandes concertos e espectáculos de Galicia, en mapa e calendario.",
 
   nav: {
     cerca: "Preto de ti",
@@ -537,7 +540,9 @@ const gl: Textos = {
   },
 
   inicio: {
-    intro: "Festas, cine, deporte, mercadiños e plans con nenos en Vigo, Pontevedra, Val Miñor, O Morrazo, O Salnés e toda a provincia. Todo nun sitio, en mapa e calendario.",
+    titulo: "Todos os plans da provincia de Pontevedra e os grandes de Galicia",
+    intro: "Festas, cine, deporte, mercadiños e plans con nenos nos 61 concellos da provincia, e os grandes concertos e espectáculos de Vigo, A Coruña e Santiago. Todo nun sitio, en mapa e calendario.",
+    introEnviar: "Queres os plans do teu concello? Mándanolos",
     atajos: "Atallos",
     accesos: {
       cerca: { titulo: "Preto de ti", sub: "O que hai a poucos km, hoxe ou esta semana" },

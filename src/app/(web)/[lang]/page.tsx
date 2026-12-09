@@ -41,8 +41,13 @@ export default async function Inicio({ params }: PageProps<"/[lang]">) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datos).replace(/</g, "\\u003c") }} />
       <div className="mb-6">
-        <h1 className="font-display text-3xl leading-tight sm:text-4xl">{t.lema}</h1>
-        <p className="mt-2 max-w-2xl text-[var(--gris)]">{t.inicio.intro}</p>
+        <h1 className="font-display text-3xl leading-tight sm:text-4xl">{t.inicio.titulo}</h1>
+        <p className="mt-2 max-w-2xl text-[var(--gris)]">
+          {t.inicio.intro}{" "}
+          <Link href={ruta(lang, "/enviar")} className="font-medium text-[var(--mar)] underline underline-offset-2">
+            {t.inicio.introEnviar} →
+          </Link>
+        </p>
       </div>
       {/* Navidad: solo del 1 de diciembre al 6 de enero (lo enciende data-temporada en <html>) */}
       <Link href={ruta(lang, "/apalpador")} className="aviso-nadal mb-4 items-center gap-3 rounded-2xl p-3 sm:p-4">

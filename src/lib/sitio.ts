@@ -5,7 +5,7 @@ export const SITIO = {
   eslogan: "Que se saiba.",
   lema: "Qué hacer en la provincia de Pontevedra",
   descripcion:
-    "Agenda de eventos de Vigo, Pontevedra, Val Miñor, O Morrazo, O Salnés y toda la provincia: fiestas, cine, deporte, actividades infantiles y más, en mapa y calendario.",
+    "Agenda de eventos de los 61 concellos de la provincia de Pontevedra (fiestas, cine, deporte, actividades infantiles y más) y de los grandes conciertos y espectáculos de Galicia, en mapa y calendario.",
   // Hasta tener dominio propio sigue siendo la dirección de Vercel (ver docs/pendientes-juan.md)
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://altofalante.es",
   emailEnvio: process.env.NEXT_PUBLIC_EMAIL_ENVIO || "hola.altofalante@gmail.com",
