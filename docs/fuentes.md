@@ -191,6 +191,19 @@ Idea de Juan: los conciertos y espectáculos grandes visten mucho la agenda (se 
 | 5 | **Concello de Ourense** (`ourense.gal/gl/proximoseventos/`) | Auditorio Municipal, Teatro Principal | Fichas `/gl/evento/<slug>` en HTML. | Sin datos estructurados. |
 | 6 | **Concello de Lugo** (`concellodelugo.gal/gl/axenda/portada-eventos?date=AAAA-MM`) | Auditorio Gustavo Freire | Drupal, vista por meses. | robots.txt pide 10 s. |
 
+Otros recintos de Santiago que merece la pena vigilar, aunque no tengan fuente directa (revisado el 9/12/2026):
+
+| Recinto | Qué tiene | Cómo vigilarlo |
+|---|---|---|
+| **Multiusos Fontes do Sar** | El gran recinto de Santiago: conciertos grandes (Fito, Camela, Rapants, Jaleo! el 10/4/2027) y el Obradoiro de baloncesto | Sin web con programación. Alerta con la agenda de Santiago Turismo y las ticketeras; o pedir que nos manden la programación. |
+| **Palacio de Congresos de Galicia** (San Lázaro) | Musicales, monólogos y espectáculos de gira grandes | Sin fuente directa: alerta. |
+| **Monte do Gozo y Cidade da Cultura** (Gaiás) | Festivales al aire libre (O Son do Camiño) y conciertos puntuales | De temporada: mirarlos en primavera. La agenda de la Cidade da Cultura pide 10 s entre peticiones. |
+| **Salón Teatro** (Centro Dramático Galego, Xunta) | Teatro | Programación en `centrodramatico.xunta.gal/gl/programacion`, en HTML sin datos estructurados: se podría leer. |
+| **Sala Capitol** | Sala de conciertos de referencia, giras nacionales | WordPress (`salacapitol.com`), pero los conciertos no salen en su API: habría que leer el HTML. robots.txt lo permite. |
+| **Auditorio Abanca** (Afundación) | Conciertos y ciclos | Sin comprobar: la dirección probada no respondía. |
+
+Para todos ellos, la **agenda de Santiago Turismo** (`santiagoturismo.com/axenda-cultural`) sirve de alerta con una revisión a mano semanal. Su RSS solo da lo de hoy y sin el recinto, así que no vale como fuente directa.
+
 Descartadas:
 - Turismo de Galicia: robots.txt prohíbe `/axenda-cultural/`.
 - Palexco: prohíbe `/agenda/`.
