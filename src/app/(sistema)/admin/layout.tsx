@@ -14,9 +14,11 @@ export default function LayoutAdmin({ children }: LayoutProps<"/admin">) {
   return (
     <div className="mx-auto w-full max-w-3xl">
       {/* usePathname en una ruta con parámetros (/admin/[id]) necesita su Suspense para prerenderizar */}
-      <Suspense fallback={<div className="mb-5 h-[46px] border-b border-[var(--linea)]" />}>
-        <NavAdmin />
-      </Suspense>
+      <div className="print:hidden">
+        <Suspense fallback={<div className="mb-5 h-[46px] border-b border-[var(--linea)]" />}>
+          <NavAdmin />
+        </Suspense>
+      </div>
       {children}
     </div>
   );

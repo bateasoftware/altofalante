@@ -1,17 +1,19 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { Barras, Cifra, formato } from "@/components/Cifras";
+import { Cifra, formato } from "@/components/Cifras";
 import { exigirAdmin } from "@/lib/admin/sesion";
 import { CATEGORIAS } from "@/lib/categorias";
 import { concellos, organizadores, todosLosEventos } from "@/lib/eventos";
-import { fechaCorta, fechaHoraGalicia } from "@/lib/fechas";
+import { fechaCorta, fechaHoraGalicia, sumarDias } from "@/lib/fechas";
 import { almacenMetricas } from "@/lib/metricas/almacen";
-import { comparativaDestacados, ctr, desdeHace, evolucion, ranking, tokenInforme, totales, type Totales } from "@/lib/metricas/informes";
+import { comparativaDestacados, ctr, desdeHace, ranking, tokenInforme, totales, type Totales } from "@/lib/metricas/informes";
+import { seriesDiarias } from "@/lib/metricas/kpis";
 import { NOMBRE_TIPO, NOMBRE_USO, NOMBRE_VIA, ORIGENES, esOrigen, esVia, type Fila } from "@/lib/metricas/modelo";
 import type { Categoria } from "@/lib/tipos";
 import ControlNoContar from "./ControlNoContar";
 import CopiarEnlace from "./CopiarEnlace";
+import Grafica from "./Grafica";
 
 export default function Estadisticas({ searchParams }: PageProps<"/admin/estadisticas">) {
   return (
@@ -47,7 +49,8 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/estadisticas">
   let filas: Fila[] = [];
   let error: string | null = null;
   try {
-    filas = await metricas.leer(desdeHace(hoy, dias));
+    // El doble del periodo: la gráfica lo compara con el periodo anterior
+    filas = await metricas.leer(desdeHace(hoy, dias * 2));
   } catch (err) {
     error = (err as Error).message;
   }
@@ -63,11 +66,8 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/estadisticas">
   const porConcello = ranking(periodo, "concello");
   const porCategoria = ranking(periodo, "categoria");
   const porOrganizador = ranking(periodo, "organizador");
-  const evo = evolucion(periodo, desde, hoy, "vista");
-  const unidad = evo.porSemana ? "semana" : "día";
-  const conDatos = evo.puntos.filter((p) => p.valor > 0);
-  const mejor = conDatos.reduce<(typeof evo.puntos)[number] | null>((m, p) => (!m || p.valor > m.valor ? p : m), null);
-  const media = evo.puntos.length ? Math.round((t.vista / evo.puntos.length) * 10) / 10 : 0;
+  const serie = seriesDiarias(filas, desde, hoy);
+  const serieAnterior = seriesDiarias(filas, desdeHace(sumarDias(desde, -1), dias), sumarDias(desde, -1));
   const { promocionado, destacado, normal } = comparativaDestacados(periodo);
   // Campañas (utm_*), desde dónde se abren las fichas y páginas de organizador
   const porCampana = ranking(periodo, "campana-pagina");
@@ -135,29 +135,15 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/estadisticas">
         <Cifra titulo="Imagen para historias" valor={formato(t.imagen)} ayuda="Bajaron o compartieron la imagen vertical de la ficha para subirla a sus historias." />
       </div>
 
-      <section className="mt-8">
-        <h2 className="font-display text-xl">Visitas a fichas por {unidad}</h2>
-        <p className="mt-1 text-sm text-[var(--gris)]">
-          {t.vista ? (
-            <>
-              Media de {String(media).replace(".", ",")} al {unidad}
-              {mejor && (
-                <>
-                  {" "}· mejor {unidad}: {evo.porSemana ? `la del ${fechaCorta(mejor.clave)}` : fechaCorta(mejor.clave)} ({formato(mejor.valor)})
-                </>
-              )}
-              . La última barra, más clara, es {evo.porSemana ? "esta semana" : "hoy"}, aún sin terminar.
-            </>
-          ) : (
-            "Todavía no hay visitas en este periodo."
-          )}
-        </p>
+      <section className="mt-8" id="evolucion">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <h2 className="font-display text-xl">Evolución</h2>
+          <Link href="/admin/estadisticas/semana" className="rounded-full bg-[var(--tinta)] px-4 py-1.5 text-sm font-medium text-white">
+            📅 Informe semanal
+          </Link>
+        </div>
         <div className="mt-3 rounded-2xl border border-[var(--linea)] bg-white p-4">
-          <Barras
-            etiqueta={`Visitas a fichas por ${unidad}`}
-            parcial
-            datos={evo.puntos.map((p) => ({ clave: p.clave, valor: p.valor, nombre: fechaCorta(p.clave) }))}
-          />
+          <Grafica dias={serie.dias} valores={serie.valores} anteriores={serieAnterior.valores} />
         </div>
       </section>
 

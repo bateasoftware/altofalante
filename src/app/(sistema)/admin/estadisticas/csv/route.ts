@@ -2,9 +2,10 @@ import { autorizado } from "@/lib/admin/sesion";
 import { CATEGORIAS } from "@/lib/categorias";
 import { csv, respuestaCsv } from "@/lib/csv";
 import { concellos, organizadores, todosLosEventos } from "@/lib/eventos";
-import { fechaHoraGalicia, primerInicio } from "@/lib/fechas";
+import { fechaHoraGalicia, primerInicio, sumarDias } from "@/lib/fechas";
 import { almacenMetricas } from "@/lib/metricas/almacen";
 import { ctr, desdeHace, ranking } from "@/lib/metricas/informes";
+import { eventosEntre, kpis, lunesDe } from "@/lib/metricas/kpis";
 import { ORIGENES, esOrigen, esVia, nombreCifra, NOMBRE_USO, NOMBRE_VIA, type Fila } from "@/lib/metricas/modelo";
 import { realce } from "@/lib/realce";
 import type { Categoria } from "@/lib/tipos";
@@ -12,13 +13,14 @@ import type { Categoria } from "@/lib/tipos";
 // GET /admin/estadisticas/csv?p=30&formato=eventos|diario — las estadísticas para analizarlas fuera (Excel, Sheets…).
 //  - eventos: una fila por evento con todas sus cifras del periodo (para ver qué funciona y para empresas).
 //  - diario: todos los contadores día a día, en formato largo (día, ámbito, clave, nombre, tipo, cantidad).
+//  - semanal: una fila por semana (de lunes a domingo) con los KPIs del informe semanal, para ver la evolución.
 // Solo con sesión del panel.
 
 export async function GET(req: Request) {
   if (!(await autorizado())) return new Response("No autorizado", { status: 401 });
   const q = new URL(req.url).searchParams;
   const dias = Math.min(3650, Math.max(1, Number(q.get("p")) || 30));
-  const formato = q.get("formato") === "diario" ? "diario" : "eventos";
+  const formato = q.get("formato") === "diario" ? "diario" : q.get("formato") === "semanal" ? "semanal" : "eventos";
   const hoy = fechaHoraGalicia().slice(0, 10);
   const desde = desdeHace(hoy, dias);
   const metricas = almacenMetricas();
@@ -35,6 +37,24 @@ export async function GET(req: Request) {
   };
   nombre["pagina-organizador"] = nombre.organizador;
   const archivo = `altofalante-${formato}-${desde}-a-${hoy}.csv`;
+
+  if (formato === "semanal") {
+    const todos = [...eventos.values()];
+    const filasCsv: (string | number)[][] = [];
+    for (let l = lunesDe(desde); l <= hoy; l = sumarDias(l, 7)) {
+      const d = sumarDias(l, 6);
+      const k = kpis(filas, l, d);
+      const dec = (n: number | null) => (n === null ? "" : String(n).replace(".", ","));
+      filasCsv.push([l, d, d > hoy ? "sí" : "no", eventosEntre(todos, l, d), k.paginas, k.vistas, k.eventosVistos, k.apariciones, k.clics, dec(k.ctr), k.acciones, dec(k.tasaAccion), k.llegadas, k.redes, k.gallego ?? ""]);
+    }
+    return respuestaCsv(
+      csv([
+        ["Lunes", "Domingo", "En curso", "Eventos en la agenda", "Páginas vistas", "Visitas a fichas", "Eventos con visitas", "Apariciones", "Clics", "% clics", "Acciones", "Acciones por 100 visitas", "Llegadas desde fuera", "Desde Instagram o Facebook", "% en gallego"],
+        ...filasCsv,
+      ]),
+      archivo,
+    );
+  }
 
   if (formato === "diario") {
     const nombreDe = (f: Fila) => {
