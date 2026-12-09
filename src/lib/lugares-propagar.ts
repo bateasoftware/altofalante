@@ -1,7 +1,10 @@
 // Al cambiar un lugar habitual en /admin/lugares, los eventos que lo usan (publicados y pendientes) se actualizan:
 // así se revisan las coordenadas de todos de una vez, desde el mapa de lugares.
 import type { Almacen } from "./almacen";
+import { distanciaKm } from "./cerca";
 import { claveLugar, type LugarConocido } from "./lugares";
+import { PARECIDO_MINIMO, parecidoLugares } from "./lugares-parecidos";
+import { normalizar } from "./importar/ubicar";
 import type { Evento, EventoBorrador, Lugar } from "./tipos";
 
 /**
@@ -70,14 +73,53 @@ export async function propagarLugar(
   return { publicados, pendientes };
 }
 
+/** Cuánto pueden separarse las coordenadas de la fuente y las del lugar habitual para darlo por el mismo sitio */
+export const CERCA_KM = 0.15;
+
+/** El nombre sin el del concello: «Coliseum A Coruña», «Palacio da Ópera da Coruña» → «coliseum», «palacio da opera» */
+export function nombreSinConcello(nombre: string, concello: string): string {
+  const nucleo = normalizar(concello).replace(/^(a|o|as|os) /, "");
+  if (!nucleo) return normalizar(nombre);
+  let n = ` ${normalizar(nombre)} `.replace(new RegExp(` (?:(?:de|da|do|en) )?(?:(?:a|o|as|os) )?${nucleo} `, "g"), " ");
+  // Lo que quede colgando al final («… de», «… da»)
+  while (/ (de|da|do|en|a|o) $/.test(n)) n = n.replace(/ (de|da|do|en|a|o) $/, " ");
+  return n.trim();
+}
+
 /**
- * Al importar: los sitios del evento que se llaman igual que un lugar habitual de su concello (sin tildes ni
- * mayúsculas) toman sus coordenadas y su dirección de /admin/lugares. Si ya no queda ninguno aproximado,
- * las coordenadas dejan de estar «inferidas».
+ * El lugar habitual que corresponde a un sitio importado, del mismo concello:
+ *  1. el que se llama igual (sin tildes ni mayúsculas);
+ *  2. si no, el único que se llama igual quitando el nombre del concello («Coliseum» = «Coliseum A Coruña»);
+ *  3. si no, el de nombre parecido (`parecidoLugares`) que está a menos de 150 m de las coordenadas de la fuente.
+ * Solo con el nombre parecido no basta: «Auditorio Mar de Vigo» se parece tanto al Palacio de Congresos como al
+ * Auditorio Municipal; la distancia es la que decide.
+ */
+export function habitualDe(l: Pick<Lugar, "nombre" | "lat" | "lng">, concello: string, habituales: LugarConocido[]): LugarConocido | undefined {
+  const delConcello = habituales.filter((h) => normalizar(h.concello) === normalizar(concello));
+  const exacto = delConcello.find((h) => normalizar(h.nombre) === normalizar(l.nombre));
+  if (exacto) return exacto;
+  const sin = nombreSinConcello(l.nombre, concello);
+  const mismos = sin ? delConcello.filter((h) => nombreSinConcello(h.nombre, concello) === sin) : [];
+  if (mismos.length === 1) return mismos[0];
+  return delConcello
+    .filter((h) => !h.aprox && distanciaKm(l, h) <= CERCA_KM)
+    .map((h) => ({ h, p: parecidoLugares(l.nombre, h.nombre) }))
+    .filter((x) => x.p >= PARECIDO_MINIMO)
+    .sort((x, y) => y.p - x.p)[0]?.h;
+}
+
+/**
+ * Al importar: cada sitio que corresponde a un lugar habitual de su concello (`habitualDe`) toma su nombre,
+ * coordenadas y dirección, que son los revisados en /admin/lugares.
  */
 export function conLugaresHabituales<E extends Pick<EventoBorrador, "concello" | "lugares" | "inferido">>(e: E, habituales: LugarConocido[]): E {
   let r = e;
-  for (const l of habituales) r = aplicarLugar(r, l) ?? r;
+  for (const l of e.lugares) {
+    const h = habitualDe(l, e.concello, habituales);
+    if (!h) continue;
+    // aplicarLugar con el nombre de la fuente como «anterior»: cambia ese sitio y deja los demás como estaban
+    r = aplicarLugar(r, h, { nombre: l.nombre, concello: e.concello }) ?? r;
+  }
   if (r === e) return e;
   const aprox = r.lugares.some((l) => l.aprox);
   return aprox || !r.inferido ? r : { ...r, inferido: r.inferido.filter((x) => x !== "coordenadas") };
