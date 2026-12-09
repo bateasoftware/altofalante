@@ -95,7 +95,7 @@ export default function FilaLugarEditor({
     if (v.trim() && v !== auto && !("error" in parsearCoordenadas(v))) setAprox(false);
   }
 
-  const c = coords.trim() ? parsearCoordenadas(coords) : null;
+  const c = coords.trim() ? parsearCoordenadas(coords, montado ? concelloActual() : undefined) : null;
   const error = c && "error" in c ? c.error : null;
   const verEnMaps = c && !("error" in c) ? enlaceCoordenadas(c.lat, c.lng) : enlaceBuscarSitio(nombre || "sitio", montado ? concelloActual() : undefined);
   // Si no es un lugar habitual, los que se llaman parecido (en el mismo concello): quizá es el mismo

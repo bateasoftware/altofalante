@@ -51,9 +51,16 @@ export default function Publicado({ estado }: { estado: ResultadoPublicacion }) 
           {copiado ? "Copiado ✓" : "Copiar mensaje"}
         </button>
       </div>
-      <Link href="/admin" className="inline-block rounded-full border border-[var(--linea)] bg-white px-4 py-2 text-sm font-medium">
-        ← Siguiente pendiente
-      </Link>
+      <div className="flex flex-wrap gap-2">
+        {estado.siguiente ? (
+          <Link href={estado.siguiente} className="inline-block rounded-full bg-[var(--mar)] px-4 py-2 text-sm font-medium text-white">
+            Siguiente pendiente →
+          </Link>
+        ) : null}
+        <Link href={estado.lista ?? "/admin"} className="inline-block rounded-full border border-[var(--linea)] bg-white px-4 py-2 text-sm font-medium">
+          ← Pendientes
+        </Link>
+      </div>
     </div>
   );
 }

@@ -82,7 +82,10 @@ function enCola(id: string, filtro: FiltroCola, aviso: Record<string, string> = 
   return `/admin/${id}${q.size ? `?${q}` : ""}`;
 }
 
-/** Guarda los cambios o publica, según el botón pulsado ("accion": guardar | guardar-siguiente | publicar) */
+/**
+ * Guarda los cambios o publica, según el botón pulsado ("accion"): guardar | guardar-siguiente | publicar (y seguir con el
+ * siguiente de la cola, con el mismo filtro) | publicar-mensaje (y ver el mensaje para el organizador)
+ */
 export async function revisar(id: string, _previo: EstadoRevision, f: FormData): Promise<EstadoRevision> {
   await exigirAdmin();
   const a = almacen();
@@ -95,7 +98,8 @@ export async function revisar(id: string, _previo: EstadoRevision, f: FormData):
   await guardarHabituales(a, guardarLugares);
 
   const filtro = filtroDe(f);
-  if (f.get("accion") !== "publicar") {
+  const accionPublicar = f.get("accion") === "publicar" || f.get("accion") === "publicar-mensaje";
+  if (!accionPublicar) {
     await a.guardar(id, evento);
     const errorCartel = await guardarCartel(a, id, f, "pendiente");
     if (errorCartel) return { tipo: "errores", errores: [errorCartel] };
@@ -143,10 +147,20 @@ export async function revisar(id: string, _previo: EstadoRevision, f: FormData):
   // El contacto solo servía para este aviso: se borra (se muestra una última vez si hay que avisar a mano)
   if (r.contacto) await a.olvidarContacto(a.tipo === "local" ? r.slug : id);
 
-  const resultado: ResultadoPublicacion = { slug: r.slug, url, mensaje, aviso, avisos: v.avisos.filter((x) => !x.startsWith("deducido")) };
-  // Si no hay nada que contar (avisar a mano, advertencias), se sigue con el siguiente pendiente sin parar
-  const sinNovedades = (aviso.tipo === "ninguno" || aviso.tipo === "whatsapp-enviado") && resultado.avisos.length === 0;
-  if (sinNovedades && siguiente && siguiente.id !== id) redirect(enCola(siguiente.id, filtro, { publicado: r.slug }));
+  const haySiguiente = !!siguiente && siguiente.id !== id;
+  const resultado: ResultadoPublicacion = {
+    slug: r.slug,
+    url,
+    mensaje,
+    aviso,
+    avisos: v.avisos.filter((x) => !x.startsWith("deducido")),
+    ...(haySiguiente ? { siguiente: enCola(siguiente.id, filtro) } : {}),
+    lista: `/admin${consultaFiltro(filtro)}`,
+  };
+  // «Publicar y siguiente»: al siguiente de la cola con el mismo filtro, salvo que haya que avisar a mano a quien lo envió
+  // (email o WhatsApp fallido): su contacto ya se ha borrado y es la última vez que se puede ver
+  const avisarAMano = aviso.tipo === "email" || aviso.tipo === "whatsapp-error";
+  if (f.get("accion") === "publicar" && !avisarAMano && haySiguiente) redirect(enCola(siguiente.id, filtro, { publicado: r.slug }));
   (await cookies()).set(COOKIE_PUBLICADO, JSON.stringify(resultado), { httpOnly: true, sameSite: "strict", path: "/admin", maxAge: 600, secure: process.env.NODE_ENV === "production" });
   redirect(`/admin/publicado/${r.slug}`);
 }

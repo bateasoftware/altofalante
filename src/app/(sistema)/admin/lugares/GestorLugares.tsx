@@ -96,7 +96,7 @@ export default function GestorLugares({
   const sinUsar = lugares.filter(sinUso).length;
   const chip = (activo: boolean) => `rounded-full border px-3 py-1 text-xs ${activo ? "border-[var(--tinta)] bg-[var(--tinta)] text-white" : "border-[var(--linea)] bg-white hover:border-[var(--tinta)]"}`;
 
-  const c = edicion?.coords.trim() ? parsearCoordenadas(edicion.coords) : null;
+  const c = edicion?.coords.trim() ? parsearCoordenadas(edicion.coords, edicion.concello) : null;
   const punto: [number, number] | null = c && !("error" in c) ? [c.lat, c.lng] : null;
 
   /** El concello cuyo centro está más cerca (para un lugar nuevo creado con un clic en el mapa) */

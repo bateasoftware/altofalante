@@ -1,6 +1,8 @@
 // Coordenadas en el formato que da Google Maps al hacer clic derecho sobre un sitio: «42.1115, -8.7608»
 // (latitud, longitud). Se aceptan también espacios, coma decimal, enlaces de Google Maps y plus codes
-// («8CJ44XM3+PX», o el corto que enseña Google Maps: «4XM3+PX Vigo»).
+// («8CJ44XM3+PX», o el corto que enseña Google Maps: «4XM3+PX Vigo»). El corto se completa con el sitio que va detrás
+// del código («8HQR+F4 A Coruña»), o con el concello del lugar, o con Vigo-Pontevedra si no hay ninguno.
+import lugares from "../../data/lugares.json";
 
 export type Coordenadas = { lat: number; lng: number };
 
@@ -14,6 +16,35 @@ const ALFABETO = "23456789CFGHJMPQRVWX";
 const RESOLUCION = [20, 1, 0.05, 0.0025, 0.000125];
 /** Los plus codes cortos («4XM3+PX») no llevan los primeros caracteres: se completan con el sitio más cercano a este punto (provincia de Pontevedra) */
 export const REFERENCIA_PLUS_CODE: Coordenadas = { lat: 42.15, lng: -8.75 };
+
+/** Centros de los concellos y ciudades de fuera de la provincia, para completar los plus codes cortos que da Google Maps */
+const FUERA: Record<string, Coordenadas> = {
+  "A Coruña": { lat: 43.3623, lng: -8.4115 }, Coruña: { lat: 43.3623, lng: -8.4115 }, "La Coruña": { lat: 43.3623, lng: -8.4115 },
+  "Santiago de Compostela": { lat: 42.8782, lng: -8.5448 }, Santiago: { lat: 42.8782, lng: -8.5448 },
+  Lugo: { lat: 43.0097, lng: -7.556 }, Ourense: { lat: 42.336, lng: -7.864 }, Orense: { lat: 42.336, lng: -7.864 },
+  Ferrol: { lat: 43.4832, lng: -8.2369 }, Narón: { lat: 43.5167, lng: -8.1528 }, Oleiros: { lat: 43.3333, lng: -8.3167 },
+  Arteixo: { lat: 43.3047, lng: -8.5075 }, Culleredo: { lat: 43.2883, lng: -8.3886 }, Carballo: { lat: 43.213, lng: -8.691 },
+  Betanzos: { lat: 43.2792, lng: -8.2106 }, Ribeira: { lat: 42.5547, lng: -8.9914 }, Noia: { lat: 42.7853, lng: -8.8875 },
+  Boiro: { lat: 42.6475, lng: -8.8858 }, Padrón: { lat: 42.7389, lng: -8.6606 }, Ames: { lat: 42.8567, lng: -8.6542 },
+  Teo: { lat: 42.7583, lng: -8.5097 }, Arzúa: { lat: 42.9264, lng: -8.1636 }, Melide: { lat: 42.9142, lng: -8.0153 },
+  Fisterra: { lat: 42.9049, lng: -9.2636 }, Muros: { lat: 42.7756, lng: -9.0606 }, Viveiro: { lat: 43.6619, lng: -7.5944 },
+  Ribadeo: { lat: 43.5367, lng: -7.0408 }, Monforte: { lat: 42.5214, lng: -7.5139 }, "Monforte de Lemos": { lat: 42.5214, lng: -7.5139 },
+  Sarria: { lat: 42.7808, lng: -7.4142 }, Vilalba: { lat: 43.2967, lng: -7.6806 }, Verín: { lat: 41.9411, lng: -7.4361 },
+  "O Barco": { lat: 42.4153, lng: -6.9839 }, "O Barco de Valdeorras": { lat: 42.4153, lng: -6.9839 }, Xinzo: { lat: 42.0636, lng: -7.7253 },
+  "Xinzo de Limia": { lat: 42.0636, lng: -7.7253 }, Celanova: { lat: 42.1528, lng: -7.9575 }, "O Carballiño": { lat: 42.4317, lng: -8.0778 },
+};
+const sinTildes = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const SITIOS: [string, Coordenadas][] = [
+  ...Object.entries(lugares.concellos as Record<string, Coordenadas>).map(([n, c]): [string, Coordenadas] => [sinTildes(n), { lat: c.lat, lng: c.lng }]),
+  ...Object.entries(FUERA).map(([n, c]): [string, Coordenadas] => [sinTildes(n), c]),
+].sort((a, b) => b[0].length - a[0].length);
+
+/** El centro del concello o ciudad que se nombra en el texto («8HQR+F4 A Coruña», «Sala Capitol, Santiago»); el nombre más largo gana */
+export function referenciaDe(texto: string | undefined): Coordenadas | undefined {
+  if (!texto) return undefined;
+  const t = ` ${sinTildes(texto).replace(/[^a-z0-9ñ]+/g, " ")} `;
+  return SITIOS.find(([n]) => t.includes(` ${n.replace(/[^a-z0-9ñ]+/g, " ")} `))?.[1];
+}
 
 function esPlusCode(texto: string): string | null {
   // «4XM3+PX Vigo, Pontevedra» → «4XM3+PX»: lo que va detrás del código es el nombre del lugar
@@ -63,7 +94,7 @@ function decodificar(codigo: string, ref: Coordenadas): [number, number] {
 /** Plus code (completo o corto) → latitud y longitud, sin comprobar que caigan en Galicia. null si el texto no es un plus code. */
 export function plusCodeACoordenadas(texto: string, ref: Coordenadas = REFERENCIA_PLUS_CODE): [number, number] | null {
   const c = esPlusCode(texto);
-  return c ? decodificar(c, ref) : null;
+  return c ? decodificar(c, referenciaDe(texto.trim().slice(c.length)) ?? ref) : null;
 }
 
 const num = (s: string) => Number(s.replace(",", "."));
@@ -71,7 +102,8 @@ const num = (s: string) => Number(s.replace(",", "."));
 /** Los dos números de un texto (con o sin enlace de Google Maps alrededor) */
 function extraer(texto: string, ref: Coordenadas): [number, number] | null {
   const plus = esPlusCode(texto);
-  if (plus) return decodificar(plus, ref);
+  // El sitio escrito tras el código manda sobre el concello del formulario
+  if (plus) return decodificar(plus, referenciaDe(texto.trim().slice(plus.length)) ?? ref);
   const t = texto.trim().replace(/[°º]/g, "");
   // Enlaces de Google Maps: .../@42.11,-8.76,17z · ...!3d42.11!4d-8.76 · ?q=42.11,-8.76 · ?ll=42.11,-8.76
   const enlace = t.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/) ?? t.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/) ?? t.match(/[?&](?:q|ll|query)=(-?\d+(?:\.\d+)?)(?:,|%2C)\s*(-?\d+(?:\.\d+)?)/);
@@ -85,9 +117,11 @@ function extraer(texto: string, ref: Coordenadas): [number, number] | null {
   return null;
 }
 
-export function parsearCoordenadas(texto: string, referencia: Coordenadas = REFERENCIA_PLUS_CODE): Coordenadas | { error: string } {
-  const par = extraer(texto, referencia);
-  if (!par) return { error: "no entiendo las coordenadas: pega las de Google Maps (por ejemplo 42.1115, -8.7608) o su plus code (por ejemplo 8CJ44XM3+PX)" };
+/** `referencia`: un punto o el concello del lugar, para completar los plus codes cortos que no dicen dónde están */
+export function parsearCoordenadas(texto: string, referencia?: Coordenadas | string): Coordenadas | { error: string } {
+  const ref = (typeof referencia === "string" ? referenciaDe(referencia) : referencia) ?? REFERENCIA_PLUS_CODE;
+  const par = extraer(texto, ref);
+  if (!par) return { error: "no entiendo las coordenadas: pega las de Google Maps (por ejemplo 42.1115, -8.7608) o su plus code (por ejemplo 8CJ44XM3+PX o 4XM3+PX Vigo)" };
   const [lat, lng] = par;
   if (enGalicia(lat, lng)) return { lat, lng };
   if (enGalicia(lng, lat)) return { error: "parece que están al revés: primero va la latitud (42.1…) y luego la longitud (-8.7…)" };

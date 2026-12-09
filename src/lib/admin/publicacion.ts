@@ -8,5 +8,9 @@ export type ResultadoPublicacion = {
   /** Cómo se avisó a quien lo envió */
   aviso: { tipo: "whatsapp-enviado" } | { tipo: "whatsapp-error"; numero: string } | { tipo: "email"; email: string } | { tipo: "ninguno" };
   avisos: string[];
+  /** El siguiente pendiente de la cola con el mismo filtro, si queda alguno */
+  siguiente?: string;
+  /** La lista de pendientes con el mismo filtro */
+  lista?: string;
 };
 export const COOKIE_PUBLICADO = "axenda_publicado";

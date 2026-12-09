@@ -20,7 +20,7 @@ export async function guardarLugar(_previo: EstadoLugar, f: FormData): Promise<E
   const concello = texto(f, "concello");
   if (!nombre) return { tipo: "error", mensaje: "Escribe el nombre del sitio." };
   if (!concello) return { tipo: "error", mensaje: "Elige el concello." };
-  const c = parsearCoordenadas(texto(f, "coords"));
+  const c = parsearCoordenadas(texto(f, "coords"), concello);
   if ("error" in c) return { tipo: "error", mensaje: `Coordenadas: ${c.error}. También puedes hacer clic en el mapa.` };
   const lugar: LugarConocido = {
     nombre,

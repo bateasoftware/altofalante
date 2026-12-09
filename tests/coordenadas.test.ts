@@ -19,6 +19,17 @@ describe("plus codes", () => {
     const c = parsearCoordenadas("466Q+JM Nigrán, Pontevedra") as { lat: number; lng: number };
     cerca([c.lat, c.lng], 42.1115, -8.7608);
   });
+  test("corto de fuera de la provincia: con el sitio detrás o con el concello del lugar", () => {
+    // Coliseum: 8CMH8HQR+F4. Sin saber dónde, caería un grado más al sur (42.33)
+    cerca(plusCodeACoordenadas("8HQR+F4 A Coruña"), 43.33869, -8.40969);
+    const c = parsearCoordenadas("8HQR+F4 A Coruña, España") as { lat: number; lng: number };
+    cerca([c.lat, c.lng], 43.33869, -8.40969);
+    const d = parsearCoordenadas("8HQR+F4", "A Coruña") as { lat: number; lng: number };
+    cerca([d.lat, d.lng], 43.33869, -8.40969);
+    // Sala Capitol (Santiago)
+    const s = parsearCoordenadas("VFG4+PP Santiago de Compostela") as { lat: number; lng: number };
+    cerca([s.lat, s.lng], 42.87681, -8.54319);
+  });
   test("no se confunde con otros textos", () => {
     assert.equal(plusCodeACoordenadas("hola+adios"), null);
     assert.equal(plusCodeACoordenadas("466Q+J"), null);

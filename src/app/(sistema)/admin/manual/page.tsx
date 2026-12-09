@@ -80,6 +80,8 @@ async function Contenido() {
         <Lista
           items={[
             ["Revisar uno a uno", "Abre el primero y pasa al siguiente al publicar o descartar. En el ordenador la lista ya sale al lado."],
+            ["Publicar y siguiente", "Publica y abre el siguiente pendiente del mismo filtro (emisor, «sin imagen», «sin hora»…). Solo se para en el mensaje si hay que avisar a mano a quien lo envió por email (o falló el WhatsApp): su contacto se borra al publicar y es la última vez que se ve."],
+            ["Publicar y ver mensaje", "Publica y enseña el mensaje para el organizador (enlace y texto para copiar). Desde ahí, «Siguiente pendiente →» sigue con el mismo filtro."],
             ["Todos / Manual / WhatsApp…", "Filtra por canal o por quién lo envió."],
             ["⚠ Posibles duplicados", "Mismo día, concello y título parecido que otro pendiente o publicado. Míralos antes de publicar."],
             [
@@ -105,7 +107,7 @@ async function Contenido() {
             ["Atajos", "Ctrl/⌘ + Intro publica, Ctrl/⌘ + S guarda, Alt + ↑/↓ cambia de pendiente."],
             ["Comprobar", "Enlaces a la página original, a Google y a la web del concello, para confirmar fecha, hora y lugar."],
             ["Sesiones", "Cada día u hora del evento. Sin hora = todo el día. Varias sesiones si se repite."],
-            ["Lugares", "Escribe parte del nombre (y, si quieres, del concello: «audi nigr») y elige en la lista: cada lugar sale con su concello y parroquia, primero los del concello del evento (↑/↓ e Intro también valen). Las coordenadas aceptan lo que copias de Google Maps: «42.11, -8.76» o el plus code («8CJH466Q+JM»)."],
+            ["Lugares", "Escribe parte del nombre (y, si quieres, del concello: «audi nigr») y elige en la lista: cada lugar sale con su concello y parroquia, primero los del concello del evento (↑/↓ e Intro también valen). Las coordenadas aceptan lo que copias de Google Maps: «42.11, -8.76» o el plus code, completo («8CJH466Q+JM») o corto con el sitio detrás («8HQR+F4 A Coruña»). Si el corto no lleva sitio, se completa con el concello del evento."],
             ["Cartel", "Elige un archivo, pégalo (Ctrl/⌘+V, o el botón «Pegar imagen» en el móvil) o arrástralo."],
             ["Duración", "Automática, o fíjala como larga (exposición, feria): las largas salen solo el día que abren y en su última semana, y en «Exposiciones»."],
             ["Se repite cada año", "Para tener posicionada la página antes de la próxima edición."],

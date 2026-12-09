@@ -90,7 +90,7 @@ export function filasALugares(
     const direccion = f.direccion ? { direccion: f.direccion } : {};
     let lugar: Lugar;
     if (f.coords.trim()) {
-      const c = parsearCoordenadas(f.coords);
+      const c = parsearCoordenadas(f.coords, concello);
       if ("error" in c) return void errores.push(`${n}: ${c.error}`);
       lugar = { nombre: f.nombre, ...direccion, lat: c.lat, lng: c.lng, ...(f.aprox ? { aprox: true } : {}) };
     } else {

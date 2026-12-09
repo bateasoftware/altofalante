@@ -386,11 +386,14 @@ export default function FormularioRevision({
         </div>
       </details>
 
-      <div className="sticky bottom-0 -mx-1 flex gap-2 bg-[var(--fondo)]/95 px-1 py-3 backdrop-blur">
+      <div className="sticky bottom-0 -mx-1 flex flex-wrap gap-2 bg-[var(--fondo)]/95 px-1 py-3 backdrop-blur">
         {modo === "pendiente" ? (
           <>
             <button name="accion" value="publicar" disabled={pendiente} title="Ctrl/⌘ + Intro" className="flex-1 rounded-full bg-[var(--mar)] px-4 py-2.5 font-medium text-white disabled:opacity-60">
               {pendiente ? "Un momento…" : hayOtros ? "Publicar y siguiente" : "Publicar"}
+            </button>
+            <button name="accion" value="publicar-mensaje" disabled={pendiente} title="Publica y enseña el mensaje para avisar al organizador" className="rounded-full border border-[var(--mar)] bg-white px-4 py-2.5 font-medium text-[var(--mar)] disabled:opacity-60">
+              Publicar y ver mensaje
             </button>
             {hayOtros && (
               <button name="accion" value="guardar-siguiente" disabled={pendiente} className="rounded-full border border-[var(--linea)] bg-white px-4 py-2.5 font-medium disabled:opacity-60">
