@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { conLugaresHabituales, habitualDe, nombreSinConcello } from "../src/lib/lugares-propagar";
+import { aplicarLugar, conLugaresHabituales, habitualDe, nombreSinConcello } from "../src/lib/lugares-propagar";
 import { MAR_DE_VIGO } from "../src/lib/importar/wordpress";
 
 const habituales = [
@@ -50,4 +50,13 @@ test("un nombre parecido casa si está a menos de 150 m del lugar habitual", () 
   assert.equal(habitualDe(cerca, "Vigo", habituales)?.nombre, "Auditorio Palacio de Congresos Mar de Vigo");
   // Cerca pero con un nombre que no se parece: no
   assert.equal(habitualDe({ ...cerca, nombre: "Bar O Recanto" }, "Vigo", habituales), undefined);
+});
+
+test("al fijar un lugar en /admin/lugares se corrigen también los eventos con su nombre sin el concello", () => {
+  const coliseum = { nombre: "Coliseum A Coruña", concello: "A Coruña", lat: 43.3389, lng: -8.4098 };
+  const e = { concello: "A Coruña", lugares: [{ nombre: "Coliseum", direccion: "Rúa Francisco Pérez Carballo 2", lat: 43.3386, lng: -8.4095 }] };
+  assert.deepEqual(aplicarLugar(e, coliseum)?.lugares, [{ nombre: "Coliseum A Coruña", direccion: "Rúa Francisco Pérez Carballo 2", lat: 43.3389, lng: -8.4098 }]);
+  // Otro concello, o un sitio que ya es otro lugar habitual: no
+  assert.equal(aplicarLugar({ ...e, concello: "Vigo" }, coliseum), null);
+  assert.equal(aplicarLugar(e, coliseum, undefined, new Set(["a coruna|coliseum"])), null);
 });

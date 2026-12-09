@@ -9,14 +9,26 @@ import type { Evento, EventoBorrador, Lugar } from "./tipos";
 
 /**
  * El evento con el lugar cambiado, o null si no lo usa o ya estaba igual.
- * Un evento usa el lugar si alguno de sus sitios se llama igual (sin tildes ni mayúsculas) y es del mismo concello;
- * se compara con el nombre anterior y con el nuevo (así también se arreglan los eventos de un lugar recién creado).
+ * Un evento usa el lugar si alguno de sus sitios es del mismo concello y se llama igual (sin tildes ni mayúsculas)
+ * o igual quitando el nombre del concello («Coliseum» y «Coliseum A Coruña», `nombreSinConcello`); se compara con el
+ * nombre anterior y con el nuevo (así también se arreglan los eventos de un lugar recién creado). `otros` son las
+ * claves (`claveLugar`) de los demás lugares habituales: un sitio que ya se llama como otro de ellos no se toca.
  */
-export function aplicarLugar<E extends Pick<EventoBorrador, "concello" | "lugares">>(e: E, lugar: LugarConocido, anterior?: { nombre: string; concello: string }): E | null {
+export function aplicarLugar<E extends Pick<EventoBorrador, "concello" | "lugares">>(
+  e: E,
+  lugar: LugarConocido,
+  anterior?: { nombre: string; concello: string },
+  otros?: Set<string>,
+): E | null {
   const claves = new Set([claveLugar(lugar.nombre, lugar.concello), ...(anterior ? [claveLugar(anterior.nombre, anterior.concello)] : [])]);
+  const mismoConcello = normalizar(e.concello) === normalizar(lugar.concello);
+  // «Coliseum» → «coliseum»; los muy cortos no valen («Praza de Vigo» → «praza»)
+  const sinConcello = [lugar, ...(anterior ? [anterior] : [])].map((x) => nombreSinConcello(x.nombre, x.concello)).filter((n) => n.length >= 5);
   let cambia = false;
   const lugares = e.lugares.map((l): Lugar => {
-    if (!claves.has(claveLugar(l.nombre, e.concello))) return l;
+    const clave = claveLugar(l.nombre, e.concello);
+    const usa = claves.has(clave) || (mismoConcello && !otros?.has(clave) && sinConcello.includes(nombreSinConcello(l.nombre, e.concello)));
+    if (!usa) return l;
     const { aprox: _a, ...resto } = l;
     void _a;
     const nuevo: Lugar = {
@@ -45,9 +57,12 @@ export async function propagarLugar(
 ): Promise<{ publicados: number; pendientes: number }> {
   let publicados = 0;
   let pendientes = 0;
+  const clave = (x: { nombre: string; concello: string }) => claveLugar(x.nombre, x.concello);
+  const propias = new Set([clave(lugar), ...(anterior ? [clave(anterior)] : [])]);
+  const otros = new Set((await a.lugares()).map(clave).filter((k) => !propias.has(k)));
   const enAlmacen = await a.publicadosConId();
   for (const p of enAlmacen) {
-    const nuevo = aplicarLugar(p.evento, lugar, anterior);
+    const nuevo = aplicarLugar(p.evento, lugar, anterior, otros);
     if (!nuevo) continue;
     await a.guardarPublicado(p.id, nuevo);
     publicados++;
@@ -58,14 +73,14 @@ export async function propagarLugar(
     const retirados = new Set(await a.slugsRetirados());
     for (const e of repositorio) {
       if (enNube.has(e.slug) || retirados.has(e.slug)) continue;
-      const nuevo = aplicarLugar(e, lugar, anterior);
+      const nuevo = aplicarLugar(e, lugar, anterior, otros);
       if (!nuevo) continue;
       await a.adoptar(nuevo);
       publicados++;
     }
   }
   for (const p of await a.pendientes()) {
-    const nuevo = aplicarLugar(p.evento, lugar, anterior);
+    const nuevo = aplicarLugar(p.evento, lugar, anterior, otros);
     if (!nuevo) continue;
     await a.guardar(p.id, nuevo);
     pendientes++;
