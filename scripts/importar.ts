@@ -16,6 +16,8 @@ import { guardarFuentes, leerFuentes } from "../src/lib/fuentes";
 import { importarFuente } from "../src/lib/importar/ejecutar";
 import "../src/lib/importar/pdf"; // registra el importador de boletines en PDF
 import "../src/lib/importar/wordpress"; // registra Auditorio Mar de Vigo y Cultura Pontevedra
+import "../src/lib/importar/coruna"; // registra la agenda de A Coruña (recintos grandes, extras)
+import "../src/lib/importar/tribe"; // registra las webs con The Events Calendar (IFEVI)
 
 const args = process.argv.slice(2);
 const simular = args.includes("--simular");

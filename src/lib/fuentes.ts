@@ -21,7 +21,7 @@ export const FuenteSchema = z.strictObject({
   /** URL de datos para los importadores automáticos (ICS, JSON, PDF…). Puede llevar {MES} y {AÑO} */
   url_datos: z.string().optional(),
   /** Importador que la procesa en `npm run importar` (ver scripts/importar.ts) */
-  importador: z.enum(["ics", "vigo-agenda", "pdf-mensual", "mar-de-vigo", "cultura-pontevedra"]).optional(),
+  importador: z.enum(["ics", "vigo-agenda", "pdf-mensual", "mar-de-vigo", "cultura-pontevedra", "coruna-cultura", "tribe-events"]).optional(),
   /** Solo se importa si está activa */
   activa: z.boolean(),
   frecuencia: z.enum(Object.keys(FRECUENCIAS) as [keyof typeof FRECUENCIAS]),
@@ -32,6 +32,12 @@ export const FuenteSchema = z.strictObject({
   atribucion: z.string().optional(),
   /** Al importar se baja el cartel de su web si lo hay; `false` para no hacerlo en esta fuente (ver docs/fuentes.md) */
   carteles: z.boolean().optional(),
+  /** Puede traer eventos de fuera de la provincia (extras), solo de los `recintos` grandes. Lo decide una persona por fuente */
+  extra: z.boolean().optional(),
+  /** Solo se importa lo de estos recintos (nombre como lo escribe la fuente, sin tildes ni mayúsculas; vale el principio) */
+  recintos: z.array(z.string().min(1)).optional(),
+  /** Recinto fijo de la fuente, si su API no da coordenadas */
+  lugar: z.strictObject({ nombre: z.string().min(1), direccion: z.string().optional(), lat: z.number(), lng: z.number() }).optional(),
   notas: z.string().optional(),
 });
 

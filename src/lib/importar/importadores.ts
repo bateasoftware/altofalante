@@ -22,7 +22,7 @@ const REGLAS: [RegExp, Categoria][] = [
   [/\b(teatro|monologo|danza|circo|espectaculo|ballet|(el|o) musical|humor|comedia|maxia|magia)\b/, "teatro"],
   [/\b(concerto|concierto|musica|coro|banda|orquestra|orquesta|recital|jazz|rock|festival)\b/, "musica"],
   [/\b(infantil|nenos|ninos|cativos|familia|familiar|contacontos|cuentacuentos|obradoiro infantil)\b/, "infantil"],
-  [/\b(carreira|carrera|andaina|torneo|partido|deporte|deportivo|ruta|sendeirismo|senderismo|bicicleta|xogos)\b/, "deporte"],
+  [/\b(carreira|carrera|andaina|torneo|partido|baloncesto|balonmano|futbol|deporte|deportivo|ruta|sendeirismo|senderismo|bicicleta|xogos)\b/, "deporte"],
   [/\b(solidari[ao]|benefic[ao]|recadacion|recaudacion)\b/, "solidario"],
   [/\b(mercado|mercadillo|feira|feria|rastro)\b/, "mercadillo"],
   [/\b(gastronom|degustacion|cata|magosto|polbo|pulpo|viño|vino|comida|xantar)\b/, "gastronomia"],

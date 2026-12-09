@@ -1,7 +1,8 @@
 // La zona que cubrimos: los 61 concellos de la provincia de Pontevedra en data/lugares.json (con su centro, comarca y parroquias).
 // Lo de fuera son «extras»: se publican porque una persona lo decide (Navidad para el Apalpador, algo relevante que nos mandan),
 // salen en la agenda general con su concello bien visible, pero sus páginas de concello no se indexan ni van al sitemap.
-// Los importadores no traen extras: solo lo de la zona (`ubicar` en src/lib/importar/ubicar.ts).
+// Los importadores no traen extras (`ubicar` en src/lib/importar/ubicar.ts), salvo las fuentes con `extra: true` y solo de
+// sus `recintos` grandes (agenda de A Coruña): entran como pendientes y una persona decide.
 import lugares from "../../data/lugares.json";
 import { slugConcello } from "./slug";
 

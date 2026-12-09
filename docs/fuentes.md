@@ -35,6 +35,13 @@ Cómo conseguir eventos de forma recurrente más allá del grupo de WhatsApp. El
 
 - **Auditorio Mar de Vigo** (importador `mar-de-vigo`, desde el 7/12/2026). WordPress con Modern Events Calendar: la API (`/wp-json/wp/v2/mec-events`) da la lista sin fechas, así que se mira la ficha de los 40 últimos publicados (día del JSON-LD `Event`, hora del bloque «Hora»). Su iCal por evento pone la hora local con «Z» (una hora de más en invierno): no se usa. Lugar fijo con el nombre del lugar habitual («Auditorio Palacio de Congresos Mar de Vigo»), así que toma las coordenadas de `/admin/lugares`.
 - **Cultura Pontevedra** (importador `cultura-pontevedra`, desde el 7/12/2026). WordPress con EventON (`/wp-json/wp/v2/ajde_events`, los 40 últimos). Los conciertos en bares traen una cabecera con «Data», «Hora inicio», «Hora remate», «Nome do establecemento» y «Enderezo»; si el año está mal (pasa: «03/12/2027 (xoves)») y el día de la semana cuadra con el anterior, se corrige y se avisa en «inferido». Lo demás (teatro, Pazo da Cultura) se fecha con el `data-time` de la ficha, en UTC.
+- **Agenda cultural de A Coruña** (importador `coruna-cultura`, desde el 9/12/2026). Es un extra de fuera de la provincia (`"extra": true`) y solo trae los `recintos` grandes: Coliseum, Teatro Colón, Teatro Rosalía de Castro y Palacio da Ópera. Cómo funciona:
+  - Lee el listado de próximos eventos de 150 días. Lleva schema.org en RDFa: fecha, recinto con coordenadas, precio e imagen.
+  - Va de 5 en 5 con `argPag` y espera 1,5 s entre páginas.
+  - La hora es la primera del bloque «Horario», sin contar la de apertura de puertas.
+  - Descarta los avisos («Cancelación», «Aprazamento») y los ciclos de más de 14 días («Colón Cinema»).
+  - Quita «Concerto de» del título.
+- **IFEVI** (importador `tribe-events`, desde el 9/12/2026). Usa la API de The Events Calendar (`/wp-json/tribe/events/v1/events`), así que vale para cualquier web con ese plugin. Como no da coordenadas, se usa el `lugar` fijo de la fuente, tomado de OpenStreetMap.
 - Los dos solo piden la ficha de lo que no llegó antes (`yaVisto`), con una pausa entre peticiones, y nunca copian la descripción.
 - **Carteles de la web de la fuente**: siempre que la fuente da imagen, el importador la baja y la pone en el pendiente. Lo decidió Juan el 9/12/2026. Se guarda como JPEG de 1600 px como mucho (`src/lib/importar/cartel.ts`); si no se puede bajar, el pendiente llega igual, sin cartel. Para no hacerlo en una fuente concreta, `"carteles": false` en `data/fuentes.json`. De dónde sale la imagen en cada fuente:
   - Auditorio Mar de Vigo: el `og:image` de la ficha, que es el cartel oficial.
@@ -160,7 +167,7 @@ Si publica un calendario ICS, basta con `"importador": "ics"`, `url_datos` y `"a
 
 ## Salas, teatros y agendas de la provincia (revisado el 7/12/2026)
 
-Programaciones que se pueden leer nosotros mismos. Mar de Vigo y Cultura Pontevedra ya se importan solas (ver arriba); el resto, `revision-manual`:
+Programaciones que se pueden leer nosotros mismos. Mar de Vigo, Cultura Pontevedra, IFEVI y la agenda de A Coruña ya se importan solas (ver arriba); el resto, `revision-manual`:
 
 | Fuente | Cómo se lee |
 |---|---|
@@ -193,8 +200,9 @@ Descartadas:
 - Ticketeras y agregadores (Taquilla, Planomato, Songkick…): solo como alerta, como el resto de agregadores.
 - Ferrol: no se encontró agenda legible.
 
-**Cómo encajarían** (pendiente de decidir con Juan antes de hacer los importadores):
-- Lo de fuera de la provincia ya existe como «extra»: sale en la agenda general con su concello, va al final de `/concellos`, sus páginas van con `noindex`, y no entra en el widget ni en el mediakit.
-- Hoy la regla es que los importadores nunca traen extras. Para esto habría que permitirlo en fuentes marcadas a propósito, por ejemplo `"extra": true` en `data/fuentes.json`, solo con los recintos grandes de cada una.
-- Todo seguiría entrando como pendiente: Juan decide qué se publica.
-- Habría que pensar si los extras van mezclados en la agenda de cada día o en un bloque propio, del tipo «Grandes eventos en Galicia».
+**Hecho (9/12/2026):** A Coruña e IFEVI se importan solos (ver «Fuentes automatizables»). Lo de A Coruña entra como «extra»:
+- Solo de las fuentes con `"extra": true` y de sus `recintos`.
+- Entra como pendiente: Juan decide qué se publica.
+- En la web sale en la agenda general con su concello y al final de `/concellos`. Sus páginas van con `noindex` y no entra en el widget ni en el mediakit.
+
+Pendiente de pensar: si los extras van mezclados en la agenda de cada día o en un bloque propio, del tipo «Grandes eventos en Galicia». Siguientes candidatas, por orden: Sinfónica de Galicia, Compostela Cultura (Auditorio de Galicia), Ourense y Lugo.

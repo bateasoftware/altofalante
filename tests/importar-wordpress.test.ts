@@ -75,7 +75,7 @@ describe("Cultura Pontevedra (EventON)", () => {
 });
 
 test("textoPlano quita etiquetas y entidades", () => {
-  assert.equal(textoPlano("ROCK EN FAMILIA &#8211; CHRISTMAS&nbsp;PARTY <b>&amp;</b> m&aacute;s"), "ROCK EN FAMILIA – CHRISTMAS PARTY & m&aacute;s");
+  assert.equal(textoPlano("ROCK EN FAMILIA &#8211; CHRISTMAS&nbsp;PARTY <b>&amp;</b> m&aacute;s"), "ROCK EN FAMILIA – CHRISTMAS PARTY & más");
 });
 
 test("imagenFicha: og:image o la imagen del JSON-LD, solo http(s)", () => {

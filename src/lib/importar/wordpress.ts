@@ -15,7 +15,16 @@ const RECIENTES = 40;
 const PAUSA_MS = 600;
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-const ENTIDADES: Record<string, string> = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " ", hellip: "…", ndash: "–", mdash: "—" };
+const ENTIDADES: Record<string, string> = {
+  amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " ", hellip: "…", ndash: "–", mdash: "—", euro: "€",
+  laquo: "«", raquo: "»", ldquo: "“", rdquo: "”", lsquo: "‘", rsquo: "’", iexcl: "¡", iquest: "¿", ordf: "ª", ordm: "º", middot: "·",
+};
+// Letras con tilde, diéresis, eñe y cedilla: «&oacute;», «&Ntilde;», «&uuml;»…
+const MARCAS: Record<string, string> = { acute: "\u0301", grave: "\u0300", uml: "\u0308", tilde: "\u0303", cedil: "\u0327", circ: "\u0302" };
+const letraConMarca = (n: string) => {
+  const m = n.match(/^([a-zA-Z])(acute|grave|uml|tilde|cedil|circ)$/);
+  return m ? (m[1] + MARCAS[m[2]]).normalize("NFC") : undefined;
+};
 /** HTML → texto plano. Con `lineas`, cada párrafo o <br> queda en su línea */
 export function textoPlano(html: string, { lineas = false } = {}): string {
   const t = html
@@ -23,7 +32,7 @@ export function textoPlano(html: string, { lineas = false } = {}): string {
     .replace(/<[^>]+>/g, " ")
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/&([a-z]+);/gi, (m, n) => ENTIDADES[n.toLowerCase()] ?? m);
+    .replace(/&([a-z]+);/gi, (m, n) => ENTIDADES[n.toLowerCase()] ?? letraConMarca(n) ?? m);
   if (!lineas) return t.replace(/\s+/g, " ").trim();
   return t
     .split("\n")

@@ -346,13 +346,13 @@
       "concello": "Vigo",
       "url": "https://auditoriomardevigo.com/programacion/",
       "metodo": "api",
+      "url_datos": "https://auditoriomardevigo.com/wp-json/wp/v2/mec-events",
+      "importador": "mar-de-vigo",
       "activa": true,
       "frecuencia": "diaria",
       "ultima_revision": "2026-12-07",
       "estado": "verificada",
-      "notas": "Importador mar-de-vigo: lista de la API de WordPress (/wp-json/wp/v2/mec-events, los 40 últimos) y fecha y hora de la ficha de cada evento (JSON-LD y bloque «Hora»; su iCal pone la hora local con Z y no se usa). robots.txt lo permite.",
-      "url_datos": "https://auditoriomardevigo.com/wp-json/wp/v2/mec-events",
-      "importador": "mar-de-vigo"
+      "notas": "Importador mar-de-vigo: lista de la API de WordPress (/wp-json/wp/v2/mec-events, los 40 últimos) y fecha y hora de la ficha de cada evento (JSON-LD y bloque «Hora»; su iCal pone la hora local con Z y no se usa). robots.txt lo permite."
     },
     {
       "id": "cultura-pontevedra",
@@ -361,13 +361,13 @@
       "concello": "Pontevedra",
       "url": "https://cultura.pontevedra.gal/",
       "metodo": "api",
+      "url_datos": "https://cultura.pontevedra.gal/wp-json/wp/v2/ajde_events",
+      "importador": "cultura-pontevedra",
       "activa": true,
       "frecuencia": "diaria",
       "ultima_revision": "2026-12-07",
       "estado": "verificada",
-      "notas": "Importador cultura-pontevedra: lista de la API de WordPress (/wp-json/wp/v2/ajde_events, los 40 últimos). Conciertos en bares: fecha, hora y local en la cabecera del texto («Data», «Hora inicio», «Nome do establecemento»). El resto: data-time de la ficha (UTC). robots.txt solo prohíbe /feed/.",
-      "url_datos": "https://cultura.pontevedra.gal/wp-json/wp/v2/ajde_events",
-      "importador": "cultura-pontevedra"
+      "notas": "Importador cultura-pontevedra: lista de la API de WordPress (/wp-json/wp/v2/ajde_events, los 40 últimos). Conciertos en bares: fecha, hora y local en la cabecera del texto («Data», «Hora inicio», «Nome do establecemento»). El resto: data-time de la ficha (UTC). robots.txt solo prohíbe /feed/."
     },
     {
       "id": "concello-tui",
@@ -433,6 +433,49 @@
       "ultima_revision": "2026-12-07",
       "estado": "verificada",
       "notas": "El calendario se carga con JavaScript: mirarlo en el navegador. Instagram: teatro_ensalle."
+    },
+    {
+      "id": "coruna-cultura",
+      "nombre": "Agenda cultural do Concello da Coruña (Coliseum, Colón, Rosalía, Ópera)",
+      "tipo": "oficial",
+      "concello": "A Coruña",
+      "url": "https://www.coruna.gal/cultura/gl/axenda/proximos-eventos",
+      "metodo": "api",
+      "url_datos": "https://www.coruna.gal/cultura/gl/axenda/proximos-eventos",
+      "importador": "coruna-cultura",
+      "activa": true,
+      "frecuencia": "diaria",
+      "ultima_revision": "2026-12-09",
+      "estado": "verificada",
+      "extra": true,
+      "recintos": [
+        "Coliseum",
+        "Teatro Colón",
+        "Teatro Rosalía de Castro",
+        "Palacio da Ópera"
+      ],
+      "notas": "Importador coruna-cultura: listado de próximos eventos con schema.org en RDFa (fecha, hora, recinto con coordenadas, precio e imagen), por rango de 150 días y paginado con argPag (5 por página, 1,5 s entre páginas). Solo los recintos grandes; son extras de fuera de la provincia. Los avisos de cancelación o aplazamiento se descartan. robots.txt solo prohíbe /portal/."
+    },
+    {
+      "id": "ifevi",
+      "nombre": "IFEVI (Instituto Feiral de Vigo)",
+      "tipo": "equipamiento",
+      "concello": "Vigo",
+      "url": "https://ifevi.com/eventos/",
+      "metodo": "api",
+      "url_datos": "https://ifevi.com/wp-json/tribe/events/v1/events",
+      "importador": "tribe-events",
+      "activa": true,
+      "frecuencia": "semanal",
+      "ultima_revision": "2026-12-09",
+      "estado": "verificada",
+      "lugar": {
+        "nombre": "IFEVI",
+        "direccion": "Avenida do Aeroporto, 772",
+        "lat": 42.223442,
+        "lng": -8.63917
+      },
+      "notas": "Importador tribe-events: API de The Events Calendar (/wp-json/tribe/events/v1/events). No da coordenadas: se usa el lugar fijo (de OpenStreetMap, «Recinto Feiral IFEVI»). robots.txt prohíbe ?ical=, no la API."
     }
   ]
 }
