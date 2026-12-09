@@ -170,3 +170,31 @@ Programaciones que se pueden leer nosotros mismos. Mar de Vigo y Cultura Ponteve
 | Teatro Ensalle | Calendario que se carga con JavaScript: mirarlo en el navegador. |
 
 Sin programación legible: La Fábrica de Chocolate y Sala Rouge (solo redes), Teatro Afundación (403), Lalín y Redondela (comprobación anti-bots), Cangas (bloquea bots); las webs de Marín, Moaña, O Porriño y Cambados no resuelven con el dominio `.gal` (buscar el bueno). El listado de salas con contactos es privado (`privado/locales-provincia.csv`).
+
+## Grandes recintos de Galicia (revisado el 9/12/2026)
+
+Idea de Juan: los conciertos y espectáculos grandes visten mucho la agenda (se vio con el Auditorio Mar de Vigo), y la gente de la provincia también va a A Coruña o a Santiago para eso. Se buscaron los recintos grandes de toda Galicia y se miró si su programación se puede leer sola, por orden de lo que aportan.
+
+| Prioridad | Fuente | Recintos | Cómo se lee | Notas |
+|---|---|---|---|---|
+| 1 | **Agenda cultural del Concello da Coruña** (`coruna.gal/cultura/gl/axenda/proximos-eventos`) | Coliseum, Teatro Colón, Teatro Rosalía de Castro, Palacio da Ópera (y bibliotecas, que no interesan) | El listado lleva schema.org en RDFa: `startDate`, hora («21.00 h»), recinto con latitud y longitud, precio e imagen de 1200 px. Se pide por rango de fechas (`DateRange_fechaIni`/`Fin`, `dd/mm/aaaa`) y se pagina con `argPag` (5 por página). | Del 10/12 al 31/3 dio 96 eventos, unos 30 en los cuatro recintos grandes (Bunbury, Cirque du Soleil, Sergio Dalma, La Cubana, The Book of Mormon, Carlos Núñez…). Trae avisos de «Cancelación» y «Aprazamento» como eventos (se descartan) y los partidos del Leyma. robots.txt lo permite. |
+| 2 | **IFEVI** (Vigo, ya en la provincia) | Recinto ferial | WordPress con The Events Calendar: API `/wp-json/tribe/events/v1/events`, con fecha, recinto, precio e imagen. | Pocos eventos (ferias como Vigolandia), pero muy fácil. robots.txt prohíbe `?ical=`, no la API. El importador valdría para cualquier web con The Events Calendar. |
+| 3 | **Sinfónica de Galicia** (`sinfonicadegalicia.com/concierto/<id>/…`) | Palacio da Ópera (A Coruña) | Unas 46 fichas de concierto en la portada; sin JSON-LD, habría que leer el HTML. | La agenda de A Coruña ya trae parte. |
+| 4 | **Compostela Cultura** (`compostelacultura.gal`) | Auditorio de Galicia, Teatro Principal de Santiago, Real Filharmonía | Drupal con calendario por día y por género; sin datos estructurados. | robots.txt pide 10 s entre peticiones. |
+| 5 | **Concello de Ourense** (`ourense.gal/gl/proximoseventos/`) | Auditorio Municipal, Teatro Principal | Fichas `/gl/evento/<slug>` en HTML. | Sin datos estructurados. |
+| 6 | **Concello de Lugo** (`concellodelugo.gal/gl/axenda/portada-eventos?date=AAAA-MM`) | Auditorio Gustavo Freire | Drupal, vista por meses. | robots.txt pide 10 s. |
+
+Descartadas:
+- Turismo de Galicia: robots.txt prohíbe `/axenda-cultural/`.
+- Palexco: prohíbe `/agenda/`.
+- Santiago Turismo: el RSS solo da lo de hoy y sin recinto estructurado. Su robots.txt deja entrar a todos, pero cierra la puerta a los bots de IA.
+- Cultura de Galicia (iCal que ya importamos): cubre toda Galicia pero trae poco, unos 114 eventos y casi ningún recinto grande.
+- Multiusos Fontes do Sar y Coliseum: no tienen web propia con programación. El Coliseum sale en la agenda de A Coruña.
+- Ticketeras y agregadores (Taquilla, Planomato, Songkick…): solo como alerta, como el resto de agregadores.
+- Ferrol: no se encontró agenda legible.
+
+**Cómo encajarían** (pendiente de decidir con Juan antes de hacer los importadores):
+- Lo de fuera de la provincia ya existe como «extra»: sale en la agenda general con su concello, va al final de `/concellos`, sus páginas van con `noindex`, y no entra en el widget ni en el mediakit.
+- Hoy la regla es que los importadores nunca traen extras. Para esto habría que permitirlo en fuentes marcadas a propósito, por ejemplo `"extra": true` en `data/fuentes.json`, solo con los recintos grandes de cada una.
+- Todo seguiría entrando como pendiente: Juan decide qué se publica.
+- Habría que pensar si los extras van mezclados en la agenda de cada día o en un bloque propio, del tipo «Grandes eventos en Galicia».
