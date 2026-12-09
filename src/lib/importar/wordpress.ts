@@ -98,8 +98,11 @@ export function imagenFicha(html: string): string | undefined {
   return url && /^https?:\/\/\S+$/.test(url) ? url : undefined;
 }
 
-/** Auditorio Mar de Vigo (Avenida de Beiramar 59). Coordenadas a revisar en /admin/lugares */
-const MAR_DE_VIGO: Lugar = { nombre: "Auditorio Mar de Vigo", direccion: "Avenida de Beiramar, 59", lat: 42.2421, lng: -8.7272, aprox: true };
+/**
+ * Auditorio Mar de Vigo (Avenida de Beiramar 59), con el mismo nombre que en /admin/lugares: al importar toma de allí
+ * las coordenadas revisadas (si cambias el nombre del lugar habitual, cámbialo también aquí)
+ */
+export const MAR_DE_VIGO: Lugar = { nombre: "Auditorio Palacio de Congresos Mar de Vigo", direccion: "Avenida de Beiramar, 59", lat: 42.231438, lng: -8.734437 };
 
 /** «5:00 pm» → «17:00» */
 export function hora12(t: string): string | null {

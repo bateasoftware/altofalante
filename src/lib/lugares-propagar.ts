@@ -69,3 +69,16 @@ export async function propagarLugar(
   }
   return { publicados, pendientes };
 }
+
+/**
+ * Al importar: los sitios del evento que se llaman igual que un lugar habitual de su concello (sin tildes ni
+ * mayúsculas) toman sus coordenadas y su dirección de /admin/lugares. Si ya no queda ninguno aproximado,
+ * las coordenadas dejan de estar «inferidas».
+ */
+export function conLugaresHabituales<E extends Pick<EventoBorrador, "concello" | "lugares" | "inferido">>(e: E, habituales: LugarConocido[]): E {
+  let r = e;
+  for (const l of habituales) r = aplicarLugar(r, l) ?? r;
+  if (r === e) return e;
+  const aprox = r.lugares.some((l) => l.aprox);
+  return aprox || !r.inferido ? r : { ...r, inferido: r.inferido.filter((x) => x !== "coordenadas") };
+}

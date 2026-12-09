@@ -1,6 +1,7 @@
 // Ejecuta un importador y guarda los candidatos nuevos como pendientes.
 import type { Almacen } from "../almacen";
 import { UMBRAL_SEGURO, type Detector } from "../duplicados";
+import { conLugaresHabituales } from "../lugares-propagar";
 import type { Fuente } from "../fuentes";
 import type { EventoBorrador } from "../tipos";
 import { cartelDeLaFuente } from "./cartel";
@@ -32,8 +33,11 @@ export async function importarFuente(
   const candidatos: Candidato[] = await importar(fuente, (uid) => destino.yaVisto({ id_fuente: fuente.id, uid }));
   const r: ResultadoImportacion = { creados: [], yaVistos: 0, pasados: 0, repetidos: 0 };
   const vistos = new Set<string>();
+  // Los lugares habituales de /admin/lugares (con las coordenadas revisadas): ganan a lo que trae el importador
+  const habituales = await destino.lugares().catch(() => []);
 
-  for (const c of candidatos) {
+  for (const leido of candidatos) {
+    const c = { ...leido, evento: conLugaresHabituales(leido.evento, habituales) };
     const ses = c.evento.sesiones;
     const ultimo = ses[ses.length - 1];
     // Lo que ya terminó no interesa
