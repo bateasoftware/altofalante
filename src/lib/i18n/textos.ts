@@ -247,6 +247,13 @@ const es = {
   concello: {
     volver: "← Concellos",
     h1: (c: string) => `Qué hacer en ${c}`,
+    // Concellos de fuera de la provincia (extras): aviso y llamada a enviar
+    fuera: {
+      titulo: (c: string) => `Aún tenemos pocos planes de ${c}`,
+      texto:
+        "altofalante recoge todos los planes de la provincia de Pontevedra y los grandes de Galicia. De fuera de la provincia publicamos los grandes y lo que nos mandáis: si organizas algo aquí o conoces algún plan, envíanoslo y lo publicamos gratis.",
+      boton: "Enviar un evento",
+    },
     titulo: (c: string) => `Qué hacer en ${c}: agenda de eventos`,
     descripcion: (c: string) => `Fiestas, cine, deporte, mercadillos y actividades infantiles en ${c}. Agenda actualizada con mapa y calendario.`,
     // Frase de arriba y preguntas frecuentes (con las cifras del día, calculadas en el servidor)
@@ -433,7 +440,7 @@ const es = {
     descripcion: "Manda el cartel de tu evento y lo publicamos gratis en la agenda.",
     h1: "¿Organizas algo? Publícalo gratis",
     intro:
-      "Mándanos el cartel tal cual lo compartes por WhatsApp o redes. Nosotros sacamos la fecha, el lugar y el resto, y lo ponemos en el mapa y en el calendario.",
+      "Mándanos el cartel tal cual lo compartes por WhatsApp o redes. Nosotros sacamos la fecha, el lugar y el resto, y lo ponemos en el mapa y en el calendario. De la provincia de Pontevedra o de cualquier concello de Galicia.",
     pasos: [
       ["Envía el cartel", "Una imagen y, si quieres, dos líneas con lo que no aparezca en él."],
       ["Lo revisamos", "Comprobamos fecha, hora y lugar. Suele estar publicado el mismo día."],
@@ -659,6 +666,12 @@ const gl: Textos = {
   concello: {
     volver: "← Concellos",
     h1: (c: string) => `Que facer en ${c}`,
+    fuera: {
+      titulo: (c: string) => `Aínda temos poucos plans de ${c}`,
+      texto:
+        "altofalante recolle todos os plans da provincia de Pontevedra e os grandes de Galicia. De fóra da provincia publicamos os grandes e o que nos mandades: se organizas algo aquí ou coñeces algún plan, mándanolo e publicámolo gratis.",
+      boton: "Enviar un evento",
+    },
     titulo: (c: string) => `Que facer en ${c}: axenda de eventos`,
     descripcion: (c: string) => `Festas, cine, deporte, mercadiños e actividades infantís en ${c}. Axenda actualizada con mapa e calendario.`,
     resumen: (c: string, fecha: string, r: { semana: number; hoy: number; finde: number; ninos: number; gratis: number }) => {
@@ -843,7 +856,7 @@ const gl: Textos = {
     descripcion: "Manda o cartel do teu evento e publicámolo gratis na axenda.",
     h1: "Organizas algo? Publícao gratis",
     intro:
-      "Mándanos o cartel tal e como o compartes por WhatsApp ou redes. Nós sacamos a data, o lugar e o resto, e poñémolo no mapa e no calendario.",
+      "Mándanos o cartel tal e como o compartes por WhatsApp ou redes. Nós sacamos a data, o lugar e o resto, e poñémolo no mapa e no calendario. Da provincia de Pontevedra ou de calquera concello de Galicia.",
     pasos: [
       ["Envía o cartel", "Unha imaxe e, se queres, dúas liñas co que non apareza nel."],
       ["Revisámolo", "Comprobamos data, hora e lugar. Adoita estar publicado o mesmo día."],

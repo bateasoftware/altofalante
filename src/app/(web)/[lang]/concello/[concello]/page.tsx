@@ -45,6 +45,15 @@ export default async function PaginaConcello({ params }: PageProps<"/[lang]/conc
       <Suspense fallback={<div className="mb-5 h-6" aria-hidden />}>
         <FraseConcello lang={lang} concello={c} eventos={eventos} />
       </Suspense>
+      {!c.zona && (
+        <aside className="mb-6 rounded-2xl border border-[var(--linea)] bg-[var(--arena)] p-4 sm:p-5">
+          <p className="font-display text-lg">{t.fuera.titulo(c.nombre)}</p>
+          <p className="mt-1 text-sm leading-relaxed">{t.fuera.texto}</p>
+          <Link href={ruta(lang, "/enviar")} className="mt-3 inline-block rounded-full bg-[var(--tinta)] px-4 py-2 text-sm font-medium text-[var(--fondo)] hover:opacity-90">
+            📨 {t.fuera.boton}
+          </Link>
+        </aside>
+      )}
       <div className="mb-8">
         <Atajos
           etiqueta={TEXTOS[lang].inicio.atajos}
