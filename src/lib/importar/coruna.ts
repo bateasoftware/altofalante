@@ -1,11 +1,12 @@
 // Agenda cultural del Concello da Coruña (coruna.gal/cultura). El listado de «próximos eventos» lleva schema.org en RDFa
 // (startDate, recinto con latitud y longitud, precio e imagen); se pide por rango de fechas y se pagina con `argPag`
 // (5 por página). Solo se importan los recintos grandes de `fuente.recintos` (Coliseum, Colón, Rosalía, Ópera): es un
-// «extra» de fuera de la provincia (ver docs/fuentes.md, «Grandes recintos de Galicia»). Nunca se copia la descripción.
+// «extra» de fuera de la provincia (ver docs/fuentes.md, «Grandes recintos de Galicia»). De cada evento nuevo se lee
+// además su ficha para traer la descripción completa (`descripcion`), tal como la publica el Concello.
 import { fechaHoraGalicia } from "../fechas";
 import type { Fuente } from "../fuentes";
 import type { EventoBorrador, Lugar } from "../tipos";
-import { categoriasDe, descargar, IMPORTADORES, idiomaDe, resumenPropio, slugDe, type Candidato } from "./importadores";
+import { categoriasDe, descargar, IMPORTADORES, idiomaDe, resumenPropio, slugDe, type Candidato, type Saltar } from "./importadores";
 import { normalizar } from "./ubicar";
 import { textoPlano } from "./wordpress";
 
@@ -76,6 +77,24 @@ export function leerListadoCoruna(html: string): EventoCoruna[] {
   return salida;
 }
 
+/**
+ * Descripción completa de la ficha de un evento (`<div class="cuerpo" property='description'>`), en texto plano con un
+ * párrafo por línea. Sin ficha o vacía, undefined.
+ */
+export function descripcionCoruna(html: string): string | undefined {
+  const cuerpo = html.match(/<div class="cuerpo" property='description'\s*>([\s\S]*?)<\/div><\/section>/)?.[1];
+  if (!cuerpo) return undefined;
+  // Las etiquetas de bloque separan párrafos; las de dentro de una línea (<strong>, <a>…) no separan palabras
+  const conSaltos = cuerpo.replace(/<\/?(p|div|li|h\d)\b[^>]*>|<br\s*\/?>/gi, "</p>").replace(/<(?!\/p>)[^>]+>/g, "");
+  const texto = textoPlano(conSaltos, { lineas: true })
+    .split("\n")
+    // «Venda de localidades:» sin nada detrás: era una lista de enlaces que en texto plano se pierde
+    .filter((l, i, ls) => !(i === ls.length - 1 && /:\s*$/.test(l)))
+    .join("\n")
+    .trim();
+  return texto || undefined;
+}
+
 /** Número de páginas que dice el paginador («20 Páxinas») */
 export const paginasCoruna = (html: string) => Number(html.match(/class="numPags">(\d+)/)?.[1] ?? 1);
 
@@ -116,7 +135,7 @@ export function candidatoCoruna(e: EventoCoruna, fuente: Fuente, recibido = fech
   return { uid: e.id, evento, ...(e.imagen ? { cartel: e.imagen } : {}) };
 }
 
-export async function importarCoruna(fuente: Fuente, hoy = fechaHoraGalicia().slice(0, 10)): Promise<Candidato[]> {
+export async function importarCoruna(fuente: Fuente, saltar: Saltar = async () => false, hoy = fechaHoraGalicia().slice(0, 10)): Promise<Candidato[]> {
   const hasta = new Date(Date.parse(`${hoy}T12:00:00Z`) + DIAS * 864e5).toISOString().slice(0, 10);
   const url = new URL(fuente.url_datos!);
   url.searchParams.set("categoriaTipo", "Suceso");
@@ -131,10 +150,21 @@ export async function importarCoruna(fuente: Fuente, hoy = fechaHoraGalicia().sl
     if (n === 1) paginas = paginasCoruna(html);
     for (const e of leerListadoCoruna(html)) {
       const c = candidatoCoruna(e, fuente);
-      if (c) salida.push(c);
+      if (!c) continue;
+      // La ficha solo de lo que no llegó antes, con pausa entre peticiones
+      if (!(await saltar(c.uid))) {
+        await esperar(PAUSA_MS);
+        try {
+          const descripcion = descripcionCoruna(await (await descargar(e.url)).text());
+          if (descripcion) c.evento.descripcion = descripcion;
+        } catch (err) {
+          console.error(`[coruna-cultura] ${e.url}: ${(err as Error).message}`);
+        }
+      }
+      salida.push(c);
     }
   }
   return salida;
 }
 
-IMPORTADORES["coruna-cultura"] = (f) => importarCoruna(f);
+IMPORTADORES["coruna-cultura"] = (f, saltar) => importarCoruna(f, saltar);

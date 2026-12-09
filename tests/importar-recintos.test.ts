@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { candidatoCoruna, leerListadoCoruna, paginasCoruna } from "../src/lib/importar/coruna";
+import { candidatoCoruna, descripcionCoruna, leerListadoCoruna, paginasCoruna } from "../src/lib/importar/coruna";
 import { candidatoTribe } from "../src/lib/importar/tribe";
 import { textoPlano } from "../src/lib/importar/wordpress";
 import type { Fuente } from "../src/lib/fuentes";
@@ -76,4 +76,15 @@ describe("The Events Calendar (IFEVI)", () => {
 
 test("textoPlano traduce letras con tilde y el euro", () => {
   assert.equal(textoPlano("xesti&oacute;n &Ntilde;o&ntilde;o 10 &euro; ping&uuml;ino"), "xestión Ñoño 10 € pingüino");
+});
+
+test("descripción completa de la ficha de A Coruña: párrafos, sin cortar palabras ni dejar la línea de enlaces vacía", () => {
+  const html = `<section class="cuerpo"><div class="cuerpo" property='description' ><p>A xira chega tras &quot;<strong>De</strong>&nbsp;<strong>un siglo anterior</strong>&quot;, o novo disco.</p>
+
+<p>Con banda: Robert Castellanos (baixo)<br/>e Jordi Mena (guitarras).</p>
+
+<p>Venda de localidades:<a href="https://x.test"> </a></p>
+</div></section></section>`;
+  assert.equal(descripcionCoruna(html), 'A xira chega tras "De un siglo anterior", o novo disco.\nCon banda: Robert Castellanos (baixo)\ne Jordi Mena (guitarras).');
+  assert.equal(descripcionCoruna("<html>sin ficha</html>"), undefined);
 });

@@ -3,6 +3,7 @@
  *  - pone el cartel si no tiene y la fuente lo da (salvo `carteles: false` en data/fuentes.json): ficha del Auditorio
  *    Mar de Vigo, imagen destacada de Cultura Pontevedra, imagen de la agenda de Vigo;
  *  - comprueba el día y la hora y los corrige si la ficha dice otra cosa;
+ *  - pone la descripción completa de la ficha si no la tiene (agenda de A Coruña);
  *  - con --correcciones, aplica lo que haya revisado una persona (o el agente) para cada uno, por su uid:
  *    {"7453": {"titulo": "…", "resumen": "…", "categorias": ["teatro"], "publico": "…"}}
  *
@@ -18,6 +19,7 @@ import { leerFuentes } from "../src/lib/fuentes";
 import { cartelDeLaFuente } from "../src/lib/importar/cartel";
 import { enlaceOrigen } from "../src/lib/admin/origen";
 import type { Fuente } from "../src/lib/fuentes";
+import { descripcionCoruna } from "../src/lib/importar/coruna";
 import { descargar } from "../src/lib/importar/importadores";
 import { fechasEventON, fechasMEC, imagenDestacada, imagenFicha, type EntradaWP } from "../src/lib/importar/wordpress";
 import { EventoBase, type EventoBorrador } from "../src/lib/tipos";
@@ -81,6 +83,13 @@ async function main() {
     if (d && e.sesiones.length === 1 && (e.sesiones[0].inicio !== d.inicio || (e.sesiones[0].fin ?? "") !== (d.fin ?? ""))) {
       cambios.push(`fecha ${e.sesiones[0].inicio} → ${d.inicio}${d.fin ? ` a ${d.fin}` : ""}`);
       nuevo.sesiones = [{ inicio: d.inicio, ...(d.fin ? { fin: d.fin } : {}) }];
+    }
+
+    // Descripción completa
+    const descripcion = !e.descripcion && fuente.importador === "coruna-cultura" ? descripcionCoruna(html) : undefined;
+    if (descripcion) {
+      cambios.push(`descripción completa (${descripcion.length} letras)`);
+      nuevo.descripcion = descripcion;
     }
 
     // Correcciones revisadas

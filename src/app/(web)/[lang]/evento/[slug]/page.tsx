@@ -231,6 +231,16 @@ export default async function PaginaEvento({ params }: PageProps<"/[lang]/evento
         </div>
         <VistaEvento slug={e.slug} />
 
+        {e.descripcion && (
+          <section className="mt-8">
+            <h2 className="font-display text-xl">{t.sobreEvento}</h2>
+            <div className="mt-2 space-y-3 leading-relaxed">
+              {e.descripcion.split(/\n+/).map((p, i) => <p key={i}>{p}</p>)}
+            </div>
+            <p className="mt-2 text-xs text-[var(--gris)]">{t.textoFicha}</p>
+          </section>
+        )}
+
         {/* Hueco de publicidad (de momento, autopromoción). Uno distinto según el evento, siempre el mismo para cada uno */}
         <div className="mt-6">
           <Autopromo lang={lang} n={[...e.slug].reduce((s, c) => s + c.charCodeAt(0), 0)} formato="ficha" />

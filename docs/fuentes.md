@@ -41,8 +41,9 @@ Cómo conseguir eventos de forma recurrente más allá del grupo de WhatsApp. El
   - La hora es la primera del bloque «Horario», sin contar la de apertura de puertas.
   - Descarta los avisos («Cancelación», «Aprazamento») y los ciclos de más de 14 días («Colón Cinema»).
   - Quita «Concerto de» del título.
+  - De cada evento nuevo lee su ficha (1,5 s entre peticiones) y trae la descripción completa en `descripcion`, tal como la publica el Concello (decisión de Juan, 9/12/2026). Sale en la ficha bajo «Sobre el evento». Para los que ya estaban: `npm run completar-pendientes -- coruna-cultura --aplicar`.
 - **IFEVI** (importador `tribe-events`, desde el 9/12/2026). Usa la API de The Events Calendar (`/wp-json/tribe/events/v1/events`), así que vale para cualquier web con ese plugin. Como no da coordenadas, se usa el `lugar` fijo de la fuente, tomado de OpenStreetMap.
-- Los dos solo piden la ficha de lo que no llegó antes (`yaVisto`), con una pausa entre peticiones, y nunca copian la descripción.
+- Los dos solo piden la ficha de lo que no llegó antes (`yaVisto`), con una pausa entre peticiones, y, salvo la agenda de A Coruña, no copian la descripción.
 - **Carteles de la web de la fuente**: siempre que la fuente da imagen, el importador la baja y la pone en el pendiente. Lo decidió Juan el 9/12/2026. Se guarda como JPEG de 1600 px como mucho (`src/lib/importar/cartel.ts`); si no se puede bajar, el pendiente llega igual, sin cartel. Para no hacerlo en una fuente concreta, `"carteles": false` en `data/fuentes.json`. De dónde sale la imagen en cada fuente:
   - Auditorio Mar de Vigo: el `og:image` de la ficha, que es el cartel oficial.
   - Cultura Pontevedra: la imagen destacada de WordPress (`_embed=wp:featuredmedia`); la traen más o menos 4 de cada 10.
@@ -118,7 +119,7 @@ El mismo evento suele llegar por varias vías: el cartel del organizador, la web
 ## Qué no hacer
 
 - No hacer scraping de Instagram, Facebook ni de webs cuyo `robots.txt` lo prohíba (p. ej. `turismo.gal/axenda-cultural/`).
-- No copiar textos de prensa ni de agregadores. Tampoco descripciones largas de fuentes oficiales: resumen propio.
+- No copiar textos de prensa ni de agregadores. Tampoco descripciones largas de fuentes oficiales (resumen propio), salvo donde Juan lo decidió: la agenda de A Coruña trae la descripción completa de su ficha.
 - No publicar nada importado sin revisar.
 - No descargar más de una vez al día ni sin identificar el bot (`User-Agent: AltofalanteBot`).
 - No quitar la atribución de los eventos que vienen de datos con licencia CC BY u ODC-BY.

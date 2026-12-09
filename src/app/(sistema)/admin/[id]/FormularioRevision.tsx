@@ -17,6 +17,7 @@ export type Valores = {
   titulo: string;
   titulo_gl: string;
   resumen: string;
+  descripcion: string;
   sesiones: FilaSesion[];
   lugares: FilaLugar[];
   concello: string;
@@ -178,6 +179,9 @@ export default function FormularioRevision({
       </Campo>
       <Campo etiqueta="Resumen" ayuda="1-2 frases propias, nunca copiadas de la fuente">
         <textarea name="resumen" defaultValue={v.resumen} rows={3} required className={campo} />
+      </Campo>
+      <Campo etiqueta="Descripción completa" ayuda="Texto de la ficha oficial, tal cual (lo traen algunos importadores). Sale en la ficha bajo «Sobre el evento». Vacío = no sale">
+        <textarea name="descripcion" defaultValue={v.descripcion} rows={6} className={campo} />
       </Campo>
 
       <fieldset className="space-y-3">

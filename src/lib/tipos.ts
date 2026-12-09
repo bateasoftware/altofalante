@@ -78,6 +78,8 @@ export const EventoBase = z.object({
   /** Título en gallego si el cartel está en gallego o lo traducimos */
   titulo_gl: z.string().optional(),
   resumen: z.string().describe("1-2 frases propias, sin copiar literalmente el cartel"),
+  /** Texto completo tal como lo publica la ficha oficial del evento (lo traen algunos importadores, como la agenda de A Coruña); párrafos separados por saltos de línea. Nunca lo escribe la IA */
+  descripcion: z.string().optional(),
   sesiones: z.array(SesionBase),
   lugares: z.array(LugarBase),
   concello: z.string(),

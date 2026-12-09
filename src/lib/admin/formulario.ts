@@ -150,14 +150,15 @@ export function formularioAEvento(f: FormData, original: EventoBorrador, tabla: 
   const idioma = texto(f, "idioma");
 
   // Se parte del original sin los opcionales editables, para que borrar un campo lo quite de verdad
-  const { titulo_gl: _a, parroquia: _b, publico: _c, precio: _d, inscripcion: _e, extras: _f, inferido: _g, recurrente: _h, comercial: _i, destacado_hasta: _j, larga_duracion: _k, promocionado_hasta: _l, destacado_desde: _m, promocionado_desde: _n, destacado_texto: _o, destacado_etiqueta: _p, ...base } = original;
-  void [_a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p];
+  const { titulo_gl: _a, parroquia: _b, publico: _c, precio: _d, inscripcion: _e, extras: _f, inferido: _g, recurrente: _h, comercial: _i, destacado_hasta: _j, larga_duracion: _k, promocionado_hasta: _l, destacado_desde: _m, promocionado_desde: _n, destacado_texto: _o, destacado_etiqueta: _p, descripcion: _q, ...base } = original;
+  void [_a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q];
 
   const evento: EventoBorrador = {
     ...base,
     slug: texto(f, "slug") || original.slug,
     titulo: texto(f, "titulo"),
     resumen: texto(f, "resumen"),
+    ...(opcional("descripcion") ? { descripcion: opcional("descripcion")!.replace(/\r\n/g, "\n") } : {}),
     sesiones: s.sesiones,
     lugares: l.lugares,
     concello,

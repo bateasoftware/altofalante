@@ -84,7 +84,7 @@ async function Contenido() {
             ["⚠ Posibles duplicados", "Mismo día, concello y título parecido que otro pendiente o publicado. Míralos antes de publicar."],
             [
               "extra",
-              "Evento de un concello fuera de la zona (la zona son los concellos de data/lugares.json). Se publica si lo decides tú: de Navidad para el Apalpador o algo relevante que nos mandan. Sale en la agenda general con su concello a la vista y cuenta en la parada del Apalpador más cercana; su página de concello no va a Google ni al widget. Pon sus coordenadas: no tenemos el centro de ese concello. Los importadores nunca traen extras.",
+              "Evento de un concello fuera de la zona (la zona son los concellos de data/lugares.json). Se publica si lo decides tú: de Navidad para el Apalpador o algo relevante que nos mandan. Sale en la agenda general con su concello a la vista y cuenta en la parada del Apalpador más cercana; su página de concello no va a Google ni al widget. Pon sus coordenadas: no tenemos el centro de ese concello. Los importadores solo traen extras de las fuentes marcadas así (la agenda de A Coruña: Coliseum, Colón, Rosalía y Ópera).",
             ],
             ["✍️ Por completar", "Llegó sin datos (sin la IA): hay que rellenarlo a partir del cartel."],
             ["⌛ Ya pasaron", "Su fecha ya pasó. Puedes descartarlos todos con un botón; además se descartan solos cada día."],
@@ -221,6 +221,7 @@ async function Contenido() {
         <Lista
           items={[
             ["Idiomas", "Castellano en las direcciones de siempre y gallego en /gl. Los textos de cada evento van como en el cartel; si hay título en gallego, se usa en /gl."],
+            ["Descripción completa", "Campo opcional del editor, bajo el resumen: el texto de la ficha oficial tal cual, un párrafo por línea. En la ficha sale bajo «Sobre el evento», después de los botones. Lo trae la agenda de A Coruña; vacío, no sale nada."],
             [
               "Inscripciones",
               "Con «Inscripción: desde / hasta» en la ficha, el evento sale en /inscripciones (abiertas ahora, la que cierra antes primero; las que abren pronto; y las que piden apuntarse sin fecha de cierre) y en el bloque plegable «Inscripciones abiertas» de la agenda. La extracción de carteles rellena el plazo si viene.",

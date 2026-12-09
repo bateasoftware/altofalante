@@ -12,6 +12,7 @@ export function valoresDe(e: EventoBorrador): Valores {
     titulo: e.titulo,
     titulo_gl: e.titulo_gl ?? "",
     resumen: e.resumen,
+    descripcion: e.descripcion ?? "",
     sesiones: sesionesAFilas(e.sesiones),
     lugares: lugaresAFilas(e.lugares),
     concello: e.concello,
