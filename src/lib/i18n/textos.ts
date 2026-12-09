@@ -117,7 +117,7 @@ const es = {
   inicio: {
     /** Título de la portada (el lema queda para el título de la página y los buscadores) */
     titulo: "Todo lo que pasa cerca de ti",
-    intro: "Fiestas, conciertos y planes con niños de toda la provincia de Pontevedra, y los grandes eventos de Galicia. Te lo contamos en alto, para que no te pierdas nada.",
+    intro: "Fiestas, conciertos y planes con niños de toda la provincia de Pontevedra, y los grandes eventos de Galicia.",
     introEnviar: "¿Quieres los planes de tu concello? Envíanoslos",
     atajos: "Atajos",
     accesos: {
@@ -541,7 +541,7 @@ const gl: Textos = {
 
   inicio: {
     titulo: "Todo o que pasa preto de ti",
-    intro: "Festas, concertos e plans con nenos de toda a provincia de Pontevedra, e os grandes eventos de Galicia. Contámoscho en alto, para que non perdas nada.",
+    intro: "Festas, concertos e plans con nenos de toda a provincia de Pontevedra, e os grandes eventos de Galicia.",
     introEnviar: "Queres os plans do teu concello? Mándanolos",
     atajos: "Atallos",
     accesos: {
