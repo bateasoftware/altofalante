@@ -10,7 +10,8 @@ import { normalizar, ubicar } from "./ubicar";
 export const USER_AGENT = "AltofalanteBot/0.1 (+https://altofalante.es/enviar)";
 
 /** Candidato a pendiente: el evento y la clave para no importarlo dos veces */
-export type Candidato = { evento: EventoBorrador; uid: string };
+/** `cartel`: dirección de la imagen en la web de la fuente (solo se baja si la fuente tiene `carteles: true`) */
+export type Candidato = { evento: EventoBorrador; uid: string; cartel?: string };
 
 /** ¿Ya llegó este uid de la fuente? Para no volver a pedir la ficha de lo que ya tenemos */
 export type Saltar = (uid: string) => Promise<boolean>;

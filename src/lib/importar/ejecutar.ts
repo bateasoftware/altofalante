@@ -3,6 +3,7 @@ import type { Almacen } from "../almacen";
 import { UMBRAL_SEGURO, type Detector } from "../duplicados";
 import type { Fuente } from "../fuentes";
 import type { EventoBorrador } from "../tipos";
+import { cartelDeLaFuente } from "./cartel";
 import { IMPORTADORES, type Candidato } from "./importadores";
 
 export type ResultadoImportacion = {
@@ -52,7 +53,11 @@ export async function importarFuente(
       continue;
     }
     const dups = parecidos.map((x) => x.ref);
-    const ref = simular ? `nuevo:${c.uid}` : `pendiente:${(await destino.crear({ evento: c.evento, duplicados: dups })).id}`;
+    // El cartel de su web, solo si la fuente lo permite (si falla, el pendiente llega igual, sin cartel)
+    const cartel = !simular && fuente.carteles && c.cartel ? await cartelDeLaFuente(c.cartel).catch(() => null) : null;
+    const ref = simular
+      ? `nuevo:${c.uid}`
+      : `pendiente:${(await destino.crear({ evento: c.evento, duplicados: dups, ...(cartel ? { cartel } : {}) })).id}`;
     detector?.anotar(ref, c.evento);
     r.creados.push({ evento: c.evento, duplicados: dups });
   }

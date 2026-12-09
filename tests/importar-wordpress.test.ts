@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { cabeceraPontevedra, fechasEventON, fechasMEC, hora12, textoPlano } from "../src/lib/importar/wordpress";
+import { cabeceraPontevedra, fechasEventON, fechasMEC, hora12, imagenFicha, textoPlano } from "../src/lib/importar/wordpress";
 
 describe("Auditorio Mar de Vigo (Modern Events Calendar)", () => {
   const ficha = (hora: string, fin = "2026-12-29") => `
@@ -76,4 +76,11 @@ describe("Cultura Pontevedra (EventON)", () => {
 
 test("textoPlano quita etiquetas y entidades", () => {
   assert.equal(textoPlano("ROCK EN FAMILIA &#8211; CHRISTMAS&nbsp;PARTY <b>&amp;</b> m&aacute;s"), "ROCK EN FAMILIA – CHRISTMAS PARTY & m&aacute;s");
+});
+
+test("imagenFicha: og:image o la imagen del JSON-LD, solo http(s)", () => {
+  assert.equal(imagenFicha('<meta property="og:image" content="https://a.com/x.png?a=1&amp;b=2" />'), "https://a.com/x.png?a=1&b=2");
+  assert.equal(imagenFicha('{"@type": "Event", "startDate": "2027-01-01", "image": "https://a.com/c.jpg"}'), "https://a.com/c.jpg");
+  assert.equal(imagenFicha('<meta property="og:image" content="javascript:alert(1)" />'), undefined);
+  assert.equal(imagenFicha("<p>sin imagen</p>"), undefined);
 });

@@ -35,7 +35,14 @@ Cómo conseguir eventos de forma recurrente más allá del grupo de WhatsApp. El
 
 - **Auditorio Mar de Vigo** (importador `mar-de-vigo`, desde el 7/12/2026). WordPress con Modern Events Calendar: la API (`/wp-json/wp/v2/mec-events`) da la lista sin fechas, así que se mira la ficha de los 40 últimos publicados (día del JSON-LD `Event`, hora del bloque «Hora»). Su iCal por evento pone la hora local con «Z» (una hora de más en invierno): no se usa. Lugar fijo con coordenadas aproximadas.
 - **Cultura Pontevedra** (importador `cultura-pontevedra`, desde el 7/12/2026). WordPress con EventON (`/wp-json/wp/v2/ajde_events`, los 40 últimos). Los conciertos en bares traen una cabecera con «Data», «Hora inicio», «Hora remate», «Nome do establecemento» y «Enderezo»; si el año está mal (pasa: «03/12/2027 (xoves)») y el día de la semana cuadra con el anterior, se corrige y se avisa en «inferido». Lo demás (teatro, Pazo da Cultura) se fecha con el `data-time` de la ficha, en UTC.
-- Los dos solo piden la ficha de lo que no llegó antes (`yaVisto`), con una pausa entre peticiones, y nunca copian la descripción ni el cartel.
+- Los dos solo piden la ficha de lo que no llegó antes (`yaVisto`), con una pausa entre peticiones, y nunca copian la descripción.
+- **Carteles de la web de la fuente**: solo en las fuentes con `"carteles": true` en `data/fuentes.json`, que es una decisión de Juan para cada fuente. Ahora solo la tiene el Auditorio Mar de Vigo (9/12/2026): su ficha trae el cartel oficial de cada espectáculo como `og:image`. El importador lo baja (JPEG de 1600 px como mucho, `src/lib/importar/cartel.ts`) y lo pone en el pendiente. Si no se puede bajar, el pendiente llega igual, sin cartel.
+- `npm run completar-pendientes -- <id de la fuente> [--aplicar] [--correcciones fichero.json]` vuelve a leer la ficha de los pendientes de una fuente ya importados. Hace tres cosas:
+  - pone el cartel si falta (solo con `carteles: true`);
+  - corrige el día y la hora si la ficha dice otra cosa;
+  - con `--correcciones`, aplica títulos, resúmenes propios y categorías revisados, por `uid`.
+
+  Sin `--aplicar` solo enseña lo que cambiaría. Nunca publica.
 
 Lo que **no** existe (comprobado): no hay conjunto de datos de agenda en abertos.xunta.gal, ni API de eventos en las webs de Baiona, Nigrán o Gondomar. Son WordPress sin calendario de eventos: publican las convocatorias como noticias, con RSS.
 

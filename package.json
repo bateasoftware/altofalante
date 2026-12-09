@@ -12,6 +12,7 @@
     "validar": "tsx scripts/validar.ts",
     "test": "tsx --test tests/*.test.ts",
     "revisar-fuentes": "tsx scripts/revisar-fuentes.ts",
+    "completar-pendientes": "tsx --env-file-if-exists=.env.local scripts/completar-pendientes.ts",
     "descartar-pasados": "tsx --env-file-if-exists=.env.local scripts/descartar-pasados.ts",
     "reubicar-ics": "tsx --env-file-if-exists=.env.local scripts/reubicar-ics.ts",
     "importar": "tsx --env-file-if-exists=.env.local scripts/importar.ts",

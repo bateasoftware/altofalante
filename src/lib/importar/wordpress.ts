@@ -76,6 +76,13 @@ async function recientes(fuente: Fuente): Promise<EntradaWP[]> {
 
 /* ───────── Auditorio Mar de Vigo ───────── */
 
+/** La imagen principal de una ficha (og:image o la `image` del JSON-LD), si es una dirección http(s) */
+export function imagenFicha(html: string): string | undefined {
+  const og = html.match(/<meta[^>]+property="og:image"[^>]+content="([^"]+)"/)?.[1] ?? html.match(/"@type"\s*:\s*"Event"[\s\S]*?"image"\s*:\s*"([^"]+)"/)?.[1];
+  const url = og?.replace(/&amp;/g, "&").trim();
+  return url && /^https?:\/\/\S+$/.test(url) ? url : undefined;
+}
+
 /** Auditorio Mar de Vigo (Avenida de Beiramar 59). Coordenadas a revisar en /admin/lugares */
 const MAR_DE_VIGO: Lugar = { nombre: "Auditorio Mar de Vigo", direccion: "Avenida de Beiramar, 59", lat: 42.2421, lng: -8.7272, aprox: true };
 
@@ -111,8 +118,10 @@ export async function importarMarDeVigo(fuente: Fuente, saltar: Saltar = async (
     if (await saltar(String(e.id))) continue;
     await esperar(PAUSA_MS);
     try {
-      const d = fechasMEC(await (await descargar(e.link)).text());
-      if (d) salida.push(candidato(e, d, fuente, MAR_DE_VIGO, "Vigo", u.parroquia, recibido));
+      const html = await (await descargar(e.link)).text();
+      const d = fechasMEC(html);
+      const cartel = imagenFicha(html);
+      if (d) salida.push({ ...candidato(e, d, fuente, MAR_DE_VIGO, "Vigo", u.parroquia, recibido), ...(cartel ? { cartel } : {}) });
     } catch (err) {
       console.error(`[mar-de-vigo] ${e.link}: ${(err as Error).message}`);
     }
