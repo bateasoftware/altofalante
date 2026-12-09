@@ -49,12 +49,17 @@ Sin vender activamente. Todo en autoservicio:
 - Los datos de contacto que vengan en el cartel (inscripciones) se muestran en la ficha.
 - Año ausente en el cartel: se deduce de la fecha de recepción del mensaje (nombre del archivo de WhatsApp).
 - Eventos recurrentes ("XVI edición", "un año más") se marcan con `recurrente` para tener la página del año siguiente posicionada antes.
+- **Galicia: activos en Pontevedra, reactivos en el resto** (decisión de Juan, 9/12/2026). altofalante se presenta para toda Galicia, pero el trabajo no se reparte igual:
+  - **Provincia de Pontevedra (la zona):** la llenamos nosotros, con importadores, fuentes y revisión diaria. Aquí se promete «todos os plans».
+  - **Resto de Galicia:** los grandes eventos que importamos (A Coruña de momento; luego Santiago, Ourense, Lugo) y **todo lo que nos envíen sus organizadores**, revisado como cualquier envío. Siguen siendo «extras» en la web (sin indexar sus páginas de concello, fuera del widget y del mediakit).
+  - **Mensaje:** prometer solo lo que se cumple, y abrir la puerta al resto. Nada de «a axenda de toda Galicia» a secas: «Todos os plans da provincia de Pontevedra e os grandes de Galicia», con una llamada a enviar eventos desde cualquier concello («Queres plans do teu concello? Mándanos os eventos») y a preguntar de dónde los quiere la gente («De que concello queres plans?»). Así tener eventos de fuera es coherente: son lo grande y lo que nos mandan.
+  - **Cuándo una zona pasa a activa:** cuando de una ciudad o comarca lleguen envíos y visitas con regularidad (cifra por decidir al ver las estadísticas). Entonces se le buscan fuentes e importadores y deja de ser «extra».
 - Competencia: análisis de Radar Cultural (agregador automático de toda España) en `docs/competencia.md`. Nos diferencian la provincia entera, los carteles que nos mandan y la revisión humana.
 
 ## Aspectos legales que hay que tener presentes
 
 - RGPD y LSSI: aviso legal, política de privacidad y banner de cookies **antes** de meter publicidad o analítica con cookies.
-- Grandes recintos de fuera de la provincia (9/12/2026): los conciertos y espectáculos grandes de A Coruña (y luego Santiago, Ourense, Lugo) se importan como «extra», solo de los recintos marcados en cada fuente, porque visten la agenda y la gente de la provincia también va. Entran como pendientes y Juan decide. Ver «Grandes recintos de Galicia» en `docs/fuentes.md`.
+- Grandes recintos de fuera de la provincia (9/12/2026; ver «Galicia: activos en Pontevedra, reactivos en el resto»): los conciertos y espectáculos grandes de A Coruña (y luego Santiago, Ourense, Lugo) se importan como «extra», solo de los recintos marcados en cada fuente, porque visten la agenda y la gente de la provincia también va. Entran como pendientes y Juan decide. Ver «Grandes recintos de Galicia» en `docs/fuentes.md`.
 - Derechos sobre los carteles: si lo envía el organizador hay consentimiento. De las programaciones oficiales que importamos (auditorios, concellos, datos abiertos) se baja siempre el cartel que publican (decisión de Juan, 9/12/2026). Del resto (prensa, agregadores, redes): pedir permiso o publicar solo los datos con un resumen propio.
 - Descripciones: el resumen es siempre propio. De la agenda de A Coruña se trae además la descripción completa de la ficha oficial, en el campo `descripcion` (decisión de Juan, 9/12/2026).
 - Noticias (fase 3): responsabilidad editorial sobre lo publicado; verificar antes de publicar.
