@@ -8,6 +8,7 @@ import { slugConcello } from "./slug";
 import { estadoInscripcion } from "./inscripcion";
 import { realce } from "./realce";
 import { SITIO } from "./sitio";
+import { enZona } from "./zona";
 import type { Evento } from "./tipos";
 
 export type TipoPublicacion = "finde" | "semana" | "inscripciones" | "hoy";
@@ -104,6 +105,8 @@ const TEXTOS = {
     tema: { ninos: "con niños", gratis: "gratis", navidad: "de Navidad" },
     en: (c: string) => `en ${c}`,
     zona: "en la provincia de Pontevedra",
+    zonaMixta: "en Pontevedra y los grandes de Galicia",
+    zonaFuera: "en Galicia",
     enlace: "Toca el enlace para ver más",
     promocionado: "promocionado",
     inscripcion: (d: string) => `inscripción hasta el ${d}`,
@@ -113,7 +116,9 @@ const TEXTOS = {
     desliza: "Desliza →",
     planes: (n: number) => `${n} ${n === 1 ? "plan" : "planes"}`,
     cierre: "Toda la agenda en",
-    cierre2: "Fiestas, cine, deporte, mercadillos y planes con niños. Con mapa y calendario.",
+    cierre2: "Fiestas, conciertos y planes con niños de toda la provincia de Pontevedra, y los grandes eventos de Galicia.",
+    guarda: "Guárdalo para no perdértelo",
+    manda: "¿Organizas algo? Mándanoslo",
     etiquetas: { infantil: "#PlanesConNiños", navidad: "#Navidad", musica: "#MúsicaEnDirecto", fin: "#FinDeSemana", inscripciones: "#Inscripciones" },
   },
   gl: {
@@ -121,6 +126,8 @@ const TEXTOS = {
     tema: { ninos: "con nenos", gratis: "de balde", navidad: "de Nadal" },
     en: (c: string) => `en ${c}`,
     zona: "na provincia de Pontevedra",
+    zonaMixta: "en Pontevedra e os grandes de Galicia",
+    zonaFuera: "en Galicia",
     enlace: "Toca a ligazón para ver máis",
     promocionado: "promocionado",
     inscripcion: (d: string) => `inscrición ata o ${d}`,
@@ -130,7 +137,9 @@ const TEXTOS = {
     desliza: "Desliza →",
     planes: (n: number) => `${n} ${n === 1 ? "plan" : "plans"}`,
     cierre: "Toda a axenda en",
-    cierre2: "Festas, cine, deporte, mercadiños e plans con nenos. Con mapa e calendario.",
+    cierre2: "Festas, concertos e plans con nenos de toda a provincia de Pontevedra, e os grandes eventos de Galicia.",
+    guarda: "Gárdao para non perdelo",
+    manda: "Organizas algo? Mándanolo",
     etiquetas: { infantil: "#PlansConNenos", navidad: "#Nadal", musica: "#MúsicaEnDirecto", fin: "#FinDeSemana", inscripciones: "#Inscricións" },
   },
 };
@@ -160,8 +169,17 @@ export function tituloPublicacion(tipo: TipoPublicacion, lang: Idioma, filtro: F
   return `${t.titulo[tipo]} ${t.tema[filtro as keyof typeof t.tema]}`;
 }
 
-/** Zona de la portada: con un concello elegido, ya va en el título */
-export const zonaPublicacion = (lang: Idioma, filtro: Filtro = "") => (filtro.startsWith("c:") ? "" : TEXTOS[lang].zona);
+/**
+ * Zona de la portada: con un concello elegido, ya va en el título. Si entran planes de fuera de la provincia
+ * (los grandes de Galicia), se dice; sin planes, la provincia.
+ */
+export function zonaPublicacion(lang: Idioma, filtro: Filtro = "", planes: { e: Pick<Evento, "concello"> }[] = []): string {
+  if (filtro.startsWith("c:")) return "";
+  const t = TEXTOS[lang];
+  const dentro = planes.filter((p) => enZona(p.e.concello)).length;
+  if (dentro === planes.length) return t.zona;
+  return dentro ? t.zonaMixta : t.zonaFuera;
+}
 
 /**
  * Enlace con la marca de dónde viene la visita (`?de=ig-historia`, `?de=ig-bio`). La web la cuenta en Estadísticas
@@ -196,7 +214,8 @@ export const TEXTO_STICKER_PORTADA: Record<Idioma, string> = { es: "Todos los pl
 /** Etiquetas: la zona, los concellos que salen y algún tema; no más de 12 */
 export function etiquetas(planes: Plan[], tipo: TipoPublicacion, lang: Idioma, filtro: Filtro = ""): string {
   const t = TEXTOS[lang].etiquetas;
-  const set = new Set<string>(["#ValMiñor"]);
+  const set = new Set<string>();
+  if (planes.some((p) => enZona(p.e.concello))) set.add("#RíasBaixas");
   if (filtro === "ninos") set.add(t.infantil);
   if (filtro === "navidad") set.add(t.navidad);
   for (const p of planes) set.add(`#${p.e.concello.replace(/\s+/g, "")}`);
@@ -235,7 +254,7 @@ export function textoPublicacion(o: { tipo: TipoPublicacion; lang: Idioma; hoy: 
   });
   const resto = o.total - o.dentro.length;
   return [
-    `🗓️ ${[tituloPublicacion(o.tipo, o.lang, o.filtro, o.nombreConcello), zonaPublicacion(o.lang, o.filtro)].filter(Boolean).join(" ")} · ${textoRango(desde, hasta, o.lang)}`,
+    `🗓️ ${[tituloPublicacion(o.tipo, o.lang, o.filtro, o.nombreConcello), zonaPublicacion(o.lang, o.filtro, o.dentro)].filter(Boolean).join(" ")} · ${textoRango(desde, hasta, o.lang)}`,
     "",
     ...lineas,
     ...(resto > 0 ? ["", t.mas(resto)] : []),
@@ -244,5 +263,83 @@ export function textoPublicacion(o: { tipo: TipoPublicacion; lang: Idioma; hoy: 
     `${t.organizas} ${conPrefijo(o.lang, "/enviar")}`,
     "",
     etiquetas(o.dentro, o.tipo, o.lang, o.filtro),
+  ].join("\n");
+}
+
+// --- «Un plan»: un solo evento, para etiquetar a quien lo organiza o actúa (colaboración o mención) ---
+// Las invitaciones a colaborar en carruseles con muchos planes no las acepta nadie: no quieren en su perfil una
+// publicación con planes de otros. Con un post o una historia solo de lo suyo es más fácil que acepten o lo compartan.
+
+/** Días hacia delante entre los que se elige el plan */
+export const DIAS_UN_PLAN = 30;
+
+/** Máximo de colaboradores que deja invitar Instagram en una publicación */
+export const MAX_COLABORADORES = 5;
+
+/** Cuentas de Instagram escritas a mano («@sala, grupo» → ["sala", "grupo"]): solo las válidas, sin repetir */
+export function leerColaboradores(v: string): string[] {
+  const cuentas = v
+    .split(/[\s,;]+/)
+    .map((x) => x.replace(/^@/, "").trim())
+    .filter((x) => /^[A-Za-z0-9._]{1,30}$/.test(x));
+  return [...new Set(cuentas.map((x) => x.toLowerCase()))].slice(0, MAX_COLABORADORES);
+}
+
+/** Los eventos que se pueden elegir para «Un plan»: con alguna sesión entre hoy y DIAS_UN_PLAN días, por fecha */
+export function eventosUnPlan(todos: Evento[], hoy: string): Plan[] {
+  return planesEntre(todos, hoy, hoy, sumarDias(hoy, DIAS_UN_PLAN - 1))
+    .flatMap((g) => g.eventos.map((x) => ({ e: x.e, dia: g.dia, etiqueta: x.etiqueta, inscripcion: x.inscripcion })))
+    .filter((p, i, l) => !p.inscripcion && l.findIndex((q) => q.e.slug === p.e.slug) === i);
+}
+
+const EMOJI: Partial<Record<string, string>> = { musica: "🎶", teatro: "🎭", infantil: "🧸", navidad: "🎄", fiestas: "🎉", cine: "🎬", deporte: "🏅", mercadillo: "🛍️", gastronomia: "🍽️", solidario: "🤝" };
+
+const TEXTOS_UNO = {
+  es: { titular: "No te lo pierdas", con: "Con", info: "Toda la info, cómo llegar y más planes en", bio: "(enlace en la bio)" },
+  gl: { titular: "Non o perdas", con: "Con", info: "Toda a info, como chegar e máis plans en", bio: "(ligazón na bio)" },
+};
+export const titularUnPlan = (lang: Idioma) => TEXTOS_UNO[lang].titular;
+
+/** «Viernes 12 de diciembre · 21:00» */
+export function cuandoUnPlan(e: Evento, dia: string, lang: Idioma): string {
+  const h = hora(primerInicio(e));
+  return `${capitalizar(fechaLarga(dia, lang))}${h && dia === primerInicio(e).slice(0, 10) ? ` · ${h}` : ""}`;
+}
+
+/** Unas pocas frases de la descripción (hasta ~280 letras, cortando por una frase o una palabra) */
+export function resumenDescripcion(texto: string | undefined, max = 280): string {
+  const t = (texto ?? "").replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  const corte = t.slice(0, max);
+  const punto = Math.max(corte.lastIndexOf(". "), corte.lastIndexOf("! "), corte.lastIndexOf("? "));
+  if (punto > max * 0.5) return corte.slice(0, punto + 1);
+  return `${corte.slice(0, corte.lastIndexOf(" ")).replace(/[\s,.;:·–-]+$/, "")}…`;
+}
+
+/** El texto de la publicación de «Un plan», listo para pegar, con los colaboradores mencionados */
+export function textoUnPlan(o: { e: Evento; dia: string; lang: Idioma; hoy: string; colaboradores: string[] }): string {
+  const { e, lang } = o;
+  const t = TEXTOS_UNO[lang];
+  const emoji = EMOJI[e.categorias[0] ?? ""] ?? "✨";
+  const lugar = [e.lugares[0]?.nombre, e.concello].filter(Boolean).join(", ");
+  const promo = realce(e, o.hoy) === "promocionado" ? ` (${TEXTOS[lang].promocionado})` : "";
+  const descripcion = resumenDescripcion(e.descripcion);
+  const tags = new Set([`#${e.concello.replace(/\s+/g, "")}`]);
+  if (e.categorias.includes("musica")) tags.add(TEXTOS[lang].etiquetas.musica);
+  if (e.categorias.includes("infantil")) tags.add(TEXTOS[lang].etiquetas.infantil);
+  if (e.categorias.includes("navidad")) tags.add(TEXTOS[lang].etiquetas.navidad);
+  if (enZona(e.concello)) tags.add("#RíasBaixas");
+  for (const x of ["#QueHacer", "#Galicia", "#altofalante"]) tags.add(x);
+  return [
+    `${emoji} ${tituloEn(e, lang)}${promo}`,
+    "",
+    `🗓️ ${cuandoUnPlan(e, o.dia, lang)}`,
+    `📍 ${lugar}`,
+    ...(descripcion ? ["", descripcion] : []),
+    ...(o.colaboradores.length ? ["", `🙌 ${t.con} ${o.colaboradores.map((c) => `@${c}`).join(" ")}`] : []),
+    "",
+    `${t.info} ${conPrefijo(lang, `/evento/${e.slug}`)} ${t.bio}`,
+    "",
+    [...tags].join(" "),
   ].join("\n");
 }

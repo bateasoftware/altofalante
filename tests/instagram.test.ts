@@ -73,3 +73,27 @@ describe("Instagram e inscripciones", () => {
     assert.match(t, /22 de diciembre – 5 de enero/);
   });
 });
+
+import { leerColaboradores, resumenDescripcion, zonaPublicacion } from "../src/lib/instagram";
+
+describe("Instagram: zona, colaboradores y «Un plan»", () => {
+  test("la zona dice si entran los grandes de Galicia", () => {
+    assert.equal(zonaPublicacion("es", "", [{ e: { concello: "Vigo" } }]), "en la provincia de Pontevedra");
+    assert.equal(zonaPublicacion("gl", "", [{ e: { concello: "Vigo" } }, { e: { concello: "A Coruña" } }]), "en Pontevedra e os grandes de Galicia");
+    assert.equal(zonaPublicacion("es", "", [{ e: { concello: "Santiago de Compostela" } }]), "en Galicia");
+    assert.equal(zonaPublicacion("es", "c:vigo", [{ e: { concello: "Vigo" } }]), "");
+  });
+
+  test("cuentas para etiquetar", () => {
+    assert.deepEqual(leerColaboradores("@SalaCapitol, grupo.oficial  @salacapitol mal@cuenta"), ["salacapitol", "grupo.oficial"]);
+    assert.equal(leerColaboradores("a b c d e f g").length, 5);
+  });
+
+  test("resumen de la descripción", () => {
+    assert.equal(resumenDescripcion("Corto."), "Corto.");
+    const largo = `${"Primera frase bastante larga para el resumen del evento. ".repeat(3)}${"palabra ".repeat(60)}`;
+    const r = resumenDescripcion(largo);
+    assert.ok(r.length <= 280);
+    assert.match(r, /\.$/);
+  });
+});

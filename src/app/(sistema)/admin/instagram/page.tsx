@@ -35,6 +35,7 @@ import { slugConcello } from "@/lib/slug";
 import CopiarSticker from "./CopiarSticker";
 import { realce } from "@/lib/realce";
 import Publicar from "./Publicar";
+import UnPlan from "./UnPlan";
 
 export default function Instagram({ searchParams }: PageProps<"/admin/instagram">) {
   return (
@@ -52,6 +53,7 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/instagram">, "
   await connection();
   const sp = await searchParams;
   const uno = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
+  const unPlan = uno("tipo") === "uno";
   const tipo: TipoPublicacion = (TIPOS_PUBLICACION as string[]).includes(uno("tipo")) ? (uno("tipo") as TipoPublicacion) : "finde";
   const lang: Idioma = esIdioma(uno("lang")) ? (uno("lang") as Idioma) : "es";
   const quitar = uno("quitar").split(",").filter(Boolean);
@@ -92,6 +94,48 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/instagram">, "
   const chip = (activo: boolean) =>
     `rounded-full border px-3 py-1.5 text-sm ${activo ? "border-[var(--tinta)] bg-[var(--tinta)] text-white" : "border-[var(--linea)] bg-white hover:border-[var(--tinta)]"}`;
 
+  const chipsTipo = (
+    <div className="mt-5 flex flex-wrap gap-2">
+      {TIPOS_PUBLICACION.map((t) => (
+        <Link key={t} href={enlace({ tipo: t, quitar: "", slug: "", colab: "" })} className={chip(!unPlan && t === tipo)}>
+          {NOMBRE_TIPO[t]}
+        </Link>
+      ))}
+      <Link href={`/admin/instagram?tipo=uno&lang=${lang}`} className={chip(unPlan)}>
+        ⭐ Un plan
+      </Link>
+      <span className="mx-1 self-center text-[var(--linea)]">|</span>
+      {(["es", "gl"] as Idioma[]).map((l) => (
+        <Link key={l} href={unPlan ? `/admin/instagram?${new URLSearchParams({ tipo: "uno", lang: l, slug: uno("slug"), colab: uno("colab") })}` : enlace({ lang: l })} className={chip(l === lang)}>
+          {l === "es" ? "Castellano" : "Galego"}
+        </Link>
+      ))}
+    </div>
+  );
+  const cabecera = (
+    <>
+      <h1 className="font-display text-3xl">Instagram</h1>
+      <p className="mt-1 text-sm text-[var(--gris)]">
+        Carrusel y texto listos para{" "}
+        <a href={URL_INSTAGRAM} target="_blank" rel="noopener" className="underline">
+          @{CUENTA_INSTAGRAM}
+        </a>
+        . Descarga las imágenes (o compártelas desde el móvil), copia el texto y publícalo desde la app. Paso a paso y calendario de la semana en el{" "}
+        <Link href="/admin/manual#instagram" className="underline">
+          manual
+        </Link>
+        .
+      </p>
+    </>
+  );
+  if (unPlan)
+    return (
+      <>
+        {cabecera}
+        <UnPlan todos={todos} hoy={hoyReal} lang={lang} slug={uno("slug")} colab={typeof sp.colab === "string" ? sp.colab : null} chips={chipsTipo} />
+      </>
+    );
+
   return (
     <>
       <h1 className="font-display text-3xl">Instagram</h1>
@@ -107,19 +151,7 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/instagram">, "
         .
       </p>
 
-      <div className="mt-5 flex flex-wrap gap-2">
-        {TIPOS_PUBLICACION.map((t) => (
-          <Link key={t} href={enlace({ tipo: t, quitar: "" })} className={chip(t === tipo)}>
-            {NOMBRE_TIPO[t]}
-          </Link>
-        ))}
-        <span className="mx-1 self-center text-[var(--linea)]">|</span>
-        {(["es", "gl"] as Idioma[]).map((l) => (
-          <Link key={l} href={enlace({ lang: l })} className={chip(l === lang)}>
-            {l === "es" ? "Castellano" : "Galego"}
-          </Link>
-        ))}
-      </div>
+      {chipsTipo}
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <span className="text-sm text-[var(--gris)]">Para el</span>
         {dias.map((d, i) => (
