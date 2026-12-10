@@ -94,7 +94,7 @@ export async function GET(req: Request) {
     const ch = Math.round(cw * 1.25);
     const elegidos = [...planes].sort((a, b) => Number(!a.cartel) - Number(!b.cartel)).slice(0, 4);
     const carteles = await Promise.all(elegidos.map((e) => cartelParaCaja(e, req.url, { ancho: cw, alto: ch, recortar: true })));
-    const arriba = historia ? 1060 : 720;
+    const arriba = historia ? 920 : 720;
     const posiciones = [
       [-13, -30, 70],
       [-4, 210, 15],
