@@ -71,7 +71,51 @@ export default function Video({ guion, nombre }: { guion: GuionVideo; nombre: st
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `clave` resume el guion
   }, [listo, clave, total]);
 
+  /**
+   * Rápido y sin saltos: cada fotograma se pinta en un lienzo aparte y se codifica en H.264 con WebCodecs (mediabunny lo
+   * mete en un MP4). Tarda menos que el propio vídeo y no depende de que la pestaña esté delante. Devuelve false si este
+   * navegador no sabe codificar H.264 (entonces se graba en tiempo real con MediaRecorder).
+   */
+  async function grabarRapido(): Promise<boolean> {
+    const { BufferTarget, CanvasSource, Mp4OutputFormat, Output, QUALITY_HIGH, canEncodeVideo } = await import("mediabunny");
+    if (typeof VideoEncoder === "undefined" || !(await canEncodeVideo("avc", { width: ANCHO_VIDEO, height: ALTO_VIDEO, quality: QUALITY_HIGH }))) return false;
+    const canvas = document.createElement("canvas");
+    canvas.width = ANCHO_VIDEO;
+    canvas.height = ALTO_VIDEO;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return false;
+    const salida = new Output({ format: new Mp4OutputFormat({ fastStart: "in-memory" }), target: new BufferTarget() });
+    const fuenteVideo = new CanvasSource(canvas, { codec: "avc", bitrate: QUALITY_HIGH, keyFrameInterval: 2 });
+    salida.addVideoTrack(fuenteVideo, { frameRate: FPS_VIDEO });
+    await salida.start();
+    const fotogramas = Math.round(total * FPS_VIDEO);
+    for (let i = 0; i < fotogramas; i++) {
+      dibujarFotograma(ctx, FAMILIA, guion, i / FPS_VIDEO, imagenes.current);
+      await fuenteVideo.add(i / FPS_VIDEO, 1 / FPS_VIDEO);
+      if (i % 15 === 0) setGrabando(Math.max(0.01, i / fotogramas));
+    }
+    await salida.finalize();
+    const blob = new Blob([salida.target.buffer!], { type: "video/mp4" });
+    const fichero = new File([blob], `${nombre}.mp4`, { type: "video/mp4" });
+    setVideo({ url: URL.createObjectURL(blob), fichero, clave });
+    setGrabando(0);
+    return true;
+  }
+
   async function grabarVideo() {
+    setAviso("");
+    setVideo(null);
+    setGrabando(0.01);
+    try {
+      if (await grabarRapido()) return;
+    } catch (err) {
+      console.error("[video] WebCodecs falló, se graba en tiempo real:", err);
+    }
+    setGrabando(0);
+    await grabarEnTiempoReal();
+  }
+
+  async function grabarEnTiempoReal() {
     const f = formato();
     const canvas = lienzo.current;
     const ctx = canvas?.getContext("2d");
@@ -157,7 +201,7 @@ export default function Video({ guion, nombre }: { guion: GuionVideo; nombre: st
             </>
           )}
         </div>
-        {grabando > 0 && <p className="mt-2 text-xs text-[var(--gris)]">Se graba en tiempo real: deja esta pestaña delante hasta que acabe.</p>}
+        {grabando > 0 && <p className="mt-2 text-xs text-[var(--gris)]">Unos segundos. Si tu navegador no sabe hacerlo rápido, se graba en tiempo real: entonces deja esta pestaña delante hasta que acabe.</p>}
         {aviso && <p className="mt-2 text-xs text-amber-800">{aviso}</p>}
       </div>
     </div>

@@ -294,10 +294,12 @@ function dibujarEscena(ctx: Ctx, familia: string, g: GuionVideo, e: Escena, t: n
       x += w + 40;
     });
     y = textoEntrando(ctx, familia, partir((s) => (ctx.font = fuente(familia, 52, 600), ctx.measureText(s).width), g.portada.zona, W - 2 * M, 2), M, y + 110, 52, 64, tinta, prog(t, 0.7, 0.6), 600);
-    pegatina(ctx, familia, g.portada.fechas, M + 250, y + 170, 60, bg === C.tinta ? C.sol : C.tinta, bg === C.tinta ? C.tinta : C.blanco, -5, rebote(prog(t, 1.0, 0.5)));
+    ctx.font = fuente(familia, 60);
+    const anchoFechas = ctx.measureText(g.portada.fechas).width + 90;
+    pegatina(ctx, familia, g.portada.fechas, M - 10 + anchoFechas / 2, y + 170, 60, bg === C.tinta ? C.sol : C.tinta, bg === C.tinta ? C.tinta : C.blanco, -5, rebote(prog(t, 1.0, 0.5)));
     // Abanico con los primeros carteles, que suben uno tras otro
     const fan = g.planes.slice(0, 3);
-    const base = Math.max(y + 470, 1180);
+    const base = Math.max(y + 530, 1180);
     fan.forEach((p, k) => {
       const pk = rebote(prog(t, 1.1 + k * 0.15, 0.55));
       const x0 = W / 2 + (k - (fan.length - 1) / 2) * 290;
@@ -327,8 +329,10 @@ function dibujarEscena(ctx: Ctx, familia: string, g: GuionVideo, e: Escena, t: n
     const zoom = 1 + 0.06 * prog(t, 0, e.dur);
     const grande = g.modo === "uno";
     cartel(ctx, familia, img, p, W / 2, (grande ? 820 : 760) + (1 - entra) * 900, 860, grande ? 1080 : 900, giro, 1, zoom);
-    pegatina(ctx, familia, p.cuando, 330, grande ? 320 : 300, 50, tema.acento, tema.acentoTinta, -5, rebote(prog(t, 0.45, 0.45)));
-    if (g.modo === "uno") pegatina(ctx, familia, g.titular, W - 260, 250, 40, C.rojo, C.blanco, 5, rebote(prog(t, 0.7, 0.45)));
+    ctx.font = fuente(familia, 50);
+    const anchoCuando = ctx.measureText(p.cuando).width + 75;
+    pegatina(ctx, familia, p.cuando, M - 20 + anchoCuando / 2, grande ? 330 : 300, 50, tema.acento, tema.acentoTinta, -5, rebote(prog(t, 0.45, 0.45)));
+    if (g.modo === "uno") pegatina(ctx, familia, g.titular, W - 230, 240, 40, C.rojo, C.blanco, 5, rebote(prog(t, 0.7, 0.45)));
     if (p.marca) pegatina(ctx, familia, p.marca, W - 230, grande ? 1300 : 1210, 30, C.blanco, C.gris, 4, rebote(prog(t, 0.8, 0.4)));
     ctx.font = fuente(familia, 72);
     const lineas = partir((s) => ctx.measureText(s).width, p.titulo, W - 2 * M, 2);
