@@ -65,7 +65,33 @@ export const URL_INSTAGRAM = `https://www.instagram.com/${CUENTA_INSTAGRAM}/`;
 export const usarCartel = (e: Pick<Evento, "cartel" | "fuente">) => !!e.cartel;
 
 /** Días que cubre la publicación: el fin de semana que viene (o en curso) o los próximos 7 días (también para las inscripciones que cierran) */
-export function rangoPublicacion(tipo: TipoPublicacion, hoy: string): [string, string] {
+/** Días elegidos a mano (p. ej. solo sábado y domingo, o de sábado a lunes si hay puente): desde y hasta, ambos incluidos */
+export type Rango = readonly [string, string];
+
+/** Como mucho una semana y empezando entre `hoy` y dos semanas después; si no, no vale */
+export const MAX_DIAS_RANGO = 7;
+export function leerRango(desde: string | null | undefined, hasta: string | null | undefined, hoy: string): Rango | undefined {
+  const fecha = /^\d{4}-\d{2}-\d{2}$/;
+  if (!desde || !hasta || !fecha.test(desde) || !fecha.test(hasta)) return undefined;
+  if (desde < hoy || hasta < desde || desde > sumarDias(hoy, 13) || hasta > sumarDias(desde, MAX_DIAS_RANGO - 1)) return undefined;
+  return [desde, hasta];
+}
+
+/** Solo las publicaciones de varios días (finde y semana) admiten días elegidos a mano */
+export const admiteRango = (tipo: TipoPublicacion) => tipo === "finde" || tipo === "semana";
+
+/** Hay puente si los días elegidos para el finde tocan un lunes o un jueves */
+export function esPuente(rango: Rango | undefined): boolean {
+  if (!rango) return false;
+  for (let d = rango[0]; d <= rango[1]; d = sumarDias(d, 1)) {
+    const dia = new Date(`${d}T12:00:00Z`).getUTCDay();
+    if (dia === 1 || dia === 4) return true;
+  }
+  return false;
+}
+
+export function rangoPublicacion(tipo: TipoPublicacion, hoy: string, rango?: Rango): [string, string] {
+  if (rango && admiteRango(tipo)) return [rango[0], rango[1]];
   if (tipo === "hoy") return [hoy, hoy];
   return tipo === "finde" ? rangoFinde(hoy) : [hoy, sumarDias(hoy, 6)];
 }
@@ -74,8 +100,8 @@ export function rangoPublicacion(tipo: TipoPublicacion, hoy: string): [string, s
 export type Plan = { e: Evento; dia: string; etiqueta?: string; inscripcion?: boolean };
 
 /** Todos los planes del rango, por día y hora (los promocionados y destacados, primero de su día) */
-export function candidatos(todos: Evento[], tipo: TipoPublicacion, hoy: string, filtro: Filtro = ""): Plan[] {
-  const [desde, hasta] = rangoPublicacion(tipo, hoy);
+export function candidatos(todos: Evento[], tipo: TipoPublicacion, hoy: string, filtro: Filtro = "", rango?: Rango): Plan[] {
+  const [desde, hasta] = rangoPublicacion(tipo, hoy, rango);
   const eventos = todos.filter((e) => pasaFiltro(e, filtro));
   if (tipo === "inscripciones")
     // Inscripciones abiertas que cierran en los próximos 7 días, la que cierra antes primero
@@ -104,6 +130,8 @@ export function elegir(planes: Plan[], hoy: string, quitar: string[] = [], max =
 const TEXTOS = {
   es: {
     titulo: { finde: "Plan de finde", semana: "Esta semana", inscripciones: "Inscripciones que cierran", hoy: "Hoy" },
+    puente: "Plan de puente",
+    dias: "Estos días",
     tema: { ninos: "con niños", gratis: "gratis", navidad: "de Navidad" },
     en: (c: string) => `en ${c}`,
     zona: "en la provincia de Pontevedra",
@@ -126,6 +154,8 @@ const TEXTOS = {
   },
   gl: {
     titulo: { finde: "Plan de fin de semana", semana: "Esta semana", inscripciones: "Inscricións que pechan", hoy: "Hoxe" },
+    puente: "Plan de ponte",
+    dias: "Estes días",
     tema: { ninos: "con nenos", gratis: "de balde", navidad: "de Nadal" },
     en: (c: string) => `en ${c}`,
     zona: "na provincia de Pontevedra",
@@ -165,12 +195,21 @@ export function textoRango(desde: string, hasta: string, lang: Idioma): string {
   return a === b ? `${d1}–${d2} de ${a}` : `${d1} de ${a} – ${d2} de ${b}`;
 }
 
-/** «Plan de finde con niños», «Esta semana en Baiona»… El concello va con su nombre tal cual (`nombreConcello`). */
-export function tituloPublicacion(tipo: TipoPublicacion, lang: Idioma, filtro: Filtro = "", nombreConcello?: string): string {
+/** «Plan de finde», o «Plan de puente» si los días elegidos tocan lunes o jueves; «Estos días» si en la semana se eligen días sueltos */
+export function tituloBase(tipo: TipoPublicacion, lang: Idioma, rango?: Rango): string {
   const t = TEXTOS[lang];
-  if (!filtro) return t.titulo[tipo];
-  if (filtro.startsWith("c:")) return `${t.titulo[tipo]} ${t.en(nombreConcello ?? filtro.slice(2))}`;
-  return `${t.titulo[tipo]} ${t.tema[filtro as keyof typeof t.tema]}`;
+  if (rango && tipo === "finde" && esPuente(rango)) return t.puente;
+  if (rango && tipo === "semana") return t.dias;
+  return t.titulo[tipo];
+}
+
+/** «Plan de finde con niños», «Esta semana en Baiona»… El concello va con su nombre tal cual (`nombreConcello`). */
+export function tituloPublicacion(tipo: TipoPublicacion, lang: Idioma, filtro: Filtro = "", nombreConcello?: string, rango?: Rango): string {
+  const t = TEXTOS[lang];
+  const base = tituloBase(tipo, lang, rango);
+  if (!filtro) return base;
+  if (filtro.startsWith("c:")) return `${base} ${t.en(nombreConcello ?? filtro.slice(2))}`;
+  return `${base} ${t.tema[filtro as keyof typeof t.tema]}`;
 }
 
 /**
@@ -242,9 +281,9 @@ export function paginaWeb(tipo: TipoPublicacion, filtro: Filtro = ""): string {
 }
 
 /** El texto de la publicación, listo para pegar */
-export function textoPublicacion(o: { tipo: TipoPublicacion; lang: Idioma; hoy: string; dentro: Plan[]; total: number; filtro?: Filtro; nombreConcello?: string }): string {
+export function textoPublicacion(o: { tipo: TipoPublicacion; lang: Idioma; hoy: string; dentro: Plan[]; total: number; filtro?: Filtro; nombreConcello?: string; rango?: Rango }): string {
   const t = TEXTOS[o.lang];
-  const [desde, hasta] = rangoPublicacion(o.tipo, o.hoy);
+  const [desde, hasta] = rangoPublicacion(o.tipo, o.hoy, o.rango);
   const lineas = o.dentro.map(({ e, dia, inscripcion }) => {
     if (inscripcion) {
       // Entra por la inscripción: se dice cuándo es el evento y hasta cuándo apuntarse
@@ -258,7 +297,7 @@ export function textoPublicacion(o: { tipo: TipoPublicacion; lang: Idioma; hoy: 
   });
   const resto = o.total - o.dentro.length;
   return [
-    `🗓️ ${[tituloPublicacion(o.tipo, o.lang, o.filtro, o.nombreConcello), zonaPublicacion(o.lang, o.filtro, o.dentro)].filter(Boolean).join(" ")} · ${textoRango(desde, hasta, o.lang)}`,
+    `🗓️ ${[tituloPublicacion(o.tipo, o.lang, o.filtro, o.nombreConcello, o.rango), zonaPublicacion(o.lang, o.filtro, o.dentro)].filter(Boolean).join(" ")} · ${textoRango(desde, hasta, o.lang)}`,
     "",
     ...lineas,
     ...(resto > 0 ? ["", t.mas(resto)] : []),
@@ -380,12 +419,12 @@ const cierreVideo = (lang: Idioma) => ({
 });
 
 /** Vídeo de una publicación de planes (finde, semana, inscripciones u hoy): portada, un plan por escena y cierre */
-export function guionPlanes(o: { tipo: TipoPublicacion; lang: Idioma; hoy: string; dentro: Plan[]; filtro?: Filtro; nombreConcello?: string }): GuionVideo {
+export function guionPlanes(o: { tipo: TipoPublicacion; lang: Idioma; hoy: string; dentro: Plan[]; filtro?: Filtro; nombreConcello?: string; rango?: Rango }): GuionVideo {
   const t = TEXTOS[o.lang];
   const filtro = o.filtro ?? "";
-  const [desde, hasta] = rangoPublicacion(o.tipo, o.hoy);
+  const [desde, hasta] = rangoPublicacion(o.tipo, o.hoy, o.rango);
   const planes = o.dentro.slice(0, 8);
-  const base = t.titulo[o.tipo];
+  const base = tituloBase(o.tipo, o.lang, o.rango);
   const concello = filtro.startsWith("c:");
   return {
     modo: "planes",

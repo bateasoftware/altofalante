@@ -184,6 +184,7 @@ async function Contenido() {
         <Lista
           items={[
             ["Para el día", "«Hoy», «Mañana» o uno de los próximos días: todo (planes, imágenes y texto) se calcula como si fuera ese día."],
+            ["Días", "En «Plan de finde» y «Próximos 7 días» puedes elegir qué días entran: «Sábado y domingo» (sin el viernes), «Viernes a lunes», «Sábado a lunes» o «Jueves a domingo» para los puentes, o cualquier desde–hasta de hasta 7 días. Si el finde toca un lunes o un jueves, el título pasa a «Plan de puente» («Plan de ponte»); en la semana, a «Estos días». Imágenes, texto y vídeo salen con esos días. «Los de siempre» vuelve al finde de viernes a domingo o a los 7 días."],
             ["Inscripciones que cierran", "Las que acaban en los 7 días siguientes. Úsala el lunes en vez de «Próximos 7 días» si hay varias: muy útil para familias."],
             ["Temas", "«Con niños», «Gratis» (solo si el precio lo dice), «Navidad» o un concello (con el número de planes de cada uno). Cambian el título de la portada, el texto y las etiquetas."],
             ["Diseño", "Como el carrusel de presentación: la portada con el color de su tema (rojo; amarillo con niños; azul gratis; oscuro en Navidad), el título enorme y un abanico con cuatro carteles; cada plan con un color distinto por turnos, el cartel grande con marco, la fecha como pegatina y el concello destacado. Si entran planes de fuera de la provincia, la portada dice «en Pontevedra y los grandes de Galicia» (si todo es de la provincia, «en la provincia de Pontevedra»)."],

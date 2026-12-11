@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { candidatos, enlaceConOrigen, esGratis, leerFiltro, paginaWeb, rangoPublicacion, textoHistorias, textoPublicacion, textoSticker, tituloPublicacion, MAX_TEXTO_STICKER } from "../src/lib/instagram";
+import { candidatos, enlaceConOrigen, esPuente, leerRango, tituloBase, esGratis, leerFiltro, paginaWeb, rangoPublicacion, textoHistorias, textoPublicacion, textoSticker, tituloPublicacion, MAX_TEXTO_STICKER } from "../src/lib/instagram";
 import { evento } from "./ayudas";
 
 // 2026-12-03 es jueves
@@ -70,5 +70,28 @@ describe("textoSticker", () => {
   });
   test("no deja comas ni guiones antes de los puntos suspensivos", () => {
     assert.equal(textoSticker("Obradoiro infantil, contacontos e merenda"), "Obradoiro infantil…");
+  });
+});
+
+describe("días elegidos a mano", () => {
+  const hoy = "2026-12-11"; // viernes
+  test("acepta un rango de hasta 7 días que empiece de hoy en adelante", () => {
+    assert.deepEqual(leerRango("2026-12-12", "2026-12-13", hoy), ["2026-12-12", "2026-12-13"]);
+    assert.equal(leerRango("2026-12-10", "2026-12-13", hoy), undefined); // ya pasó
+    assert.equal(leerRango("2026-12-13", "2026-12-12", hoy), undefined); // al revés
+    assert.equal(leerRango("2026-12-12", "2026-12-19", hoy), undefined); // 8 días
+    assert.equal(leerRango("2026-12-12", "", hoy), undefined);
+  });
+  test("el finde con lunes o jueves es puente", () => {
+    assert.equal(esPuente(["2026-12-12", "2026-12-13"]), false);
+    assert.equal(esPuente(["2026-12-05", "2026-12-08"]), true);
+    assert.equal(tituloBase("finde", "es", ["2026-12-05", "2026-12-08"]), "Plan de puente");
+    assert.equal(tituloBase("finde", "gl", ["2026-12-12", "2026-12-13"]), "Plan de fin de semana");
+    assert.equal(tituloBase("semana", "es", ["2026-12-14", "2026-12-16"]), "Estos días");
+  });
+  test("candidatos solo trae los días elegidos", () => {
+    const ev = (slug: string, dia: string) => evento({ slug, concello: "Baiona", sesiones: [{ inicio: `${dia}T18:00` }] });
+    const todos = [ev("viernes", "2026-12-11"), ev("sabado", "2026-12-12"), ev("lunes", "2026-12-14")];
+    assert.deepEqual(candidatos(todos, "finde", hoy, "", ["2026-12-12", "2026-12-14"]).map((p) => p.e.slug), ["sabado", "lunes"]);
   });
 });

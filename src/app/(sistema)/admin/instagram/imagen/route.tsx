@@ -11,7 +11,9 @@ import {
   diaCorto,
   esHistoria,
   leerFiltro,
+  leerRango,
   rangoPublicacion,
+  tituloBase,
   TAMANO_HISTORIA,
   TAMANO_INSTAGRAM,
   textoRango,
@@ -64,7 +66,8 @@ export async function GET(req: Request) {
   const planes = slugs.map((s) => todos.find((e) => e.slug === s)).filter((e): e is Evento => !!e);
   const total = planes.length + (historia ? 1 : 2);
   const t = textosInstagram(lang);
-  const [desde, hasta] = rangoPublicacion(tipo, hoy);
+  const rango = leerRango(q.get("desde"), q.get("hasta"), hoy);
+  const [desde, hasta] = rangoPublicacion(tipo, hoy, rango);
   const { width: W, height: H } = historia ? TAMANO_HISTORIA : TAMANO_INSTAGRAM;
   const opciones = { width: W, height: H, fonts: FUENTES_OG, headers: { "Cache-Control": "private, no-store" } };
   const nombreConcello = filtro.startsWith("c:") ? todos.find((e) => slugConcello(e.concello) === filtro.slice(2))?.concello : undefined;
@@ -83,7 +86,7 @@ export async function GET(req: Request) {
   // ── Portada: color del tema, título enorme con la palabra clave resaltada y abanico de carteles ──
   if (i === 0) {
     const tp = temaPortada(filtro);
-    const base = t.titulo[tipo];
+    const base = tituloBase(tipo, lang, rango);
     const trozos: (string | [string, string?, string?])[] = !filtro
       ? [base]
       : filtro.startsWith("c:")
