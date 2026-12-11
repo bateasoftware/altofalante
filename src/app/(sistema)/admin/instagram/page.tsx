@@ -13,6 +13,8 @@ import {
   diaCorto,
   elegir,
   enlaceConOrigen,
+  guionMarca,
+  guionPlanes,
   esHistoria,
   leerFiltro,
   MAX_HISTORIAS,
@@ -36,6 +38,7 @@ import CopiarSticker from "./CopiarSticker";
 import { realce } from "@/lib/realce";
 import Publicar from "./Publicar";
 import UnPlan from "./UnPlan";
+import Video from "./Video";
 
 export default function Instagram({ searchParams }: PageProps<"/admin/instagram">) {
   return (
@@ -183,7 +186,7 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/instagram">, "
         {hoy !== hoyReal && ` Preparado para el ${diaCorto(hoy, "es")}: prográmalo para ese día.`}
         {historia
           ? " Una historia por imagen. En cada una, sticker «Enlace»: abajo, con el mismo número, «Copiar enlace» y «Copiar texto» (para «Personalizar texto del sticker»)."
-          : ` Enlace de la bio (siempre el mismo): ${enlaceConOrigen("/", "ig-bio")}`}
+          : ` Enlace de la bio (siempre el mismo): ${enlaceConOrigen("/", "ig-bio")} · en TikTok: ${enlaceConOrigen("/", "tt-bio")}`}
       </p>
 
       {dentro.length === 0 ? (
@@ -192,6 +195,11 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/instagram">, "
         <>
           {/* La clave cambia con el tipo, el idioma y los planes: así el texto (que se puede editar) se rehace en gallego, etc. */}
           <Publicar key={base.toString()} imagenes={imagenes} texto={texto} historia={historia} />
+          <h2 className="mt-8 font-display text-xl">🎬 Vídeo para TikTok, Reels y Shorts</h2>
+          <p className="mt-1 text-sm text-[var(--gris)]">Los mismos planes animados (como mucho los 8 primeros, para que no pase de medio minuto).</p>
+          <div className="mt-3">
+            <Video guion={guionPlanes({ tipo, lang, hoy, dentro, filtro, nombreConcello })} nombre={`altofalante-${tipo}-${hoy}-${lang}`} />
+          </div>
           <h2 className="mt-8 font-display text-xl">
             {historia ? "Planes de las historias" : "Planes del carrusel"} ({dentro.length})
           </h2>
@@ -216,6 +224,13 @@ async function Contenido({ searchParams }: Pick<PageProps<"/admin/instagram">, "
           />
         </>
       )}
+      <details className="mt-10 rounded-2xl border border-[var(--linea)] bg-white p-4">
+        <summary className="cursor-pointer font-medium">🎬 Cortinilla de altofalante (4 s)</summary>
+        <p className="mt-1 text-sm text-[var(--gris)]">La «o» que fala con sus ondas, el nombre y el lema. Para el principio o el final de cualquier vídeo, o como primer vídeo del perfil.</p>
+        <div className="mt-3">
+          <Video guion={guionMarca(lang)} nombre={`altofalante-cortinilla-${lang}`} />
+        </div>
+      </details>
     </>
   );
 }

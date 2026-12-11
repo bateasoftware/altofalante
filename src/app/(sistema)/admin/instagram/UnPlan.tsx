@@ -3,12 +3,13 @@ import { capitalizar } from "@/lib/fechas";
 import { fichaOrganizador } from "@/lib/organizadores";
 import { tituloEn } from "@/lib/i18n/contenido";
 import type { Idioma } from "@/lib/i18n/idiomas";
-import { diaCorto, enlaceConOrigen, eventosUnPlan, leerColaboradores, textoSticker, textoUnPlan, DIAS_UN_PLAN, MAX_COLABORADORES } from "@/lib/instagram";
+import { diaCorto, enlaceConOrigen, guionUnPlan, eventosUnPlan, leerColaboradores, textoSticker, textoUnPlan, DIAS_UN_PLAN, MAX_COLABORADORES } from "@/lib/instagram";
 import { slugConcello } from "@/lib/slug";
 import { enZona } from "@/lib/zona";
 import type { Evento } from "@/lib/tipos";
 import CopiarSticker from "./CopiarSticker";
 import Publicar from "./Publicar";
+import Video from "./Video";
 
 /**
  * «Un plan»: post y historia de un solo evento para etiquetar a quien lo organiza o actúa. Primero se elige el evento
@@ -103,6 +104,11 @@ export default function UnPlan({ todos, hoy, lang, slug, colab, chips }: { todos
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
         <span className="text-[var(--gris)]">Sticker de enlace:</span>
         <CopiarSticker texto={textoSticker(tituloEn(e, lang))} url={enlaceFicha} />
+      </div>
+
+      <h2 className="mt-8 font-display text-xl">🎬 Vídeo para TikTok, Reels y Shorts</h2>
+      <div className="mt-3">
+        <Video guion={guionUnPlan(elegido, lang, hoy)} nombre={`altofalante-plan-${e.slug}-${lang}`} />
       </div>
 
       <section className="mt-8 rounded-2xl border border-[var(--linea)] bg-[var(--arena)] p-4 text-sm">

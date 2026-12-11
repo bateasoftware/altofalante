@@ -118,13 +118,16 @@ export const NOMBRE_VIA: Record<Via, string> = { lista: "Lista de la agenda", ma
 
 /**
  * De dónde llega una visita. `ig-historia` e `ig-bio` van en los enlaces que preparamos (`?de=…`);
- * `instagram` y `facebook` salen de la página anterior cuando no traen marca (enlaces de otros, mensajes…).
+ * `tt-bio` es el enlace del perfil de TikTok; `instagram`, `facebook`, `tiktok` y `youtube` salen de la página anterior cuando no traen marca (enlaces de otros, mensajes…).
  */
 export const ORIGENES = {
   "ig-historia": "Instagram · historias",
   "ig-bio": "Instagram · enlace de la bio",
   instagram: "Instagram · otros enlaces",
   facebook: "Facebook",
+  "tt-bio": "TikTok · enlace del perfil",
+  tiktok: "TikTok · otros enlaces",
+  youtube: "YouTube",
   email: "Correo (campañas)",
   buscador: "Buscadores (Google, Bing…)",
   "otra-web": "Otras webs",
@@ -146,6 +149,8 @@ export function origenDe(de: string | null, referente: string, utmSource: string
   if (/^(e-?mail|correo|newsletter|boletin)$/.test(utm)) return "email";
   if (/^(instagram|ig)$/.test(utm)) return "instagram";
   if (/^(facebook|fb)$/.test(utm)) return "facebook";
+  if (/^(tiktok|tt)$/.test(utm)) return "tiktok";
+  if (/^(youtube|yt)$/.test(utm)) return "youtube";
   let host = "";
   try {
     host = new URL(referente).hostname;
@@ -154,6 +159,8 @@ export function origenDe(de: string | null, referente: string, utmSource: string
   }
   if (/(^|\.)instagram\.com$/.test(host)) return "instagram";
   if (/(^|\.)(facebook\.com|fb\.com|fb\.me)$/.test(host)) return "facebook";
+  if (/(^|\.)tiktok\.com$/.test(host)) return "tiktok";
+  if (/(^|\.)(youtube\.com|youtu\.be)$/.test(host)) return "youtube";
   if (RE_BUSCADOR.test(host)) return "buscador";
   if (host && host !== propio.replace(/:\d+$/, "")) return "otra-web";
   return null;

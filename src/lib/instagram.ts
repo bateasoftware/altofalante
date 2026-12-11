@@ -8,6 +8,8 @@ import { slugConcello } from "./slug";
 import { estadoInscripcion } from "./inscripcion";
 import { realce } from "./realce";
 import { SITIO } from "./sitio";
+import { CATEGORIAS, nombreCategoria } from "./categorias";
+import type { GuionVideo, PlanVideo } from "./video-animacion";
 import { enZona } from "./zona";
 import type { Evento } from "./tipos";
 
@@ -119,6 +121,7 @@ const TEXTOS = {
     cierre2: "Fiestas, conciertos y planes con niños de toda la provincia de Pontevedra, y los grandes eventos de Galicia.",
     guarda: "Guárdalo para no perdértelo",
     manda: "¿Organizas algo? Mándanoslo",
+    lema: "Todo lo que pasa cerca de ti",
     etiquetas: { infantil: "#PlanesConNiños", navidad: "#Navidad", musica: "#MúsicaEnDirecto", fin: "#FinDeSemana", inscripciones: "#Inscripciones" },
   },
   gl: {
@@ -140,6 +143,7 @@ const TEXTOS = {
     cierre2: "Festas, concertos e plans con nenos de toda a provincia de Pontevedra, e os grandes eventos de Galicia.",
     guarda: "Gárdao para non perdelo",
     manda: "Organizas algo? Mándanolo",
+    lema: "Todo o que pasa preto de ti",
     etiquetas: { infantil: "#PlansConNenos", navidad: "#Nadal", musica: "#MúsicaEnDirecto", fin: "#FinDeSemana", inscripciones: "#Inscricións" },
   },
 };
@@ -185,7 +189,7 @@ export function zonaPublicacion(lang: Idioma, filtro: Filtro = "", planes: { e: 
  * Enlace con la marca de dónde viene la visita (`?de=ig-historia`, `?de=ig-bio`). La web la cuenta en Estadísticas
  * (sin cookies) y la quita de la barra de direcciones al llegar.
  */
-export function enlaceConOrigen(path: string, de: "ig-historia" | "ig-bio", lang: Idioma = "es"): string {
+export function enlaceConOrigen(path: string, de: "ig-historia" | "ig-bio" | "tt-bio", lang: Idioma = "es"): string {
   const sep = path.includes("?") ? "&" : "?";
   return `${SITIO.url.replace(/\/$/, "")}${lang === "gl" ? "/gl" : ""}${path}${sep}de=${de}`;
 }
@@ -342,4 +346,75 @@ export function textoUnPlan(o: { e: Evento; dia: string; lang: Idioma; hoy: stri
     "",
     [...tags].join(" "),
   ].join("\n");
+}
+
+// --- Vídeos verticales (TikTok, Reels, Shorts): el guion que anima Video.tsx con video-animacion.ts ---
+
+/** Un plan, con lo que necesita el vídeo (el cartel, servido desde el panel para poder grabarlo) */
+export function planParaVideo(p: Plan, lang: Idioma, hoy: string): PlanVideo {
+  const { e } = p;
+  const t = TEXTOS[lang];
+  const inicio = primerInicio(e);
+  const cat = e.categorias[0] ?? "cultura";
+  const r = realce(e, hoy);
+  return {
+    titulo: tituloEn(e, lang),
+    cuando: p.inscripcion
+      ? capitalizar(t.inscripcion(diaCorto(p.dia, lang)))
+      : `${capitalizar(diaCorto(p.dia, lang))}${hora(inicio) && p.dia === inicio.slice(0, 10) ? ` · ${hora(inicio)}` : ""}`,
+    lugar: e.lugares[0]?.nombre && e.lugares[0].nombre !== e.concello ? e.lugares[0].nombre : "",
+    concello: e.concello,
+    cartel: e.cartel ? `/admin/instagram/cartel?slug=${encodeURIComponent(e.slug)}` : null,
+    color: CATEGORIAS[cat]?.color ?? "#16181d",
+    categoria: nombreCategoria(cat, lang),
+    marca: r === "promocionado" ? t.promocionado : r === "destacado" ? `★ ${e.destacado_etiqueta?.trim() || "Destacado"}` : undefined,
+  };
+}
+
+const cierreVideo = (lang: Idioma) => ({
+  antes: TEXTOS[lang].cierre,
+  web: dominio(),
+  lema: TEXTOS[lang].lema,
+  cuenta: `@${CUENTA_INSTAGRAM}`,
+  guarda: TEXTOS[lang].guarda,
+});
+
+/** Vídeo de una publicación de planes (finde, semana, inscripciones u hoy): portada, un plan por escena y cierre */
+export function guionPlanes(o: { tipo: TipoPublicacion; lang: Idioma; hoy: string; dentro: Plan[]; filtro?: Filtro; nombreConcello?: string }): GuionVideo {
+  const t = TEXTOS[o.lang];
+  const filtro = o.filtro ?? "";
+  const [desde, hasta] = rangoPublicacion(o.tipo, o.hoy);
+  const planes = o.dentro.slice(0, 8);
+  const base = t.titulo[o.tipo];
+  const concello = filtro.startsWith("c:");
+  return {
+    modo: "planes",
+    portada: {
+      titulo: concello ? `${base} en` : base,
+      resaltado: !filtro ? undefined : concello ? (o.nombreConcello ?? filtro.slice(2)) : t.tema[filtro as keyof typeof t.tema],
+      zona: zonaPublicacion(o.lang, filtro, planes),
+      fechas: o.tipo === "hoy" ? capitalizar(diaCorto(o.hoy, o.lang)) : textoRango(desde, hasta, o.lang),
+      cuantos: t.planes(planes.length),
+      fondo: filtro === "ninos" ? "sol" : filtro === "gratis" ? "ceo" : filtro === "navidad" ? "tinta" : "rojo",
+    },
+    planes: planes.map((p) => planParaVideo(p, o.lang, o.hoy)),
+    titular: titularUnPlan(o.lang),
+    cierre: cierreVideo(o.lang),
+  };
+}
+
+/** Vídeo de «Un plan»: el cartel grande con zoom lento, la fecha, el título y el cierre */
+export function guionUnPlan(p: Plan, lang: Idioma, hoy: string): GuionVideo {
+  return {
+    modo: "uno",
+    portada: { titulo: "", zona: "", fechas: "", cuantos: "", fondo: "tinta" },
+    planes: [{ ...planParaVideo(p, lang, hoy), cuando: cuandoUnPlan(p.e, p.dia, lang) }],
+    titular: titularUnPlan(lang),
+    cierre: cierreVideo(lang),
+  };
+}
+
+/** Cortinilla de la marca (4 s): para empezar o acabar cualquier vídeo, o como presentación del perfil */
+export function guionMarca(lang: Idioma): GuionVideo {
+  return { modo: "marca", portada: { titulo: "", zona: "", fechas: "", cuantos: "", fondo: "rojo" }, planes: [], titular: "", cierre: cierreVideo(lang) };
 }

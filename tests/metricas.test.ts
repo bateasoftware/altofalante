@@ -146,6 +146,10 @@ describe("llegadas desde redes", () => {
   test("origen: la marca de nuestros enlaces o la página anterior", () => {
     assert.equal(origenDe("ig-historia", ""), "ig-historia");
     assert.equal(origenDe("ig-bio", "https://l.instagram.com/"), "ig-bio");
+    assert.equal(origenDe("tt-bio", ""), "tt-bio");
+    assert.equal(origenDe(null, "https://www.tiktok.com/"), "tiktok");
+    assert.equal(origenDe(null, "https://m.youtube.com/"), "youtube");
+    assert.equal(origenDe(null, "", "TikTok"), "tiktok");
     assert.equal(origenDe(null, "https://l.instagram.com/?u=x"), "instagram");
     assert.equal(origenDe("cualquiera", "https://m.facebook.com/"), "facebook");
     assert.equal(origenDe(null, "https://www.google.com/"), "buscador");
@@ -166,7 +170,7 @@ describe("llegadas desde redes", () => {
     const cab = new Headers({ "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15", origin: "https://altofalante.es", host: "altofalante.es" });
     assert.deepEqual(leer(cab, '{"e":[],"l":["ig-historia","magosto-2026"]}'), { pares: [], llegada: { origen: "ig-historia", slug: "magosto-2026" } });
     assert.deepEqual(leer(cab, '{"e":[],"l":["ig-bio","../x"]}'), { pares: [], llegada: { origen: "ig-bio", slug: null } });
-    assert.deepEqual(leer(cab, '{"e":[],"l":["tiktok",""]}'), { estado: 204 });
+    assert.deepEqual(leer(cab, '{"e":[],"l":["myspace",""]}'), { estado: 204 });
   });
 });
 
