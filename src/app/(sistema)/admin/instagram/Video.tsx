@@ -87,21 +87,30 @@ export default function Video({ guion, nombre }: { guion: GuionVideo; nombre: st
     dibujarFotograma(ctx, FAMILIA, guion, 0, imagenes.current);
     rec.start(250);
     const inicio = performance.now();
+    // Si la pestaña se va a segundo plano, el navegador casi deja de pintar y el vídeo saldría a saltos: se cancela
+    let oculta = document.hidden;
+    const alOcultar = () => {
+      if (document.hidden) oculta = true;
+    };
+    document.addEventListener("visibilitychange", alOcultar);
     await new Promise<void>((ok) => {
       const paso = (ahora: number) => {
         const t = (ahora - inicio) / 1000;
         dibujarFotograma(ctx, FAMILIA, guion, Math.min(t, total), imagenes.current);
         setGrabando(Math.min(1, t / total));
-        if (t < total + 0.2) requestAnimationFrame(paso);
+        if (t < total + 0.2 && !oculta) requestAnimationFrame(paso);
         else ok();
       };
-      requestAnimationFrame(paso);
+      if (oculta) ok();
+      else requestAnimationFrame(paso);
     });
+    document.removeEventListener("visibilitychange", alOcultar);
     rec.stop();
     await terminado;
     flujo.getTracks().forEach((tr) => tr.stop());
     grabar.current = false;
     setGrabando(0);
+    if (oculta) return setAviso("Grabación cancelada: la pestaña pasó a segundo plano. Vuelve a grabar y déjala delante hasta que acabe.");
     const blob = new Blob(trozos, { type: f.mime.split(";")[0] });
     const fichero = new File([blob], `${nombre}.${f.ext}`, { type: blob.type });
     setVideo({ url: URL.createObjectURL(blob), fichero, clave });
