@@ -52,6 +52,7 @@ async function Contenido() {
           ["realce", "Destacar y promocionar"],
           ["estadisticas", "Estadísticas"],
           ["instagram", "Instagram"],
+          ["redes", "Redes automáticas"],
           ["contactos", "Contactos"],
           ["web", "La web"],
         ].map(([id, t]) => (
@@ -68,6 +69,7 @@ async function Contenido() {
             ["✅ Publicados", "Lo que se ve ahora en la web. Entra en uno para corregirlo, destacarlo, promocionarlo o retirarlo. Atajo: en la ficha de cualquier evento de la web, en el navegador donde abres el panel, sale «✏️ Editar» abajo a la derecha y te lleva a su editor (si la sesión caducó, primero a entrar). Al salir del panel deja de salir."],
             ["📊 Estadísticas", "Cuánto se ve y se usa cada evento, concello y categoría. Sin cookies ni datos personales."],
             ["📸 Instagram", "El carrusel y el texto del «Plan de finde» o de la semana, listos para subir a @hola.altofalante."],
+            ["🤖 Redes", "La publicación automática en Instagram, Facebook, YouTube y TikTok: cuentas conectadas, qué se publica cada día, pausa y lo ya publicado. Ver «Redes automáticas» más abajo."],
             ["📍 Lugares", "Los sitios habituales con su mapa, agrupados por concello. Busca por nombre, concello o parroquia; filtra por concello (con cuántos tiene cada uno), «Aproximados» (los que hay que situar mejor) o «Sin eventos publicados» (candidatos a borrar o unificar). Si corriges uno, se corrige en todos los eventos que lo usan, también los que lo traen sin el nombre del concello («Coliseum» para «Coliseum A Coruña»). También avisa de nombres repetidos. Lo que llega de los importadores toma solo el lugar habitual que le corresponde: mismo nombre, mismo nombre sin el del concello («Coliseum» = «Coliseum A Coruña») o nombre parecido a menos de 150 m. Por eso conviene dar de alta los recintos de las fuentes importadas."],
             ["🤝 Contactos", "Salas, teatros, concellos, asociaciones y comercios: cómo contactarles, si su programación se puede leer, qué hablamos con cada uno y en qué punto está el negocio. Ver «Contactos» más abajo."],
             ["🗂️ Cobertura", "Qué canal funciona: cuántos eventos llegan por canal, fuente, concello y semana (también los descartados)."],
@@ -208,6 +210,24 @@ async function Contenido() {
             ["Qué entra", "Hasta 18 planes (Instagram admite 20 imágenes: portada, planes y cierre). Si hay más, primero los promocionados y los destacados. Mucha gente no pasa de las primeras diapositivas: si sale muy largo, quita los menos interesantes. «Quitar» saca uno y entra el siguiente."],
             ["Cartel o ilustración", "Sale el mismo cartel que en la web (los importadores nunca traen imágenes: si hay cartel, lo mandó el organizador o lo pusiste tú). Sin cartel, la ilustración de su categoría."],
             ["Publicar", "En el iPhone, «Guardar en Fotos o compartir» copia el texto y abre el menú: elige «Guardar N imágenes» (van a Fotos, en orden) o Instagram directamente. En el ordenador, «Descargar». Al cambiar a gallego cambian las imágenes y el texto."],
+          ]}
+        />
+      </Seccion>
+
+      <Seccion id="redes" titulo="Redes automáticas">
+        <p>
+          Cada día a las 10:00 (11:00 en verano) un proceso de GitHub publica solo lo que toca, con las mismas imágenes, textos y vídeos que prepara «📸 Instagram». Se
+          enciende, se pausa y se elige qué y dónde en «🤖 Redes». Todo con las herramientas oficiales y gratuitas de cada red.
+        </p>
+        <Lista
+          items={[
+            ["Qué sale cada día", "Todos los días, las historias del día en Instagram. Lunes: carrusel «Próximos 7 días» (Instagram y Facebook) y su vídeo. Jueves: carrusel «Plan de finde». Viernes: vídeo del finde. Los vídeos van como Reel a Instagram, vídeo a Facebook, Short a YouTube y borrador a TikTok. Si no hay planes, no se publica."],
+            ["TikTok", "El vídeo llega a tus borradores de la app (te sale una notificación): ponle un sonido de los que están de moda, el texto y publícalo. TikTok no deja publicar directamente sin pasar su auditoría, y con sonido funciona mucho mejor."],
+            ["Historias", "Salen sin el sticker de enlace: la API de Instagram no deja ponerlo. Si quieres enlace en alguna, súbela tú desde «📸 Instagram» (Historias del día) y apaga «Historias del día» en «🤖 Redes»."],
+            ["Pausa", "«Pausa hasta el» para vacaciones o si vas a publicar tú a mano esos días. El interruptor general lo apaga todo."],
+            ["Publicar ya", "En GitHub: Actions → «Publicar en redes» → «Run workflow» y elige la tarea (se publica aunque no sea su día). Lo que ya salió bien hoy no se repite."],
+            ["Si algo falla", "Sale con ✗ en «Lo publicado» con el motivo y GitHub te manda un correo. Lo que falló se reintenta en la siguiente pasada del día si la lanzas a mano. Si caduca una conexión, vuelve a conectarla en «🤖 Redes»."],
+            ["Conectar cuentas", "Instagram y Facebook: con un token del Explorador de la Graph API (los pasos están en la propia página). YouTube y TikTok: botón «Conectar» y aceptar. Las claves de las apps van en Vercel y en GitHub, nunca en el repositorio."],
           ]}
         />
       </Seccion>

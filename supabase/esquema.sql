@@ -106,3 +106,11 @@ create table if not exists entidades (
   actualizado timestamptz not null default now()
 );
 alter table entidades enable row level security;
+
+-- Ajustes privados del panel (conexiones e historial de redes), en JSON
+create table if not exists ajustes (
+  clave       text primary key,
+  datos       jsonb not null,
+  actualizado timestamptz not null default now()
+);
+alter table ajustes enable row level security;

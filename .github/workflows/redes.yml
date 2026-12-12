@@ -1,0 +1,46 @@
+# Publicación automática en redes (Instagram, Facebook, YouTube Shorts y borradores de TikTok): scripts/publicar-redes.ts.
+# Qué se publica y las cuentas se gestionan en /admin/redes. Se activa con la variable REDES_ACTIVO=true
+# y los secretos de docs/pendientes-juan.md («Publicación automática en redes»).
+name: Publicar en redes
+
+on:
+  schedule:
+    - cron: "0 9 * * *" # 10:00 en invierno, 11:00 en verano (hora de Galicia)
+  workflow_dispatch:
+    inputs:
+      tarea:
+        description: "Publicar ya una tarea concreta (vacío = lo que toque hoy)"
+        type: choice
+        default: ""
+        options: ["", historias, carrusel-semana, video-semana, carrusel-finde, video-finde]
+
+concurrency:
+  group: redes
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    if: ${{ vars.REDES_ACTIVO == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: ffmpeg
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Publicar
+        run: npm run publicar-redes -- ${{ inputs.tarea && format('--tarea={0}', inputs.tarea) || '' }}
+        env:
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          REDES_FIRMA: ${{ secrets.REDES_FIRMA }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}

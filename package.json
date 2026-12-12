@@ -22,7 +22,8 @@
     "migrar-a-supabase": "tsx --env-file-if-exists=.env.local scripts/migrar-a-supabase.ts",
     "subir-pendientes": "tsx --env-file-if-exists=.env.local scripts/subir-pendientes.ts",
     "anadir-pendiente": "tsx --env-file-if-exists=.env.local scripts/anadir-pendiente.ts",
-    "logos": "tsx scripts/generar-logos.ts"
+    "logos": "tsx scripts/generar-logos.ts",
+    "publicar-redes": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/publicar-redes.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.13.0",
@@ -45,6 +46,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/leaflet": "^1.9.22",
     "@types/node": "^20",

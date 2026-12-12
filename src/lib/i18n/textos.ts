@@ -112,6 +112,7 @@ const es = {
     widget: "La agenda en tu web",
     anunciate: "Anúnciate",
     admin: "Administración",
+    privacidad: "Privacidad",
   },
 
   inicio: {
@@ -418,6 +419,35 @@ const es = {
     widget: "widget de la agenda",
   },
 
+  privacidad: {
+    titulo: "Privacidad y condiciones de uso",
+    descripcion: "Qué datos trata altofalante (casi ninguno), cómo publicamos en redes y las condiciones de uso de la agenda.",
+    secciones: [
+      { titulo: "Quiénes somos", parrafos: ["altofalante es una agenda gratuita de lo que pasa en la provincia de Pontevedra y de los grandes eventos de Galicia. Para cualquier duda, escríbenos a {email}."] },
+      {
+        titulo: "Sin cookies de seguimiento",
+        parrafos: [
+          "No usamos cookies de publicidad ni de seguimiento, ni Google Analytics. Contamos las visitas con contadores propios por día, sin guardar tu IP ni ningún identificador, y con Vercel Analytics, que tampoco usa cookies.",
+          "Lo que guardas (tus planes, el modo oscuro) se queda en tu navegador. En «Cerca de ti», tu ubicación solo se usa en tu navegador mientras tienes la página abierta: nunca nos llega.",
+        ],
+      },
+      { titulo: "Si nos envías un evento", parrafos: ["Publicamos el evento, nunca tus datos. Tu correo o teléfono se guarda aparte solo para avisarte cuando esté publicado y se borra al avisarte."] },
+      {
+        titulo: "Redes sociales",
+        parrafos: [
+          "Publicamos los planes de la agenda en nuestras cuentas de Instagram, Facebook, YouTube y TikTok con las herramientas oficiales de cada red. Solo accedemos a nuestras propias cuentas y solo para publicar contenido de altofalante: no recogemos datos de otras personas.",
+        ],
+      },
+      {
+        titulo: "Condiciones de uso",
+        parrafos: [
+          "La información de cada evento viene de quien lo organiza o de fuentes públicas, y puede cambiar: antes de ir, confírmala con la organización. Los carteles son de sus autores y se muestran para dar a conocer el evento.",
+          "Si organizas algo que sale aquí y quieres corregirlo o retirarlo, o si quieres ejercer tus derechos sobre tus datos, escríbenos a {email}.",
+        ],
+      },
+    ],
+  },
+
   organizadores: {
     titulo: "Envía tu evento",
     descripcion: "Manda el cartel de tus actividades y lo publicamos gratis en la agenda de la provincia de Pontevedra.",
@@ -537,6 +567,7 @@ const gl: Textos = {
     widget: "A axenda na túa web",
     anunciate: "Anúnciate",
     admin: "Administración",
+    privacidad: "Privacidade",
   },
 
   inicio: {
@@ -834,6 +865,35 @@ const gl: Textos = {
     enlaceDirecto: "Ligazón directa: ",
     paraPonerla: ". Para poñela na vosa web, mira o ",
     widget: "widget da axenda",
+  },
+
+  privacidad: {
+    titulo: "Privacidade e condicións de uso",
+    descripcion: "Que datos trata altofalante (case ningún), como publicamos nas redes e as condicións de uso da axenda.",
+    secciones: [
+      { titulo: "Quen somos", parrafos: ["altofalante é unha axenda de balde do que pasa na provincia de Pontevedra e dos grandes eventos de Galicia. Para calquera dúbida, escríbenos a {email}."] },
+      {
+        titulo: "Sen cookies de seguimento",
+        parrafos: [
+          "Non usamos cookies de publicidade nin de seguimento, nin Google Analytics. Contamos as visitas con contadores propios por día, sen gardar a túa IP nin ningún identificador, e con Vercel Analytics, que tampouco usa cookies.",
+          "O que gardas (os teus plans, o modo escuro) queda no teu navegador. En «Preto de ti», a túa localización só se usa no teu navegador mentres tes a páxina aberta: nunca nos chega.",
+        ],
+      },
+      { titulo: "Se nos mandas un evento", parrafos: ["Publicamos o evento, nunca os teus datos. O teu correo ou teléfono gárdase á parte só para avisarte cando estea publicado e bórrase ao avisarte."] },
+      {
+        titulo: "Redes sociais",
+        parrafos: [
+          "Publicamos os plans da axenda nas nosas contas de Instagram, Facebook, YouTube e TikTok coas ferramentas oficiais de cada rede. Só accedemos ás nosas propias contas e só para publicar contido de altofalante: non recollemos datos doutras persoas.",
+        ],
+      },
+      {
+        titulo: "Condicións de uso",
+        parrafos: [
+          "A información de cada evento vén de quen o organiza ou de fontes públicas, e pode cambiar: antes de ir, confírmaa coa organización. Os carteis son dos seus autores e amósanse para dar a coñecer o evento.",
+          "Se organizas algo que sae aquí e queres corrixilo ou retiralo, ou se queres exercer os teus dereitos sobre os teus datos, escríbenos a {email}.",
+        ],
+      },
+    ],
   },
 
   organizadores: {

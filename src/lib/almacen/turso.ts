@@ -59,6 +59,11 @@ CREATE TABLE IF NOT EXISTS entidades (
   datos       TEXT NOT NULL,
   actualizado TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS ajustes (
+  clave       TEXT PRIMARY KEY,
+  datos       TEXT NOT NULL,
+  actualizado TEXT NOT NULL
+);
 `;
 
 /** Sube un cartel y devuelve su URL pública */
@@ -363,6 +368,18 @@ export function almacenTurso({ cliente, subirCartel }: { cliente: () => Promise<
 
     async borrarEntidad(id) {
       await (await db()).execute({ sql: "DELETE FROM entidades WHERE id = ?", args: [id] });
+    },
+
+    async ajuste(clave) {
+      const [f] = (await (await db()).execute({ sql: "SELECT datos FROM ajustes WHERE clave = ?", args: [clave] })).rows;
+      return f ? JSON.parse(String(f.datos)) : null;
+    },
+
+    async guardarAjuste(clave, valor) {
+      await (await db()).execute({
+        sql: "INSERT INTO ajustes (clave, datos, actualizado) VALUES (?, ?, ?) ON CONFLICT(clave) DO UPDATE SET datos = excluded.datos, actualizado = excluded.actualizado",
+        args: [clave, JSON.stringify(valor), ahora()],
+      });
     },
 
     async cartel(id) {

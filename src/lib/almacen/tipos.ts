@@ -94,4 +94,7 @@ export interface Almacen {
   /** Crea o actualiza (por id) */
   guardarEntidad(entidad: Entidad): Promise<void>;
   borrarEntidad(id: string): Promise<void>;
+  /** Ajustes y estado privados del panel guardados como JSON (p. ej. conexiones e historial de redes). null si no hay */
+  ajuste(clave: string): Promise<unknown>;
+  guardarAjuste(clave: string, valor: unknown): Promise<void>;
 }

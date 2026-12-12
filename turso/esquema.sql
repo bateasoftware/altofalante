@@ -62,3 +62,10 @@ CREATE TABLE IF NOT EXISTS entidades (
   datos       TEXT NOT NULL,
   actualizado TEXT NOT NULL
 );
+
+-- Ajustes privados del panel (conexiones e historial de redes), en JSON
+CREATE TABLE IF NOT EXISTS ajustes (
+  clave       TEXT PRIMARY KEY,
+  datos       TEXT NOT NULL,
+  actualizado TEXT NOT NULL
+);

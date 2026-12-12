@@ -64,6 +64,8 @@ export function almacenLocal(raiz = process.cwd()): Almacen {
     fs.writeFileSync(/*turbopackIgnore: true*/ LUGARES, JSON.stringify({ ...t, lugares: ordenados }, null, 2) + "\n");
   };
 
+  // Ajustes privados del panel (conexiones de redes…): en privado/ (fuera de git)
+  const AJUSTES = () => path.join(raiz, "privado", "ajustes.json");
   // Contactos del panel: en privado/ (fuera de git), nunca en data/
   const ENTIDADES = path.join(raiz, "privado", "contactos.json");
   const leerEntidades = (): Entidad[] =>
@@ -318,6 +320,18 @@ export function almacenLocal(raiz = process.cwd()): Almacen {
 
     async borrarEntidad(id) {
       escribirEntidades(leerEntidades().filter((x) => x.id !== id));
+    },
+
+    async ajuste(clave) {
+      const f = AJUSTES();
+      return fs.existsSync(/*turbopackIgnore: true*/ f) ? ((leerJSON(f) as Record<string, unknown>)[clave] ?? null) : null;
+    },
+
+    async guardarAjuste(clave, valor) {
+      const f = AJUSTES();
+      const todos = fs.existsSync(/*turbopackIgnore: true*/ f) ? (leerJSON(f) as Record<string, unknown>) : {};
+      fs.mkdirSync(/*turbopackIgnore: true*/ path.dirname(f), { recursive: true });
+      fs.writeFileSync(/*turbopackIgnore: true*/ f, JSON.stringify({ ...todos, [clave]: valor }, null, 2) + "\n");
     },
 
     async lugares() {

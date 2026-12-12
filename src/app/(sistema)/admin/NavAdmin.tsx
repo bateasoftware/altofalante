@@ -12,6 +12,7 @@ const SECCIONES: [href: string, icono: string, nombre: string][] = [
   ["/admin/publicados", "✅", "Publicados"],
   ["/admin/estadisticas", "📊", "Estadísticas"],
   ["/admin/instagram", "📸", "Instagram"],
+  ["/admin/redes", "🤖", "Redes"],
   ["/admin/lugares", "📍", "Lugares"],
   ["/admin/contactos", "🤝", "Contactos"],
   ["/admin/cobertura", "🗂️", "Cobertura"],

@@ -271,6 +271,19 @@ export function almacenSupabase({ url, clave }: { url: string; clave: string }):
       await rest(`entidades?id=${eq(id)}`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
     },
 
+    async ajuste(clave) {
+      const [f] = await rest<{ datos: unknown }[]>(`ajustes?select=datos&clave=${eq(clave)}`);
+      return f ? f.datos : null;
+    },
+
+    async guardarAjuste(clave, valor) {
+      await rest("ajustes", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({ clave, datos: valor, actualizado: new Date().toISOString() }),
+      });
+    },
+
     async cobertura() {
       const filas = await rest<{ estado: RegistroCobertura["estado"]; datos: EventoBorrador }[]>(`eventos?select=estado,datos&limit=10000`);
       return filas
